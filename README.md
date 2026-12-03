@@ -15,7 +15,7 @@ decisions.md
 
 ## Stato
 
-Settimana 2 della Fase 1: i tre lettori scrivono run complete in `wl-raw`. Nessun workflow ancora attivo: gli script si lanciano a mano.
+Settimana 3 della Fase 1: lettori, archivio su R2 e stato delle fonti pronti. Il workflow `fetch` è scritto (sei giri al giorno) e va caricato dal proprietario in `.github/workflows/`.
 
 ## Validazione (`scripts/validate.py`)
 
@@ -69,6 +69,10 @@ python scripts/fetch.py --raw <percorso di wl-raw>
 python scripts/verify_raw.py --raw <percorso di wl-raw>     # rilegge l'archivio e lo controlla
 python scripts/test_aggregate.py                            # test delle funzioni di calcolo
 ```
+
+## Stato delle fonti
+
+A fine giro `fetch.py` aggiorna `wl-raw/state/sources.json`: ultima run archiviata e salute di ogni fonte (`ok` fino a 24 ore dall'ultima run, `late` fino a 36, `stale` oltre). Il file cambia solo quando arriva una run nuova o cambia la salute, così i giri a vuoto non producono commit. Con una fonte `stale` il giro termina in errore e GitHub avvisa il proprietario.
 
 ## Griglie su Cloudflare R2 (`scripts/store.py`)
 

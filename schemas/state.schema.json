@@ -1,0 +1,51 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "state.schema.json",
+ "title": "wl-raw: state/sources.json",
+ "type": "object",
+ "required": [
+  "updated_at",
+  "sources"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "updated_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "sources": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "last_run",
+     "age_h",
+     "health"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "last_run": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[0-9]{8}_(00|06|12|18)$"
+     },
+     "age_h": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "health": {
+      "enum": [
+       "ok",
+       "late",
+       "stale"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

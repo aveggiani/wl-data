@@ -1,6 +1,6 @@
 """Read the raw store back and check it: schemas, file fingerprints, grid shape, and that every raw point value
 equals the grid value at its cell. Run after a fetch, before pushing the archive.
-Usage: python scripts/verify_raw.py --raw <path to wl-raw> [--source <id>] [--run YYYYMMDD_HH]
+Usage: python scripts/verify_raw.py --raw <path to wl-raw> [--source <id>] [--run YYYYMMDD_HH] [--fetched-after ISO]
 """
 import argparse
 import hashlib
@@ -67,8 +67,11 @@ def main():
     ap.add_argument("--raw", required=True, type=Path)
     ap.add_argument("--source")
     ap.add_argument("--run")
+    ap.add_argument("--fetched-after", help="ISO time: check only the runs archived after it (used by the workflow)")
     a = ap.parse_args()
     runs = sorted(p.parent for p in (a.raw / "forecasts").glob("*/*/run.json"))
+    if a.fetched_after:
+        runs = [r for r in runs if json.loads((r / "run.json").read_text(encoding="utf-8"))["fetched_at"] >= a.fetched_after]
     runs = [r for r in runs if (not a.source or r.parent.name == a.source) and (not a.run or r.name == a.run)]
     leftovers = sorted((a.raw / "forecasts").glob("*/*.tmp"))
     bad = len(leftovers)
@@ -82,7 +85,7 @@ def main():
         for e in errors:
             print(f"   {e}")
     print(f"{len(runs)} run(s), {bad} with errors")
-    sys.exit(1 if bad or not runs else 0)
+    sys.exit(1 if bad or (not runs and not a.fetched_after) else 0)
 
 
 if __name__ == "__main__":

@@ -151,6 +151,36 @@ def fetch_run(source, run, raw, pipeline, points):
     return run_doc
 
 
+def source_state(raw, sources, now):
+    """Latest archived run and health of every active source. ok: latest run younger than 24 h; late: up to 36 h; stale: older."""
+    out = {}
+    for s in sources:
+        runs = sorted(p.parent.name for p in (raw / "forecasts" / s["id"]).glob("*/run.json"))
+        if not runs:
+            out[s["id"]] = dict(last_run=None, age_h=None, health="stale")
+            continue
+        age = (now - datetime.strptime(runs[-1], "%Y%m%d_%H").replace(tzinfo=timezone.utc)).total_seconds() / 3600
+        out[s["id"]] = dict(last_run=runs[-1], age_h=round(age, 1), health="ok" if age <= 24 else "late" if age <= 36 else "stale")
+    return out
+
+
+def write_state(raw, sources):
+    """state/sources.json changes only when a new run is archived or a health value changes, so idle runs make no commit."""
+    now = datetime.now(timezone.utc)
+    new = source_state(raw, sources, now)
+    path = raw / "state" / "sources.json"
+    old = json.loads(path.read_text(encoding="utf-8"))["sources"] if path.exists() else {}
+    key = lambda d: {k: (v["last_run"], v["health"]) for k, v in d.items()}
+    if key(old) != key(new):
+        doc = dict(updated_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), sources=new)
+        schema("state").validate(doc)
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    for sid, v in new.items():
+        print(f"state {sid}: {v['health']}, last run {v['last_run']} ({v['age_h']} h old)")
+    return new
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True, type=Path)
@@ -188,10 +218,15 @@ def main():
                 break
             except Exception as e:  # noqa: BLE001 - not published yet, removed, or incomplete: try the previous run
                 last_error = f"{run}: {str(e)[:200]}"
+                print(f"{s['id']} {run}: not available ({str(e)[:120]})")
         else:
             failed += 1
             print(f"{s['id']}: FAILED, no complete run found ({last_error})")
-    sys.exit(1 if failed else 0)
+    state = write_state(a.raw, [s for s in active_sources() if not a.only or s["id"] == a.only])
+    stale = [k for k, v in state.items() if v["health"] == "stale"]
+    if stale:
+        print(f"STALE: no run younger than 36 h for {', '.join(stale)}")
+    sys.exit(1 if failed or stale else 0)
 
 
 if __name__ == "__main__":
