@@ -1,9 +1,11 @@
-# Archive stage. Owner-only file: upload it to wl-data/.github/workflows/fetch.yml (the pipeline token cannot write workflows).
+# Archive stage.
 #
-# Six times a day it looks for runs that are published and not yet archived, for every active source in
-# config/sources.json. Idle runs change nothing and make no commit. The times follow when the 00 and 12 UTC runs
-# are normally published (GFS and ICON-EU about 4-5 h after the run, ECMWF about 7-8 h), each with a later retry;
-# GitHub may start scheduled jobs late, which is harmless here: a missed slot is recovered by the next one.
+# Started by cron-job.org (workflow_dispatch) at minute 23 of 05, 08, 11, 17, 20 and 23 UTC: GitHub's own cron
+# proved hours late on this account (see mtl-data decisions, 2026-12-02), and here a late start can lose a run,
+# because the weather servers keep their files for about a day. The times follow when the 00 and 12 UTC runs are
+# normally published (GFS and ICON-EU about 4-5 h after the run, ECMWF about 7-8 h), each with a later retry.
+# GitHub's cron below is only a safety net, twice a day. There is no guard job: a run that finds everything
+# already archived changes nothing, makes no commit and ends in under a minute.
 #
 # Order: R2 check -> upload grids still only on disk -> fetch -> verify what was just archived -> push wl-raw.
 # Grids go to the R2 bucket before a run appears in the archive, so wl-raw never holds a run without its grid.
@@ -12,7 +14,7 @@ name: fetch
 
 on:
   schedule:
-    - cron: '23 5,8,11,17,20,23 * * *'   # UTC
+    - cron: '53 9,21 * * *'   # UTC, safety net only: the main trigger is cron-job.org
   workflow_dispatch:
     inputs:
       only:

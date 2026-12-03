@@ -15,7 +15,7 @@ decisions.md
 
 ## Stato
 
-Settimana 3 della Fase 1: lettori, archivio su R2 e stato delle fonti pronti. Il workflow `fetch` è scritto (sei giri al giorno) e va caricato dal proprietario in `.github/workflows/`.
+Settimana 3 della Fase 1: lettori, archivio su R2 e stato delle fonti pronti. Il workflow `fetch` è attivo: lo avvia cron-job.org sei volte al giorno (05, 08, 11, 17, 20, 23 UTC al minuto 23); il cron di GitHub fa da rete di sicurezza due volte al giorno.
 
 ## Validazione (`scripts/validate.py`)
 
