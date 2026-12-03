@@ -54,6 +54,12 @@ def fetch_ecmwf_fields(index_url, grib_url, short_names):
     return buf, found
 
 
+def url_fields(run, step):
+    """Values available to the URL templates of the source registry. run: 'YYYYMMDD_HH'."""
+    date, hh = run[:8], run[9:]
+    return dict(date=date, hh=hh, step=step, step3=f"{step:03d}", iso_run=f"{date[:4]}-{date[4:6]}-{date[6:]}T{hh}:00")
+
+
 def maybe_bunzip(data, source):
     return bz2.decompress(data) if source["access"].get("compression") == "bz2" else data
 
@@ -70,8 +76,14 @@ def grib_messages(data):
         g = ec.codes_new_from_message(data[start:start + length])
         pos = start + length
         try:
-            if ec.codes_get(g, "gridType") != "regular_ll":
-                raise ValueError(f"unsupported grid type {ec.codes_get(g, 'gridType')}")
+            nums = [int(x) for x in re.findall(r"\d+", str(ec.codes_get(g, "stepRange")))] or [0]
+            grid_type = ec.codes_get(g, "gridType")
+            if grid_type == "unstructured_grid":  # native model grid: a flat list of cells, coordinates in separate fields
+                yield dict(short_name=ec.codes_get(g, "shortName"), start_h=nums[0], end_h=nums[-1], lats=None, lons=None,
+                           values=ec.codes_get_values(g), grid_uuid=str(ec.codes_get(g, "uuidOfHGrid")))
+                continue
+            if grid_type != "regular_ll":
+                raise ValueError(f"unsupported grid type {grid_type}")
             ni, nj = ec.codes_get(g, "Ni"), ec.codes_get(g, "Nj")
             values = ec.codes_get_values(g).reshape(nj, ni)
             lats = ec.codes_get_array(g, "latitudes").reshape(nj, ni)[:, 0]
@@ -80,7 +92,6 @@ def grib_messages(data):
             if lats[0] > lats[-1]:
                 lats, values = lats[::-1], values[::-1, :]
             order = np.argsort(lons)
-            nums = [int(x) for x in re.findall(r"\d+", str(ec.codes_get(g, "stepRange")))] or [0]
             yield dict(short_name=ec.codes_get(g, "shortName"), start_h=nums[0], end_h=nums[-1],
                        lats=lats, lons=lons[order], values=values[:, order])
         finally:

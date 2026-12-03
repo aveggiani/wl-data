@@ -150,7 +150,7 @@
    "status": "active",
    "kind": "forecast",
    "grid": {
-    "type": "regular_ll",
+    "type": "unstructured",
     "step_deg": 0.0625
    },
    "runs_utc": [
@@ -165,41 +165,40 @@
    "access": {
     "method": "file_per_field",
     "account": false,
-    "compression": "bz2",
-    "url": "https://opendata.dwd.de/weather/nwp/icon-eu/grib/{hh}/{var}/icon-eu_europe_regular-lat-lon_single-level_{date}{hh}_{step3}_{VAR}.grib2.bz2",
-    "static_url": "https://opendata.dwd.de/weather/nwp/icon-eu/grib/{hh}/{var}/icon-eu_europe_regular-lat-lon_time-invariant_{date}{hh}_{VAR}.grib2.bz2"
+    "url": "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/{VAR}/r/{iso_run}/s/PT{step3}H00M.grib2",
+    "static_url": "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/{VAR}/r/{iso_run}/s/PT000H00M.grib2"
    },
    "fields": {
     "tmax": {
      "short_name": "max_2t",
-     "file_var": "tmax_2m",
+     "file_var": "TMAX_2M",
      "units": "K",
      "window": "max since the last 6-hourly reset",
      "every_h": 6
     },
     "tmin": {
      "short_name": "min_2t",
-     "file_var": "tmin_2m",
+     "file_var": "TMIN_2M",
      "units": "K",
      "window": "min since the last 6-hourly reset",
      "every_h": 6
     },
     "prec": {
      "short_name": "tp",
-     "file_var": "tot_prec",
+     "file_var": "TOT_PREC",
      "units": "kg m-2",
      "to_mm": 1,
      "window": "accumulated from run start"
     },
     "wind_u": {
      "short_name": "10u",
-     "file_var": "u_10m",
+     "file_var": "U_10M",
      "units": "m s-1",
      "window": "instant"
     },
     "wind_v": {
      "short_name": "10v",
-     "file_var": "v_10m",
+     "file_var": "V_10M",
      "units": "m s-1",
      "window": "instant"
     }
@@ -207,12 +206,20 @@
    "static": {
     "height": {
      "short_name": "HSURF",
-     "file_var": "hsurf",
+     "file_var": "HSURF",
      "divide_by": 1
     },
     "land": {
      "short_name": "lsm",
-     "file_var": "fr_land"
+     "file_var": "FR_LAND"
+    },
+    "lat": {
+     "short_name": "tlat",
+     "file_var": "CLAT"
+    },
+    "lon": {
+     "short_name": "tlon",
+     "file_var": "CLON"
     }
    },
    "license": {
@@ -221,7 +228,7 @@
     "terms_url": "https://www.dwd.de/EN/service/copyright/copyright_node.html",
     "attribution": "Fonte: Deutscher Wetterdienst, dati rielaborati da WeatherLedger"
    },
-   "notes": "File Europa interi, nessun ritaglio lato server: è la fonte più pesante. Il 3 dicembre alle 14:30 UTC le run 06 e 09 non erano presenti: prevedere ritardi."
+   "notes": "Dal 30 novembre 2026 il DWD pubblica ICON solo su griglia nativa triangolare, nel nuovo albero v1 (un file GRIB2 non compresso per parametro e passo, intero dominio europeo: è la fonte più pesante). Il vecchio albero icon-eu/grib/ su griglia regolare non riceve più run dal 3 dicembre 2026. Le celle del nostro riquadro e il ricampionamento sulla griglia regolare a 0,0625° stanno in wl-raw/static. Il server tiene online circa 24 ore di run."
   },
   {
    "id": "italiameteo-icon-2i",

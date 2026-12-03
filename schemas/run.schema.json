@@ -132,6 +132,30 @@
     "r2",
     "git"
    ]
+  },
+  "resampled_from": {
+   "type": "object",
+   "required": [
+    "grid",
+    "grid_uuid",
+    "cells",
+    "method"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "grid": {
+     "const": "unstructured"
+    },
+    "grid_uuid": {
+     "type": "string"
+    },
+    "cells": {
+     "type": "integer"
+    },
+    "method": {
+     "type": "string"
+    }
+   }
   }
  }
 }

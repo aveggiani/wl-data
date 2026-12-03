@@ -138,6 +138,34 @@
      }
     }
    }
+  },
+  "native": {
+   "type": "object",
+   "required": [
+    "file",
+    "cells",
+    "total_cells",
+    "grid_uuid",
+    "resampling"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "file": {
+     "type": "string"
+    },
+    "cells": {
+     "type": "integer"
+    },
+    "total_cells": {
+     "type": "integer"
+    },
+    "grid_uuid": {
+     "type": "string"
+    },
+    "resampling": {
+     "type": "string"
+    }
+   }
   }
  }
 }

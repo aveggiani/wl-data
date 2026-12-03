@@ -50,13 +50,22 @@ def verify(run_dir):
     if pts["days"] != meta["days"] or len(pts["points"]) != meta["points"]:
         errors.append("points.json and run.json disagree on days or number of points")
     checks = 0
+    resampled = "resampled_from" in meta
     for pid, p in pts["points"].items():
         c = p["cell_raw"]
         j, i = round((c["lat"] - g["lat0"]) / g["step_deg"]), round((c["lon"] - g["lon0"]) / g["step_deg"])
         for vi, var in enumerate(meta["variables"]):
             for di in range(nd):
                 checks += 1
-                a, b = grids[di, vi, j, i], p["raw"][var][di]
+                b = p["raw"][var][di]
+                if resampled:
+                    # points come from the native cells, the grid is a resampling of them: the two cannot match exactly.
+                    # Sanity check only: the point value must be close to the range of the grid around its cell.
+                    w = grids[di, vi, max(j - 2, 0):j + 3, max(i - 2, 0):i + 3]
+                    if b is None or np.isnan(w).all() or not (np.nanmin(w) - 2.0 <= b <= np.nanmax(w) + 2.0):
+                        errors.append(f"point {pid} {var} day {di}: {b} in points.json, grid around it {np.nanmin(w):.1f}..{np.nanmax(w):.1f}")
+                    continue
+                a = grids[di, vi, j, i]
                 if (b is None) != bool(np.isnan(a)) or (b is not None and abs(a - b) > 0.051):
                     errors.append(f"point {pid} {var} day {di}: {b} in points.json, {a} in the grid")
     return errors[:20], checks

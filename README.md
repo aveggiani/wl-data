@@ -6,7 +6,7 @@ Impostazione ricalcata su `mtl-data` (MartechLedger). Le run scaricate stanno in
 ```
 config/     sources.json (registro fonti), punti.json (generato), aree.json, pipeline.json
 schemas/    JSON Schema draft 2020-12 per ogni file di configurazione e per i file scritti in wl-raw
-scripts/    validate.py, build_points.py, fetch_static.py, fetch.py, store.py, verify_raw.py, aggregate.py, common.py, test_aggregate.py
+scripts/    validate.py, build_points.py, fetch_static.py, fetch.py, store.py, verify_raw.py, aggregate.py, native.py, common.py, test_aggregate.py
             (process, check, compile: in arrivo)
 docs/       licenze.md, backlog.md
 decisions.md
@@ -52,7 +52,7 @@ python scripts/fetch_static.py --raw <percorso di wl-raw>
 python scripts/fetch_static.py --raw <percorso di wl-raw> --check    # rilegge i file e stampa la cella di alcune città
 ```
 
-Scrive in `wl-raw/static/<fonte>/`. Le griglie sono salvate con mezzo grado di margine intorno al riquadro, così anche i punti di bordo hanno quattro celle intorno.
+Scrive in `wl-raw/static/<fonte>/`. Per i modelli su griglia nativa (ICON-EU, vedi sotto) scrive anche `native.npz`: le celle del nostro riquadro e la mappa di ricampionamento sulla griglia regolare. Le griglie sono salvate con mezzo grado di margine intorno al riquadro, così anche i punti di bordo hanno quattro celle intorno.
 
 ## Lettura delle run (`scripts/fetch.py`)
 
@@ -70,9 +70,17 @@ python scripts/verify_raw.py --raw <percorso di wl-raw>     # rilegge l'archivio
 python scripts/test_aggregate.py                            # test delle funzioni di calcolo
 ```
 
+## Modelli su griglia nativa (`scripts/native.py`)
+
+Dal dicembre 2026 il DWD pubblica ICON-EU solo sulla sua griglia nativa: un elenco di celle triangolari, ciascuna con il suo centro, invece di righe e colonne. Per questi modelli:
+
+- i **punti** sono calcolati sulle celle native (cella più vicina; per la correzione, tra le 4 più vicine quella di terra con quota più simile);
+- la **griglia archiviata** è un ricampionamento su griglia regolare (ogni nodo prende la cella più vicina), così archivio, R2 e sito restano uguali per tutti i modelli; `run.json` lo dichiara in `resampled_from`;
+- se il modello cambia griglia (l'identificativo nei file non coincide più) la lettura si ferma e va rilanciato `fetch_static.py`.
+
 ## Stato delle fonti
 
-A fine giro `fetch.py` aggiorna `wl-raw/state/sources.json`: ultima run archiviata e salute di ogni fonte (`ok` fino a 24 ore dall'ultima run, `late` fino a 36, `stale` oltre). Il file cambia solo quando arriva una run nuova o cambia la salute, così i giri a vuoto non producono commit. Con una fonte `stale` il giro termina in errore e GitHub avvisa il proprietario.
+A fine giro `fetch.py` aggiorna `wl-raw/state/sources.json`: ultima run archiviata e salute di ogni fonte (`ok` fino a 24 ore dall'ultima run, `late` fino a 36, `stale` oltre). Il file cambia solo quando arriva una run nuova o cambia la salute, così i giri a vuoto non producono commit. Il giro termina in errore, e GitHub avvisa il proprietario, solo la prima volta che una fonte diventa `stale`, non a ogni giro successivo.
 
 ## Griglie su Cloudflare R2 (`scripts/store.py`)
 

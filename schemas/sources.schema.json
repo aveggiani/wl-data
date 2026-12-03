@@ -59,11 +59,15 @@
       "additionalProperties": false,
       "properties": {
        "type": {
-        "const": "regular_ll"
+        "enum": [
+         "regular_ll",
+         "unstructured"
+        ]
        },
        "step_deg": {
         "type": "number",
-        "exclusiveMinimum": 0
+        "exclusiveMinimum": 0,
+        "description": "grid step; for an unstructured grid, the step of the regular grid the fields are resampled to"
        }
       }
      },
@@ -227,6 +231,42 @@
           "type": "number"
          }
         }
+       },
+       "lat": {
+        "type": "object",
+        "required": [
+         "short_name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "short_name": {
+          "type": "string"
+         },
+         "file_var": {
+          "type": "string"
+         },
+         "divide_by": {
+          "type": "number"
+         }
+        }
+       },
+       "lon": {
+        "type": "object",
+        "required": [
+         "short_name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "short_name": {
+          "type": "string"
+         },
+         "file_var": {
+          "type": "string"
+         },
+         "divide_by": {
+          "type": "number"
+         }
+        }
        }
       }
      },
@@ -286,7 +326,40 @@
       "fields",
       "static"
      ]
-    }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "grid": {
+         "properties": {
+          "type": {
+           "const": "unstructured"
+          }
+         },
+         "required": [
+          "type"
+         ]
+        }
+       },
+       "required": [
+        "grid"
+       ]
+      },
+      "then": {
+       "properties": {
+        "static": {
+         "required": [
+          "height",
+          "land",
+          "lat",
+          "lon"
+         ]
+        }
+       }
+      }
+     }
+    ]
    }
   }
  }

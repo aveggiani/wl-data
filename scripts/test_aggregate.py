@@ -65,6 +65,28 @@ def test_points():
     assert point_values(daily, (1, 1))["tmin"] == [None]
 
 
+def test_native():
+    import native
+    # a tiny "native grid": 6 cells with their own centres
+    lat = np.array([38.00, 38.00, 38.10, 38.10, 38.20, 39.00])
+    lon = np.array([13.00, 13.10, 13.00, 13.10, 13.05, 14.00])
+    height = np.array([0.0, 5.0, 600.0, 350.0, 20.0, 0.0])
+    land = np.array([0.0, 0.2, 1.0, 1.0, 1.0, 1.0])
+    near, best = native.pick_cells(lat, lon, height, land, 38.02, 13.02, 14)
+    assert near == 0 and best == 3, (near, best)   # nearest is sea; the 4 nearest are 0-3: land cells at 600 and 350 m, the lower wins
+    assert native.pick_cells(lat, lon, height, np.zeros(6), 38.02, 13.02, 14) == (0, 0)   # no land: nearest
+    box = dict(lat_min=38.0, lat_max=38.2, lon_min=13.0, lon_max=13.1)
+    assert list(native.select_cells(lat, lon, box)) == [0, 1, 2, 3, 4]     # cell 5 is far outside
+    grid = native.target_grid(box, 0.1)
+    assert (grid["nlat"], grid["nlon"]) == (3, 2)
+    m = native.nearest_map(lat[:5], lon[:5], grid)
+    assert list(m) == [0, 1, 2, 3, 4, 4], list(m)        # last row (38.2): both nodes are nearest to cell 4
+    reg = native.to_regular(np.array([10.0, 11, 12, 13, 14]), m, grid)
+    assert reg.shape == (3, 2) and reg[0, 1] == 11 and reg[2, 0] == 14
+    info = native.cell_info(lat, lon, height, land, 2, 38.02, 13.02)
+    assert info["height_m"] == 600 and 8 < info["distance_km"] < 10
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

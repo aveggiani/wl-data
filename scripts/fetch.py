@@ -4,6 +4,7 @@ forecasts/<source>/<YYYYMMDD_HH>/{run.json, points.json} in git, grids.i16.gz in
 - A run already in the archive is never touched (the archive is immutable): reruns are safe.
 - A run is written only when every needed field was downloaded; otherwise it is left for the next attempt.
 - One source failing does not stop the others.
+- Exit code 1 on a storage error, and on the run in which a source becomes stale (no run younger than 36 h).
 - With grids_store = r2 (config/pipeline.json) the grid file is uploaded before the run appears in the archive:
   without R2 credentials nothing is archived.
 Usage: python scripts/fetch.py --raw <path to wl-raw> [--only <source id>] [--run YYYYMMDD_HH] [--max-age-h 36]
@@ -22,9 +23,10 @@ import numpy as np
 from jsonschema import Draft202012Validator, FormatChecker
 
 from aggregate import VARIABLES, cell_info, daily_fields, needed_steps, pick_cells, point_values
+import native
 import store
 from common import (ROOT, active_sources, crop, fetch_ecmwf_fields, grib_messages, http_get, load_config, maybe_bunzip,
-                    read_i16, storage_box, write_i16)
+                    read_i16, storage_box, url_fields, write_i16)
 
 SCALE = 10  # stored grid values are tenths: 0.1 °C, 0.1 mm, 0.1 km/h
 LAYOUT = ("little-endian int16, gzip, value = stored / scale, -32768 = missing; "
@@ -47,8 +49,7 @@ def candidate_runs(source, max_age_h):
 
 def download_step(source, run, step, roles):
     """Returns (GRIB bytes with the fields of `roles` at `step`, bytes downloaded, requests)."""
-    acc, date, hh = source["access"], run[:8], run[9:]
-    fmt = dict(date=date, hh=hh, step=step, step3=f"{step:03d}")
+    acc, fmt = source["access"], url_fields(run, step)
     names = {source["fields"][r]["short_name"] for r in roles}
     if acc["method"] == "index_byte_range":
         data, found = fetch_ecmwf_fields(acc["index_url"].format(**fmt), acc["url"].format(**fmt), names)
@@ -95,35 +96,62 @@ def fetch_run(source, run, raw, pipeline, points):
     workers = 1 if source["access"]["method"] == "server_subset" else 4
     with ThreadPoolExecutor(workers) as ex:
         res = list(ex.map(lambda s: download_step(source, run, s, by_step[s]), steps[:-1])) + [last]
-    box, grid, fields = storage_box(), None, {}
     by_name = {f["short_name"]: role for role, f in source["fields"].items()}
-    for (data, _, _), step in zip(res, steps):
-        for m in grib_messages(data):
-            role = by_name.get(m["short_name"])
-            if role is None or role not in by_step[step]:
-                continue
-            g, v = crop(m, box)
-            if grid is None:
-                grid = g
-            elif g != grid:
-                raise ValueError(f"step {step}: field {m['short_name']} is on a different grid")
-            fields[(role, m["start_h"], m["end_h"])] = v
-    sgrid, height, land = load_static(raw, source)
-    if sgrid != grid:
-        raise ValueError(f"forecast grid {grid} differs from the static grid {sgrid}: rerun fetch_static.py")
-    daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"])
-    if problems:
-        raise ValueError("incomplete run: " + "; ".join(problems[:4]))
-
+    wanted = lambda m, step: by_name.get(m["short_name"]) if by_name.get(m["short_name"]) in by_step[step] else None
     pm = pipeline["point_method"]
-    pts = {}
-    for p in points:
-        near, best = pick_cells(grid, height, land, p["lat"], p["lon"], p["elevation_m"])
-        pts[p["id"]] = dict(
-            cell_raw=cell_info(grid, height, land, near, p["lat"], p["lon"]),
-            cell_corrected=cell_info(grid, height, land, best, p["lat"], p["lon"]),
-            raw=point_values(daily, near),
-            corrected=point_values(daily, best, float(height[best]) - p["elevation_m"], pm["lapse_rate_c_per_km"]))
+    sgrid, height, land = load_static(raw, source)
+    fields, pts, extra = {}, {}, {}
+    if source["grid"]["type"] == "unstructured":
+        # native grid: keep the cells of our box, compute everything on them, resample to the regular grid at the end
+        nat = native.load(raw / "static" / source["id"] / "native.npz")
+        cells, clat, clon, nh, nl = nat["cells"], nat["lat"], nat["lon"], nat["height"], nat["land"]
+        uuid, total = str(nat["grid_uuid"]), int(nat["total_cells"])
+        for (data, _, _), step in zip(res, steps):
+            for m in grib_messages(data):
+                role = wanted(m, step)
+                if role is None:
+                    continue
+                if m.get("grid_uuid") != uuid or len(m["values"]) != total:
+                    raise ValueError(f"step {step}: the model grid changed (rerun fetch_static.py)")
+                fields[(role, m["start_h"], m["end_h"])] = m["values"][cells]
+        daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"])
+        if problems:
+            raise ValueError("incomplete run: " + "; ".join(problems[:4]))
+        for p in points:
+            near, best = native.pick_cells(clat, clon, nh, nl, p["lat"], p["lon"], p["elevation_m"])
+            pts[p["id"]] = dict(
+                cell_raw=native.cell_info(clat, clon, nh, nl, near, p["lat"], p["lon"]),
+                cell_corrected=native.cell_info(clat, clon, nh, nl, best, p["lat"], p["lon"]),
+                raw=point_values(daily, near),
+                corrected=point_values(daily, best, float(nh[best]) - p["elevation_m"], pm["lapse_rate_c_per_km"]))
+        grid = sgrid
+        daily = {v: [native.to_regular(a, nat["node_map"], grid) for a in daily[v]] for v in VARIABLES}
+        extra = dict(resampled_from=dict(grid="unstructured", grid_uuid=uuid, cells=int(len(cells)), method="nearest cell"))
+    else:
+        box, grid = storage_box(), None
+        for (data, _, _), step in zip(res, steps):
+            for m in grib_messages(data):
+                role = wanted(m, step)
+                if role is None:
+                    continue
+                g, v = crop(m, box)
+                if grid is None:
+                    grid = g
+                elif g != grid:
+                    raise ValueError(f"step {step}: field {m['short_name']} is on a different grid")
+                fields[(role, m["start_h"], m["end_h"])] = v
+        if sgrid != grid:
+            raise ValueError(f"forecast grid {grid} differs from the static grid {sgrid}: rerun fetch_static.py")
+        daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"])
+        if problems:
+            raise ValueError("incomplete run: " + "; ".join(problems[:4]))
+        for p in points:
+            near, best = pick_cells(grid, height, land, p["lat"], p["lon"], p["elevation_m"])
+            pts[p["id"]] = dict(
+                cell_raw=cell_info(grid, height, land, near, p["lat"], p["lon"]),
+                cell_corrected=cell_info(grid, height, land, best, p["lat"], p["lon"]),
+                raw=point_values(daily, near),
+                corrected=point_values(daily, best, float(height[best]) - p["elevation_m"], pm["lapse_rate_c_per_km"]))
     day_names = [d for _, d in days]
     points_doc = dict(source=source["id"], run=run, point_method_version=pm["version"], days=day_names, points=pts)
     schema("points-file").validate(points_doc)
@@ -141,7 +169,8 @@ def fetch_run(source, run, raw, pipeline, points):
     run_doc = dict(source=source["id"], run=run, fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                    days=day_names, variables=list(VARIABLES), grid=grid, layout=LAYOUT, scale=SCALE,
                    grids_store=pipeline["grids_store"], point_method_version=pm["version"], points=len(pts), requests=sum(r[2] for r in res),
-                   bytes_downloaded=sum(r[1] for r in res), seconds=round(time.time() - t0, 1), files=files, complete=True)
+                   bytes_downloaded=sum(r[1] for r in res), seconds=round(time.time() - t0, 1), files=files, complete=True,
+                   **extra)
     schema("run").validate(run_doc)
     (tmp / "run.json").write_text(json.dumps(run_doc, indent=1) + "\n", encoding="utf-8")
     if pipeline["grids_store"] == "r2":
@@ -170,6 +199,7 @@ def write_state(raw, sources):
     new = source_state(raw, sources, now)
     path = raw / "state" / "sources.json"
     old = json.loads(path.read_text(encoding="utf-8"))["sources"] if path.exists() else {}
+    newly_stale = [k for k, v in new.items() if v["health"] == "stale" and old.get(k, {}).get("health") != "stale"]
     key = lambda d: {k: (v["last_run"], v["health"]) for k, v in d.items()}
     if key(old) != key(new):
         doc = dict(updated_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), sources=new)
@@ -178,7 +208,7 @@ def write_state(raw, sources):
         path.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     for sid, v in new.items():
         print(f"state {sid}: {v['health']}, last run {v['last_run']} ({v['age_h']} h old)")
-    return new
+    return new, newly_stale
 
 
 def main():
@@ -219,14 +249,15 @@ def main():
             except Exception as e:  # noqa: BLE001 - not published yet, removed, or incomplete: try the previous run
                 last_error = f"{run}: {str(e)[:200]}"
                 print(f"{s['id']} {run}: not available ({str(e)[:120]})")
-        else:
-            failed += 1
-            print(f"{s['id']}: FAILED, no complete run found ({last_error})")
-    state = write_state(a.raw, [s for s in active_sources() if not a.only or s["id"] == a.only])
+        else:  # not an error by itself: the source state below decides when this becomes an alert
+            print(f"{s['id']}: no complete run found ({last_error})")
+    state, newly_stale = write_state(a.raw, [s for s in active_sources() if not a.only or s["id"] == a.only])
     stale = [k for k, v in state.items() if v["health"] == "stale"]
     if stale:
         print(f"STALE: no run younger than 36 h for {', '.join(stale)}")
-    sys.exit(1 if failed or stale else 0)
+    # the job fails (and the owner is alerted) on a storage error, and once when a source becomes stale:
+    # not at every later run, which would send the same alert several times a day
+    sys.exit(1 if failed or newly_stale else 0)
 
 
 if __name__ == "__main__":

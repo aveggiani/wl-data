@@ -10,10 +10,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
+
+import native
 from jsonschema import Draft202012Validator, FormatChecker
 
 from common import (ROOT, active_sources, crop, fetch_ecmwf_fields, grib_messages, http_get, load_config, maybe_bunzip,
-                    read_i16, storage_box, write_i16)
+                    read_i16, storage_box, url_fields, write_i16)
 
 LAYOUT = "little-endian int16, gzip, value = stored / scale, rows south to north, columns west to east"
 
@@ -31,7 +33,7 @@ def candidates(source, hours_back=48):
 def download(source, date, hh):
     acc, st = source["access"], source["static"]
     names = {st["height"]["short_name"], st["land"]["short_name"]}
-    fmt = dict(date=date, hh=hh, step=0, step3="000")
+    fmt = url_fields(f"{date}_{hh}", 0)
     if acc["method"] == "index_byte_range":
         data, found = fetch_ecmwf_fields(acc["index_url"].format(**fmt), acc["url"].format(**fmt), names)
         if found != names:
@@ -41,7 +43,7 @@ def download(source, date, hh):
         return http_get(acc["static_url"].format(**fmt))
     if acc["method"] == "file_per_field":
         data = b""
-        for key in ("height", "land"):
+        for key in [k for k in ("height", "land", "lat", "lon") if k in st]:
             var = st[key]["file_var"]
             data += maybe_bunzip(http_get(acc["static_url"].format(var=var, VAR=var.upper(), **fmt)), source)
         return data
@@ -58,20 +60,41 @@ def build(source, raw):
             last = e
     else:
         raise RuntimeError(f"{source['id']}: no run available in the last 48 h ({last})")
-    fields = {}
-    for m in grib_messages(data):
-        for key in ("height", "land"):
-            if m["short_name"] == st[key]["short_name"]:
-                fields[key] = crop(m, box)
-    if set(fields) != {"height", "land"}:
-        raise ValueError(f"{source['id']}: static fields not found in the file (got {sorted(fields)})")
-    grid = fields["height"][0]
-    if fields["land"][0] != grid:
-        raise ValueError(f"{source['id']}: height and land are on different grids")
-    if abs(grid["step_deg"] - source["grid"]["step_deg"]) > 1e-6:
-        raise ValueError(f"{source['id']}: grid step {grid['step_deg']} differs from the registry ({source['grid']['step_deg']})")
-    height = fields["height"][1] / st["height"].get("divide_by", 1)
-    land = np.clip(fields["land"][1], 0, 1)
+    native_arrays = None
+    if source["grid"]["type"] == "unstructured":
+        # native grid: keep the cells of our box and prepare the resampling to the regular grid used for the maps
+        flat = {}
+        for m in grib_messages(data):
+            for key in ("height", "land", "lat", "lon"):
+                if m["short_name"] == st[key]["short_name"]:
+                    flat[key], uuid = m["values"], m.get("grid_uuid")
+        if set(flat) != {"height", "land", "lat", "lon"}:
+            raise ValueError(f"{source['id']}: static fields not found in the files (got {sorted(flat)})")
+        cells = native.select_cells(flat["lat"], flat["lon"], box)
+        grid = native.target_grid(box, source["grid"]["step_deg"])
+        lat, lon = flat["lat"][cells], flat["lon"][cells]
+        node_map = native.nearest_map(lat, lon, grid)
+        native_arrays = dict(cells=cells, lat=lat.astype(np.float32), lon=lon.astype(np.float32),
+                             height=(flat["height"][cells] / st["height"].get("divide_by", 1)).astype(np.float32),
+                             land=np.clip(flat["land"][cells], 0, 1).astype(np.float32), node_map=node_map,
+                             grid_uuid=np.array(uuid), total_cells=np.array(len(flat["lat"])))
+        height = native.to_regular(native_arrays["height"], node_map, grid)
+        land = native.to_regular(native_arrays["land"], node_map, grid)
+    else:
+        fields = {}
+        for m in grib_messages(data):
+            for key in ("height", "land"):
+                if m["short_name"] == st[key]["short_name"]:
+                    fields[key] = crop(m, box)
+        if set(fields) != {"height", "land"}:
+            raise ValueError(f"{source['id']}: static fields not found in the file (got {sorted(fields)})")
+        grid = fields["height"][0]
+        if fields["land"][0] != grid:
+            raise ValueError(f"{source['id']}: height and land are on different grids")
+        if abs(grid["step_deg"] - source["grid"]["step_deg"]) > 1e-6:
+            raise ValueError(f"{source['id']}: grid step {grid['step_deg']} differs from the registry ({source['grid']['step_deg']})")
+        height = fields["height"][1] / st["height"].get("divide_by", 1)
+        land = np.clip(fields["land"][1], 0, 1)
     out = raw / "static" / source["id"]
     out.mkdir(parents=True, exist_ok=True)
     meta = dict(source=source["id"], from_run=f"{date}_{hh}", fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -80,12 +103,23 @@ def build(source, raw):
         info = write_i16(out / f"{key}.i16.gz", arr, scale)
         meta["fields"][key] = dict(file=f"{key}.i16.gz", scale=scale, unit=unit, **info,
                                    min=round(float(arr.min()), 3), max=round(float(arr.max()), 3))
+    if native_arrays is not None:
+        npz = out / "native.npz"
+        same = False
+        if npz.exists():  # the .npz bytes are not reproducible: rewrite the file only when its content changed
+            old_arrays = native.load(npz)
+            same = set(old_arrays) == set(native_arrays) and all(np.array_equal(old_arrays[k], native_arrays[k]) for k in native_arrays)
+        if not same:
+            native.save(npz, **native_arrays)
+        meta["native"] = dict(file="native.npz", cells=int(len(native_arrays["cells"])), total_cells=int(native_arrays["total_cells"]),
+                              grid_uuid=str(native_arrays["grid_uuid"]), resampling="nearest cell")
     schema = json.loads((ROOT / "schemas" / "static.schema.json").read_text(encoding="utf-8"))
     Draft202012Validator(schema, format_checker=FormatChecker()).validate(meta)
     old = out / "static.json"
     if old.exists():  # keep the previous timestamps when nothing changed, so a rerun produces no diff
         prev = json.loads(old.read_text(encoding="utf-8"))
-        if all(prev["fields"][k]["sha256"] == meta["fields"][k]["sha256"] for k in ("height", "land")) and prev["grid"] == grid:
+        if (all(prev["fields"][k]["sha256"] == meta["fields"][k]["sha256"] for k in ("height", "land")) and prev["grid"] == grid
+                and prev.get("native") == meta.get("native")):
             meta["from_run"], meta["fetched_at"] = prev["from_run"], prev["fetched_at"]
     old.write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return meta
