@@ -27,6 +27,13 @@ def verify(run_dir):
     errors += [f"points.json: {e.message[:120]}" for e in schema("points-file").iter_errors(pts)]
     if (meta["source"], meta["run"]) != (run_dir.parent.name, run_dir.name):
         errors.append("run.json does not match its folder")
+    if not (run_dir / "grids.i16.gz").exists():  # kept in the R2 bucket: fetch it with `store.py pull` for the full check
+        if meta.get("grids_store") != "r2":
+            return ["grids.i16.gz is missing and the run is not marked as stored in R2"], 0
+        blob = (run_dir / "points.json").read_bytes()
+        if hashlib.sha256(blob).hexdigest() != meta["files"]["points.json"]["sha256"]:
+            errors.append("points.json: fingerprint differs from run.json")
+        return errors, -1
     for name, info in meta["files"].items():
         blob = (run_dir / name).read_bytes()
         if hashlib.sha256(blob).hexdigest() != info["sha256"] or len(blob) != info["bytes"]:
@@ -70,7 +77,8 @@ def main():
     for r in runs:
         errors, checks = verify(r)
         bad += bool(errors)
-        print(f"{r.parent.name} {r.name}: {'ERROR' if errors else 'ok'}, {checks} point checks")
+        note = "grids in R2, not checked" if checks < 0 else f"{checks} point checks"
+        print(f"{r.parent.name} {r.name}: {'ERROR' if errors else 'ok'}, {note}")
         for e in errors:
             print(f"   {e}")
     print(f"{len(runs)} run(s), {bad} with errors")

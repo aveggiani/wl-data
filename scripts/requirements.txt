@@ -1,5 +1,7 @@
 # pipeline
 eccodes>=2.38
 numpy>=1.26
+# grid files in the R2 bucket
+boto3>=1.34
 # validation
 jsonschema>=4.21

@@ -12,7 +12,8 @@
   "variables",
   "point_method",
   "model",
-  "comment_enabled"
+  "comment_enabled",
+  "grids_store"
  ],
  "properties": {
   "description": {
@@ -107,6 +108,13 @@
   },
   "comment_enabled": {
    "type": "boolean"
+  },
+  "grids_store": {
+   "enum": [
+    "r2",
+    "git"
+   ],
+   "description": "where grid files are kept: R2 bucket (production) or the raw git store (first runs only)"
   }
  }
 }

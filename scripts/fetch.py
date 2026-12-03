@@ -1,9 +1,11 @@
 """Download the newest complete run of every active source and archive it in the raw store:
-forecasts/<source>/<YYYYMMDD_HH>/{run.json, grids.i16.gz, points.json}
+forecasts/<source>/<YYYYMMDD_HH>/{run.json, points.json} in git, grids.i16.gz in the R2 bucket (see store.py)
 
 - A run already in the archive is never touched (the archive is immutable): reruns are safe.
 - A run is written only when every needed field was downloaded; otherwise it is left for the next attempt.
 - One source failing does not stop the others.
+- With grids_store = r2 (config/pipeline.json) the grid file is uploaded before the run appears in the archive:
+  without R2 credentials nothing is archived.
 Usage: python scripts/fetch.py --raw <path to wl-raw> [--only <source id>] [--run YYYYMMDD_HH] [--max-age-h 36]
 """
 import argparse
@@ -20,6 +22,7 @@ import numpy as np
 from jsonschema import Draft202012Validator, FormatChecker
 
 from aggregate import VARIABLES, cell_info, daily_fields, needed_steps, pick_cells, point_values
+import store
 from common import (ROOT, active_sources, crop, fetch_ecmwf_fields, grib_messages, http_get, load_config, maybe_bunzip,
                     read_i16, storage_box, write_i16)
 
@@ -137,11 +140,14 @@ def fetch_run(source, run, raw, pipeline, points):
     files["points.json"] = dict(bytes=len(body), sha256=hashlib.sha256(body).hexdigest())
     run_doc = dict(source=source["id"], run=run, fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                    days=day_names, variables=list(VARIABLES), grid=grid, layout=LAYOUT, scale=SCALE,
-                   point_method_version=pm["version"], points=len(pts), requests=sum(r[2] for r in res),
+                   grids_store=pipeline["grids_store"], point_method_version=pm["version"], points=len(pts), requests=sum(r[2] for r in res),
                    bytes_downloaded=sum(r[1] for r in res), seconds=round(time.time() - t0, 1), files=files, complete=True)
     schema("run").validate(run_doc)
     (tmp / "run.json").write_text(json.dumps(run_doc, indent=1) + "\n", encoding="utf-8")
-    tmp.rename(out)  # the run appears in the archive only when everything is written
+    if pipeline["grids_store"] == "r2":
+        # the run is not in the archive yet, so a leftover object from a failed job may be replaced
+        store.upload(tmp / "grids.i16.gz", source["id"], run, replace_orphan=True)
+    tmp.rename(out)  # the run appears in the archive only when everything is written (and uploaded)
     return run_doc
 
 
@@ -155,6 +161,11 @@ def main():
     if not a.raw.is_dir():
         sys.exit(f"raw store not found: {a.raw}")
     pipeline, points = load_config("pipeline"), load_config("punti")["points"]
+    if pipeline["grids_store"] == "r2":
+        try:
+            store.client()
+        except store.StoreError as e:
+            sys.exit(f"ERROR: {e}")
     failed = 0
     for s in active_sources():
         if a.only and s["id"] != a.only:
@@ -169,6 +180,11 @@ def main():
                 print(f"{s['id']} {run}: archived, {len(d['days'])} days, {d['requests']} requests, "
                       f"{d['bytes_downloaded'] / 1e6:.1f} MB downloaded, {d['seconds']} s, "
                       f"{sum(f['bytes'] for f in d['files'].values()) / 1e3:.0f} kB stored")
+                break
+            except store.StoreError as e:  # a storage problem is not solved by trying an older run
+                last_error = f"{run}: {e}"
+                failed += 1
+                print(f"{s['id']}: FAILED, storage error ({last_error})")
                 break
             except Exception as e:  # noqa: BLE001 - not published yet, removed, or incomplete: try the previous run
                 last_error = f"{run}: {str(e)[:200]}"

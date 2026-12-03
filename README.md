@@ -6,7 +6,7 @@ Impostazione ricalcata su `mtl-data` (MartechLedger). Le run scaricate stanno in
 ```
 config/     sources.json (registro fonti), punti.json (generato), aree.json, pipeline.json
 schemas/    JSON Schema draft 2020-12 per ogni file di configurazione e per i file scritti in wl-raw
-scripts/    validate.py, build_points.py, fetch_static.py, fetch.py, verify_raw.py, aggregate.py, common.py, test_aggregate.py
+scripts/    validate.py, build_points.py, fetch_static.py, fetch.py, store.py, verify_raw.py, aggregate.py, common.py, test_aggregate.py
             (process, check, compile: in arrivo)
 docs/       licenze.md, backlog.md
 decisions.md
@@ -58,7 +58,7 @@ Scrive in `wl-raw/static/<fonte>/`. Le griglie sono salvate con mezzo grado di m
 
 Per ogni fonte attiva cerca la run completa più recente non ancora in archivio, scarica solo i campi e i passi che servono, calcola i valori giornalieri (giorni UTC interi) e scrive in `wl-raw/forecasts/<fonte>/<AAAAMMGG_HH>/`:
 
-- `grids.i16.gz`: griglia nativa del modello sull'Italia, per giorno e variabile (minima, massima, pioggia, vento)
+- `grids.i16.gz`: griglia nativa del modello sull'Italia, per giorno e variabile (minima, massima, pioggia, vento). **Non va in git: viene caricata nel bucket R2**, stesso percorso
 - `points.json`: per ogni punto la cella più vicina e quella scelta dalla correzione di quota, con i valori grezzi e corretti
 - `run.json`: giorni, griglia, scala, peso e impronta dei file
 
@@ -68,6 +68,22 @@ Una run già in archivio non viene mai toccata. Una run incompleta non viene scr
 python scripts/fetch.py --raw <percorso di wl-raw>
 python scripts/verify_raw.py --raw <percorso di wl-raw>     # rilegge l'archivio e lo controlla
 python scripts/test_aggregate.py                            # test delle funzioni di calcolo
+```
+
+## Griglie su Cloudflare R2 (`scripts/store.py`)
+
+Le griglie sono la parte pesante dell'archivio (circa 0,9 MB per ciclo) e stanno in un bucket R2 privato. In git restano `run.json` e `points.json`; l'impronta SHA-256 in `run.json` è il riferimento per ogni caricamento e scaricamento.
+
+- `fetch.py` carica la griglia **prima** che la run compaia in archivio: senza credenziali R2 non archivia nulla.
+- Un file già presente nel bucket per una run archiviata non viene mai sostituito.
+- Le prime tre run (3 dicembre 2026) hanno la griglia anche in git: restano lì.
+
+Variabili d'ambiente (segreti del repository): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`; facoltativa `R2_ENDPOINT`.
+
+```
+python scripts/store.py check                      # il bucket è raggiungibile e scrivibile?
+python scripts/store.py push --raw <wl-raw>        # carica le griglie presenti solo su disco
+python scripts/store.py pull --raw <wl-raw>        # scarica le griglie mancanti, controllando l'impronta
 ```
 
 ## Regole

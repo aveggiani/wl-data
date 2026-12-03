@@ -49,5 +49,6 @@
  },
  "model": null,
  "comment_enabled": false,
- "horizon_note": "Giorni UTC interi coperti da tutte le run entro +120 h (una run delle 12 ne copre 4)."
+ "horizon_note": "Giorni UTC interi coperti da tutte le run entro +120 h (una run delle 12 ne copre 4).",
+ "grids_store": "r2"
 }

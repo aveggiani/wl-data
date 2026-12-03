@@ -126,6 +126,12 @@
    "items": {
     "type": "string"
    }
+  },
+  "grids_store": {
+   "enum": [
+    "r2",
+    "git"
+   ]
   }
  }
 }
