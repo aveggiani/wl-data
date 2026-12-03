@@ -1,0 +1,143 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "static.schema.json",
+ "title": "wl-raw: static/<source>/static.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "source",
+  "from_run",
+  "fetched_at",
+  "grid",
+  "layout",
+  "fields"
+ ],
+ "properties": {
+  "source": {
+   "type": "string"
+  },
+  "from_run": {
+   "type": "string",
+   "pattern": "^[0-9]{8}_(00|06|12|18)$"
+  },
+  "fetched_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "grid": {
+   "type": "object",
+   "required": [
+    "lat0",
+    "lon0",
+    "step_deg",
+    "nlat",
+    "nlon"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "lat0": {
+     "type": "number"
+    },
+    "lon0": {
+     "type": "number"
+    },
+    "step_deg": {
+     "type": "number"
+    },
+    "nlat": {
+     "type": "integer"
+    },
+    "nlon": {
+     "type": "integer"
+    }
+   }
+  },
+  "layout": {
+   "type": "string"
+  },
+  "fields": {
+   "type": "object",
+   "required": [
+    "height",
+    "land"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "height": {
+     "type": "object",
+     "required": [
+      "file",
+      "scale",
+      "unit",
+      "bytes",
+      "sha256",
+      "min",
+      "max"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "file": {
+       "type": "string"
+      },
+      "scale": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string"
+      },
+      "bytes": {
+       "type": "integer"
+      },
+      "sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "min": {
+       "type": "number"
+      },
+      "max": {
+       "type": "number"
+      }
+     }
+    },
+    "land": {
+     "type": "object",
+     "required": [
+      "file",
+      "scale",
+      "unit",
+      "bytes",
+      "sha256",
+      "min",
+      "max"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "file": {
+       "type": "string"
+      },
+      "scale": {
+       "type": "number"
+      },
+      "unit": {
+       "type": "string"
+      },
+      "bytes": {
+       "type": "integer"
+      },
+      "sha256": {
+       "type": "string",
+       "pattern": "^[0-9a-f]{64}$"
+      },
+      "min": {
+       "type": "number"
+      },
+      "max": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  }
+ }
+}

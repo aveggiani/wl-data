@@ -7,9 +7,19 @@
    "provider": "European Centre for Medium-Range Weather Forecasts",
    "status": "active",
    "kind": "forecast",
-   "grid": {"type": "regular_ll", "step_deg": 0.25},
-   "runs_utc": ["00", "12"],
-   "steps_h": {"from": 3, "to": 120, "every": 3},
+   "grid": {
+    "type": "regular_ll",
+    "step_deg": 0.25
+   },
+   "runs_utc": [
+    "00",
+    "12"
+   ],
+   "steps_h": {
+    "from": 3,
+    "to": 120,
+    "every": 3
+   },
    "access": {
     "method": "index_byte_range",
     "account": false,
@@ -17,15 +27,48 @@
     "index_url": "https://data.ecmwf.int/forecasts/{date}/{hh}z/ifs/0p25/oper/{date}{hh}0000-{step}h-oper-fc.index"
    },
    "fields": {
-    "tmax": {"short_name": "mx2t3", "units": "K", "window": "max of the last 3 h"},
-    "tmin": {"short_name": "mn2t3", "units": "K", "window": "min of the last 3 h"},
-    "prec": {"short_name": "tp", "units": "m", "to_mm": 1000, "window": "accumulated from run start"},
-    "wind_u": {"short_name": "10u", "units": "m s-1", "window": "instant"},
-    "wind_v": {"short_name": "10v", "units": "m s-1", "window": "instant"}
+    "tmax": {
+     "short_name": "mx2t3",
+     "units": "K",
+     "window": "max of the last 3 h"
+    },
+    "tmin": {
+     "short_name": "mn2t3",
+     "units": "K",
+     "window": "min of the last 3 h"
+    },
+    "prec": {
+     "short_name": "tp",
+     "units": "m",
+     "to_mm": 1000,
+     "window": "accumulated from run start"
+    },
+    "wind_u": {
+     "short_name": "10u",
+     "units": "m s-1",
+     "window": "instant"
+    },
+    "wind_v": {
+     "short_name": "10v",
+     "units": "m s-1",
+     "window": "instant"
+    }
    },
-   "static": {"height": {"short_name": "z", "divide_by": 9.80665}, "land": {"short_name": "lsm"}},
-   "license": {"name": "CC BY 4.0", "verified": "2026-12-03", "terms_url": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
-               "attribution": "© ECMWF, dati aperti con licenza CC BY 4.0; rielaborati da WeatherLedger"},
+   "static": {
+    "height": {
+     "short_name": "z",
+     "divide_by": 9.80665
+    },
+    "land": {
+     "short_name": "lsm"
+    }
+   },
+   "license": {
+    "name": "CC BY 4.0",
+    "verified": "2026-12-03",
+    "terms_url": "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+    "attribution": "© ECMWF, dati aperti con licenza CC BY 4.0; rielaborati da WeatherLedger"
+   },
    "notes": "Dopo +144 h i campi diventano mx2t6/mn2t6. Archivio a rotazione: scaricare entro poche ore."
   },
   {
@@ -34,24 +77,68 @@
    "provider": "NOAA National Centers for Environmental Prediction",
    "status": "active",
    "kind": "forecast",
-   "grid": {"type": "regular_ll", "step_deg": 0.25},
-   "runs_utc": ["00", "12"],
-   "steps_h": {"from": 3, "to": 120, "every": 3},
+   "grid": {
+    "type": "regular_ll",
+    "step_deg": 0.25
+   },
+   "runs_utc": [
+    "00",
+    "12"
+   ],
+   "steps_h": {
+    "from": 3,
+    "to": 120,
+    "every": 3
+   },
    "access": {
     "method": "server_subset",
     "account": false,
-    "url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{date}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f{step3}&var_TMAX=on&var_TMIN=on&var_APCP=on&var_UGRD=on&var_VGRD=on&lev_2_m_above_ground=on&lev_10_m_above_ground=on&lev_surface=on&subregion=&toplat=48&leftlon=5.5&rightlon=19.5&bottomlat=35.5"
+    "url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{date}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f{step3}&var_TMAX=on&var_TMIN=on&var_APCP=on&var_UGRD=on&var_VGRD=on&lev_2_m_above_ground=on&lev_10_m_above_ground=on&lev_surface=on&subregion=&toplat=48&leftlon=5.5&rightlon=19.5&bottomlat=35.5",
+    "static_url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{date}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f000&var_HGT=on&var_LAND=on&lev_surface=on&subregion=&toplat=48&leftlon=5.5&rightlon=19.5&bottomlat=35.5"
    },
    "fields": {
-    "tmax": {"short_name": "tmax", "units": "K", "window": "max since the last 6-hourly reset"},
-    "tmin": {"short_name": "tmin", "units": "K", "window": "min since the last 6-hourly reset"},
-    "prec": {"short_name": "tp", "units": "kg m-2", "to_mm": 1, "window": "accumulated from run start (keep the record starting at step 0)"},
-    "wind_u": {"short_name": "10u", "units": "m s-1", "window": "instant"},
-    "wind_v": {"short_name": "10v", "units": "m s-1", "window": "instant"}
+    "tmax": {
+     "short_name": "tmax",
+     "units": "K",
+     "window": "max since the last 6-hourly reset"
+    },
+    "tmin": {
+     "short_name": "tmin",
+     "units": "K",
+     "window": "min since the last 6-hourly reset"
+    },
+    "prec": {
+     "short_name": "tp",
+     "units": "kg m-2",
+     "to_mm": 1,
+     "window": "accumulated from run start (keep the record starting at step 0)"
+    },
+    "wind_u": {
+     "short_name": "10u",
+     "units": "m s-1",
+     "window": "instant"
+    },
+    "wind_v": {
+     "short_name": "10v",
+     "units": "m s-1",
+     "window": "instant"
+    }
    },
-   "static": {"height": {"short_name": "orog", "divide_by": 1}, "land": {"short_name": "lsm"}},
-   "license": {"name": "Pubblico dominio (CC0 1.0 per i dati NOAA diffusi via NODD)", "verified": "2026-12-03", "terms_url": "https://registry.opendata.aws/noaa-gfs-bdp-pds",
-               "attribution": "Dati NOAA/NCEP GFS, rielaborati da WeatherLedger; nessuna affiliazione o approvazione da parte di NOAA"},
+   "static": {
+    "height": {
+     "short_name": "orog",
+     "divide_by": 1
+    },
+    "land": {
+     "short_name": "lsm"
+    }
+   },
+   "license": {
+    "name": "Pubblico dominio (CC0 1.0 per i dati NOAA diffusi via NODD)",
+    "verified": "2026-12-03",
+    "terms_url": "https://registry.opendata.aws/noaa-gfs-bdp-pds",
+    "attribution": "Dati NOAA/NCEP GFS, rielaborati da WeatherLedger; nessuna affiliazione o approvazione da parte di NOAA"
+   },
    "notes": "Letto da NOMADS (ritaglio lato server), non dal bucket NODD: stessa origine NOAA. Il file contiene due record di pioggia. NOMADS limita la frequenza delle richieste: una alla volta."
   },
   {
@@ -60,9 +147,19 @@
    "provider": "Deutscher Wetterdienst",
    "status": "active",
    "kind": "forecast",
-   "grid": {"type": "regular_ll", "step_deg": 0.0625},
-   "runs_utc": ["00", "12"],
-   "steps_h": {"from": 3, "to": 120, "every": 3},
+   "grid": {
+    "type": "regular_ll",
+    "step_deg": 0.0625
+   },
+   "runs_utc": [
+    "00",
+    "12"
+   ],
+   "steps_h": {
+    "from": 3,
+    "to": 120,
+    "every": 3
+   },
    "access": {
     "method": "file_per_field",
     "account": false,
@@ -71,15 +168,55 @@
     "static_url": "https://opendata.dwd.de/weather/nwp/icon-eu/grib/{hh}/{var}/icon-eu_europe_regular-lat-lon_time-invariant_{date}{hh}_{VAR}.grib2.bz2"
    },
    "fields": {
-    "tmax": {"short_name": "max_2t", "file_var": "tmax_2m", "units": "K", "window": "max since the last 6-hourly reset"},
-    "tmin": {"short_name": "min_2t", "file_var": "tmin_2m", "units": "K", "window": "min since the last 6-hourly reset"},
-    "prec": {"short_name": "tp", "file_var": "tot_prec", "units": "kg m-2", "to_mm": 1, "window": "accumulated from run start"},
-    "wind_u": {"short_name": "10u", "file_var": "u_10m", "units": "m s-1", "window": "instant"},
-    "wind_v": {"short_name": "10v", "file_var": "v_10m", "units": "m s-1", "window": "instant"}
+    "tmax": {
+     "short_name": "max_2t",
+     "file_var": "tmax_2m",
+     "units": "K",
+     "window": "max since the last 6-hourly reset"
+    },
+    "tmin": {
+     "short_name": "min_2t",
+     "file_var": "tmin_2m",
+     "units": "K",
+     "window": "min since the last 6-hourly reset"
+    },
+    "prec": {
+     "short_name": "tp",
+     "file_var": "tot_prec",
+     "units": "kg m-2",
+     "to_mm": 1,
+     "window": "accumulated from run start"
+    },
+    "wind_u": {
+     "short_name": "10u",
+     "file_var": "u_10m",
+     "units": "m s-1",
+     "window": "instant"
+    },
+    "wind_v": {
+     "short_name": "10v",
+     "file_var": "v_10m",
+     "units": "m s-1",
+     "window": "instant"
+    }
    },
-   "static": {"height": {"short_name": "HSURF", "file_var": "hsurf", "divide_by": 1}, "land": {"short_name": "lsm", "file_var": "fr_land"}},
-   "license": {"name": "CC BY 4.0", "verified": "2026-12-02", "terms_url": "https://www.dwd.de/EN/service/copyright/copyright_node.html",
-               "attribution": "Fonte: Deutscher Wetterdienst, dati rielaborati da WeatherLedger"},
+   "static": {
+    "height": {
+     "short_name": "HSURF",
+     "file_var": "hsurf",
+     "divide_by": 1
+    },
+    "land": {
+     "short_name": "lsm",
+     "file_var": "fr_land"
+    }
+   },
+   "license": {
+    "name": "CC BY 4.0",
+    "verified": "2026-12-02",
+    "terms_url": "https://www.dwd.de/EN/service/copyright/copyright_node.html",
+    "attribution": "Fonte: Deutscher Wetterdienst, dati rielaborati da WeatherLedger"
+   },
    "notes": "File Europa interi, nessun ritaglio lato server: è la fonte più pesante. Il 3 dicembre alle 14:30 UTC le run 06 e 09 non erano presenti: prevedere ritardi."
   },
   {
@@ -88,8 +225,12 @@
    "provider": "Agenzia ItaliaMeteo / Arpae Emilia-Romagna",
    "status": "planned",
    "kind": "forecast",
-   "license": {"name": "CC BY 4.0", "verified": "2026-12-02", "terms_url": "https://meteohub.agenziaitaliameteo.it/app/license",
-               "attribution": "Agenzia ItaliaMeteo in cooperation with Arpae Emilia-Romagna Idro-Meteo-Clima Service"},
+   "license": {
+    "name": "CC BY 4.0",
+    "verified": "2026-12-02",
+    "terms_url": "https://meteohub.agenziaitaliameteo.it/app/license",
+    "attribution": "Agenzia ItaliaMeteo in cooperation with Arpae Emilia-Romagna Idro-Meteo-Clima Service"
+   },
    "notes": "2,2 km, +72 h, run 00 e 12 UTC. Dopo G1 o come margine."
   },
   {
@@ -98,7 +239,12 @@
    "provider": "Météo-France",
    "status": "planned",
    "kind": "forecast",
-   "license": {"name": "Licence Ouverte (da verificare sulla scheda ARPEGE)", "verified": null, "terms_url": null, "attribution": null},
+   "license": {
+    "name": "Licence Ouverte (da verificare sulla scheda ARPEGE)",
+    "verified": null,
+    "terms_url": null,
+    "attribution": null
+   },
    "notes": "API con account oppure copia AWS di terzi. Non attivabile finché la licenza non è verificata."
   }
  ]

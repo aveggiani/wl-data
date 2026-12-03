@@ -6,7 +6,7 @@ Impostazione ricalcata su `mtl-data` (MartechLedger). Le run scaricate stanno in
 ```
 config/     sources.json (registro fonti), punti.json (generato), aree.json, pipeline.json
 schemas/    JSON Schema draft 2020-12 per ogni file di configurazione e per i file scritti in wl-raw
-scripts/    validate.py, build_points.py (fetch, process, check, compile: in arrivo)
+scripts/    validate.py, build_points.py, fetch_static.py, common.py (fetch, process, check, compile: in arrivo)
 docs/       licenze.md, backlog.md
 decisions.md
 .github/    workflows: li carica solo il proprietario (il token di pipeline non ha il permesso Workflows)
@@ -41,6 +41,17 @@ python scripts/build_points.py <percorso di IT.txt di GeoNames> --date AAAA-MM-G
 ```
 
 112 capoluoghi di provincia da GeoNames (CC BY 4.0). Il campo `station` è vuoto finché non si abbina la stazione di osservazione (necessaria in Fase 2).
+
+## Campi statici
+
+Quota del modello e maschera terra/mare, per la correzione di quota dei punti. Si scaricano una volta e si riscaricano solo se un modello cambia griglia:
+
+```
+python scripts/fetch_static.py --raw <percorso di wl-raw>
+python scripts/fetch_static.py --raw <percorso di wl-raw> --check    # rilegge i file e stampa la cella di alcune città
+```
+
+Scrive in `wl-raw/static/<fonte>/`. Le griglie sono salvate con mezzo grado di margine intorno al riquadro, così anche i punti di bordo hanno quattro celle intorno.
 
 ## Regole
 
