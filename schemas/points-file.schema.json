@@ -1,0 +1,107 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "points-file.schema.json",
+ "title": "wl-raw: forecasts/<source>/<YYYYMMDD_HH>/points.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "source",
+  "run",
+  "point_method_version",
+  "days",
+  "points"
+ ],
+ "properties": {
+  "source": {
+   "type": "string"
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[0-9]{8}_(00|06|12|18)$"
+  },
+  "point_method_version": {
+   "type": "integer"
+  },
+  "days": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "points": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "cell_raw",
+     "cell_corrected",
+     "raw",
+     "corrected"
+    ],
+    "properties": {
+     "cell_raw": {
+      "$ref": "#/$defs/cell"
+     },
+     "cell_corrected": {
+      "$ref": "#/$defs/cell"
+     },
+     "raw": {
+      "$ref": "#/$defs/values"
+     },
+     "corrected": {
+      "$ref": "#/$defs/values"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "cell": {
+   "type": "object",
+   "required": [
+    "lat",
+    "lon",
+    "height_m",
+    "land",
+    "distance_km"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "type": "number"
+    },
+    "lon": {
+     "type": "number"
+    },
+    "height_m": {
+     "type": "integer"
+    },
+    "land": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "distance_km": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "values": {
+   "type": "object",
+   "description": "variable -> one value per day (null if missing)",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   }
+  }
+ }
+}

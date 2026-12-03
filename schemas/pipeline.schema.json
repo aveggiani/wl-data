@@ -1,0 +1,112 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "pipeline.schema.json",
+ "title": "Pipeline switches",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "bbox",
+  "common_grid_step_deg",
+  "day_definition",
+  "horizon_days",
+  "variables",
+  "point_method",
+  "model",
+  "comment_enabled"
+ ],
+ "properties": {
+  "description": {
+   "type": "string"
+  },
+  "bbox": {
+   "type": "object"
+  },
+  "common_grid_step_deg": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "day_definition": {
+   "const": "00-24 UTC"
+  },
+  "horizon_days": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10
+  },
+  "horizon_note": {
+   "type": "string"
+  },
+  "variables": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "unit",
+     "needs",
+     "daily"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "unit": {
+      "type": "string"
+     },
+     "needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "tmax",
+        "tmin",
+        "prec",
+        "wind_u",
+        "wind_v"
+       ]
+      }
+     },
+     "daily": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "point_method": {
+   "type": "object",
+   "required": [
+    "version",
+    "raw",
+    "corrected",
+    "lapse_rate_c_per_km",
+    "wide_correction_m"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "raw": {
+     "type": "string"
+    },
+    "corrected": {
+     "type": "string"
+    },
+    "lapse_rate_c_per_km": {
+     "type": "number"
+    },
+    "wide_correction_m": {
+     "type": "integer"
+    }
+   }
+  },
+  "model": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "comment_enabled": {
+   "type": "boolean"
+  }
+ }
+}

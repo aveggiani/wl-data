@@ -1,0 +1,161 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "punti.schema.json",
+ "title": "Points",
+ "type": "object",
+ "required": [
+  "source",
+  "bbox",
+  "points"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "description": {
+   "type": "string"
+  },
+  "source": {
+   "type": "object",
+   "required": [
+    "name",
+    "url",
+    "license"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    },
+    "license": {
+     "type": "string"
+    },
+    "extracted": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "bbox": {
+   "type": "object",
+   "required": [
+    "lat_min",
+    "lat_max",
+    "lon_min",
+    "lon_max"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "lat_min": {
+     "type": "number"
+    },
+    "lat_max": {
+     "type": "number"
+    },
+    "lon_min": {
+     "type": "number"
+    },
+    "lon_max": {
+     "type": "number"
+    }
+   }
+  },
+  "points": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "name",
+     "province",
+     "region",
+     "area",
+     "lat",
+     "lon",
+     "elevation_m",
+     "elevation_source",
+     "station"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "name": {
+      "type": "string"
+     },
+     "province": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+     },
+     "region": {
+      "type": "string"
+     },
+     "area": {
+      "type": "string"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lon": {
+      "type": "number"
+     },
+     "elevation_m": {
+      "type": "integer",
+      "minimum": -10,
+      "maximum": 2500
+     },
+     "elevation_source": {
+      "enum": [
+       "geonames:elevation",
+       "geonames:dem",
+       "manual"
+      ]
+     },
+     "geoname_id": {
+      "type": "integer"
+     },
+     "station": {
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "required": [
+         "network",
+         "id",
+         "distance_km",
+         "elevation_m"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "network": {
+          "type": "string"
+         },
+         "id": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         },
+         "distance_km": {
+          "type": "number",
+          "minimum": 0
+         },
+         "elevation_m": {
+          "type": "integer"
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

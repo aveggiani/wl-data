@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "aree.schema.json",
+ "title": "Macro-areas",
+ "type": "object",
+ "required": [
+  "areas"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "description": {
+   "type": "string"
+  },
+  "areas": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "regions"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+     },
+     "name": {
+      "type": "string"
+     },
+     "regions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ }
+}

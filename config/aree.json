@@ -1,0 +1,10 @@
+{
+ "description": "Macro-aree per statistiche e commento: ripartizioni geografiche ISTAT.",
+ "areas": [
+  {"id": "nord-ovest", "name": "Nord-Ovest", "regions": ["Piemonte", "Valle d'Aosta", "Liguria", "Lombardia"]},
+  {"id": "nord-est", "name": "Nord-Est", "regions": ["Trentino-Alto Adige", "Veneto", "Friuli Venezia Giulia", "Emilia-Romagna"]},
+  {"id": "centro", "name": "Centro", "regions": ["Toscana", "Umbria", "Marche", "Lazio"]},
+  {"id": "sud", "name": "Sud", "regions": ["Abruzzo", "Molise", "Campania", "Puglia", "Basilicata", "Calabria"]},
+  {"id": "isole", "name": "Isole", "regions": ["Sicilia", "Sardegna"]}
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "run.schema.json",
+ "title": "wl-raw: forecasts/<source>/<YYYYMMDD_HH>/run.json",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "source",
+  "run",
+  "fetched_at",
+  "steps_h",
+  "fields",
+  "grid",
+  "point_method_version",
+  "files",
+  "complete"
+ ],
+ "properties": {
+  "source": {
+   "type": "string"
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[0-9]{8}_(00|06|12|18)$"
+  },
+  "fetched_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "steps_h": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   }
+  },
+  "missing_steps_h": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   }
+  },
+  "fields": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "grid": {
+   "type": "object",
+   "required": [
+    "lat0",
+    "lon0",
+    "step_deg",
+    "nlat",
+    "nlon"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "lat0": {
+     "type": "number"
+    },
+    "lon0": {
+     "type": "number"
+    },
+    "step_deg": {
+     "type": "number"
+    },
+    "nlat": {
+     "type": "integer"
+    },
+    "nlon": {
+     "type": "integer"
+    }
+   }
+  },
+  "point_method_version": {
+   "type": "integer"
+  },
+  "bytes_downloaded": {
+   "type": "integer"
+  },
+  "seconds": {
+   "type": "number"
+  },
+  "files": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "bytes",
+     "sha256"
+    ],
+    "properties": {
+     "bytes": {
+      "type": "integer"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     }
+    }
+   }
+  },
+  "complete": {
+   "type": "boolean"
+  }
+ }
+}

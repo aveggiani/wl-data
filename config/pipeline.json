@@ -1,0 +1,53 @@
+{
+ "description": "Interruttori e parametri della pipeline. Ogni modifica va annotata in decisions.md.",
+ "bbox": {
+  "lat_min": 36.0,
+  "lat_max": 47.5,
+  "lon_min": 6.0,
+  "lon_max": 19.0
+ },
+ "common_grid_step_deg": 0.25,
+ "day_definition": "00-24 UTC",
+ "horizon_days": 4,
+ "variables": {
+  "tmin": {
+   "unit": "°C",
+   "needs": [
+    "tmin"
+   ],
+   "daily": "min"
+  },
+  "tmax": {
+   "unit": "°C",
+   "needs": [
+    "tmax"
+   ],
+   "daily": "max"
+  },
+  "prec": {
+   "unit": "mm",
+   "needs": [
+    "prec"
+   ],
+   "daily": "difference of accumulations at day boundaries"
+  },
+  "wind": {
+   "unit": "km/h",
+   "needs": [
+    "wind_u",
+    "wind_v"
+   ],
+   "daily": "max of 3-hourly instantaneous speed"
+  }
+ },
+ "point_method": {
+  "version": 1,
+  "raw": "nearest cell",
+  "corrected": "among the 4 surrounding cells, the land cell (land fraction >= 0.5) with height closest to the point; temperature corrected with a fixed lapse rate",
+  "lapse_rate_c_per_km": 6.5,
+  "wide_correction_m": 300
+ },
+ "model": null,
+ "comment_enabled": false,
+ "horizon_note": "Giorni UTC interi coperti da tutte le run entro +120 h (una run delle 12 ne copre 4)."
+}

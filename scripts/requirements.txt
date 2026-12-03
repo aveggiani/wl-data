@@ -1,0 +1,5 @@
+# pipeline
+eccodes>=2.38
+numpy>=1.26
+# validation
+jsonschema>=4.21
