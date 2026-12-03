@@ -6,7 +6,8 @@ Impostazione ricalcata su `mtl-data` (MartechLedger). Le run scaricate stanno in
 ```
 config/     sources.json (registro fonti), punti.json (generato), aree.json, pipeline.json
 schemas/    JSON Schema draft 2020-12 per ogni file di configurazione e per i file scritti in wl-raw
-scripts/    validate.py, build_points.py, fetch_static.py, common.py (fetch, process, check, compile: in arrivo)
+scripts/    validate.py, build_points.py, fetch_static.py, fetch.py, verify_raw.py, aggregate.py, common.py, test_aggregate.py
+            (process, check, compile: in arrivo)
 docs/       licenze.md, backlog.md
 decisions.md
 .github/    workflows: li carica solo il proprietario (il token di pipeline non ha il permesso Workflows)
@@ -14,7 +15,7 @@ decisions.md
 
 ## Stato
 
-Settimana 1 della Fase 1: configurazione, schemi e validazione. Nessun workflow ancora attivo.
+Settimana 2 della Fase 1: i tre lettori scrivono run complete in `wl-raw`. Nessun workflow ancora attivo: gli script si lanciano a mano.
 
 ## Validazione (`scripts/validate.py`)
 
@@ -52,6 +53,22 @@ python scripts/fetch_static.py --raw <percorso di wl-raw> --check    # rilegge i
 ```
 
 Scrive in `wl-raw/static/<fonte>/`. Le griglie sono salvate con mezzo grado di margine intorno al riquadro, così anche i punti di bordo hanno quattro celle intorno.
+
+## Lettura delle run (`scripts/fetch.py`)
+
+Per ogni fonte attiva cerca la run completa più recente non ancora in archivio, scarica solo i campi e i passi che servono, calcola i valori giornalieri (giorni UTC interi) e scrive in `wl-raw/forecasts/<fonte>/<AAAAMMGG_HH>/`:
+
+- `grids.i16.gz`: griglia nativa del modello sull'Italia, per giorno e variabile (minima, massima, pioggia, vento)
+- `points.json`: per ogni punto la cella più vicina e quella scelta dalla correzione di quota, con i valori grezzi e corretti
+- `run.json`: giorni, griglia, scala, peso e impronta dei file
+
+Una run già in archivio non viene mai toccata. Una run incompleta non viene scritta: si riprova al giro successivo. Se una fonte fallisce le altre proseguono.
+
+```
+python scripts/fetch.py --raw <percorso di wl-raw>
+python scripts/verify_raw.py --raw <percorso di wl-raw>     # rilegge l'archivio e lo controlla
+python scripts/test_aggregate.py                            # test delle funzioni di calcolo
+```
 
 ## Regole
 

@@ -1,0 +1,72 @@
+"""Tests for aggregate.py. Run: python scripts/test_aggregate.py"""
+import numpy as np
+
+from aggregate import covered_hours, daily_fields, full_days, needed_steps, pick_cells, point_values
+
+K = 273.15
+one = lambda v: np.full((2, 2), float(v))
+
+
+def test_full_days():
+    assert full_days("20261202_12", 120) == [(12, "2026-12-03"), (36, "2026-12-04"), (60, "2026-12-05"), (84, "2026-12-06")]
+    assert [d for _, d in full_days("20261203_00", 120)] == ["2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"]
+    assert full_days("20261203_00", 12) == []
+
+
+def test_needed_steps():
+    src = {"steps_h": {"from": 3, "to": 120, "every": 3},
+           "fields": {"tmax": {"every_h": 6}, "prec": {}, "wind_u": {}}}
+    need, days = needed_steps(src, "20261202_12")
+    assert need["prec"] == [12, 36, 60, 84, 108]
+    assert need["tmax"][0] == 18 and need["tmax"][-1] == 108 and all(s % 6 == 0 for s in need["tmax"])
+    assert need["wind_u"][0] == 15 and need["wind_u"][-1] == 108 and len(need["wind_u"]) == 32
+    need0, _ = needed_steps(src, "20261203_00")
+    assert need0["prec"] == [24, 48, 72, 96, 120]  # the first boundary is the run start itself
+
+
+def test_coverage():
+    assert covered_hours([(12, 18), (18, 24), (24, 30), (30, 36)], 12) == 24
+    assert covered_hours([(12, 15), (12, 18), (18, 21), (18, 24), (24, 30), (30, 36)], 12) == 24  # GFS style, overlapping
+    assert covered_hours([(12, 18), (24, 30), (30, 36)], 12) == 18
+
+
+def test_daily():
+    days = [(12, "2026-12-03")]
+    f = {}
+    for a in range(12, 36, 3):
+        f[("tmax", a, a + 3)] = one(K + a)       # warmest window is the last one: 33
+        f[("tmin", a, a + 3)] = one(K - a)       # coldest window is the last one: -33
+        f[("wind_u", a + 3, a + 3)] = one(3)
+        f[("wind_v", a + 3, a + 3)] = one(4)     # speed 5 m/s = 18 km/h
+    f[("prec", 0, 12)] = one(0.002)
+    f[("prec", 0, 36)] = one(0.0105)             # metres: 8.5 mm in the day
+    f[("prec", 24, 36)] = one(99)                # a bucket record, not from run start: must be ignored
+    d, problems = daily_fields(f, days, 1000)
+    assert problems == [], problems
+    assert abs(d["tmax"][0][0, 0] - 33) < 1e-6 and abs(d["tmin"][0][0, 0] + 33) < 1e-6
+    assert abs(d["prec"][0][0, 0] - 8.5) < 1e-6 and abs(d["wind"][0][0, 0] - 18) < 1e-6
+    del f[("tmax", 21, 24)], f[("prec", 0, 36)], f[("wind_v", 24, 24)]
+    d, problems = daily_fields(f, days, 1000)
+    assert len(problems) == 3 and np.isnan(d["tmax"][0]).all() and np.isnan(d["prec"][0]).all() and np.isnan(d["wind"][0]).all()
+    assert not np.isnan(d["tmin"][0]).any()
+
+
+def test_points():
+    grid = dict(lat0=38.0, lon0=13.0, step_deg=0.25, nlat=3, nlon=3)
+    height = np.array([[0, 5, 0], [600, 350, 0], [0, 0, 0]], dtype=float)
+    land = np.array([[0.0, 0.2, 0], [1.0, 1.0, 0], [0, 0, 0]])
+    near, best = pick_cells(grid, height, land, 38.05, 13.05, 14)   # nearest is sea; land cells are at 600 and 350 m
+    assert near == (0, 0) and best == (1, 1)
+    land[:] = 0
+    assert pick_cells(grid, height, land, 38.05, 13.05, 14) == ((0, 0), (0, 0))  # no land: fall back to nearest
+    daily = {v: [np.array([[1.0, 2.0], [3.0, np.nan]])] for v in ("tmin", "tmax", "prec", "wind")}
+    v = point_values(daily, (0, 1), dz_m=1000, lapse_c_per_km=6.5)
+    assert v["tmax"] == [8.5] and v["prec"] == [2.0] and v["wind"] == [2.0]   # only temperature is corrected
+    assert point_values(daily, (1, 1))["tmin"] == [None]
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

@@ -8,10 +8,13 @@
   "source",
   "run",
   "fetched_at",
-  "steps_h",
-  "fields",
+  "days",
+  "variables",
   "grid",
+  "layout",
+  "scale",
   "point_method_version",
+  "points",
   "files",
   "complete"
  ],
@@ -26,24 +29,6 @@
   "fetched_at": {
    "type": "string",
    "format": "date-time"
-  },
-  "steps_h": {
-   "type": "array",
-   "items": {
-    "type": "integer"
-   }
-  },
-  "missing_steps_h": {
-   "type": "array",
-   "items": {
-    "type": "integer"
-   }
-  },
-  "fields": {
-   "type": "array",
-   "items": {
-    "type": "string"
-   }
   },
   "grid": {
    "type": "object",
@@ -103,6 +88,44 @@
   },
   "complete": {
    "type": "boolean"
+  },
+  "days": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "variables": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "tmin",
+     "tmax",
+     "prec",
+     "wind"
+    ]
+   }
+  },
+  "layout": {
+   "type": "string"
+  },
+  "scale": {
+   "type": "number"
+  },
+  "points": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "requests": {
+   "type": "integer"
+  },
+  "problems": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
   }
  }
 }

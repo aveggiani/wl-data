@@ -1,0 +1,81 @@
+"""Read the raw store back and check it: schemas, file fingerprints, grid shape, and that every raw point value
+equals the grid value at its cell. Run after a fetch, before pushing the archive.
+Usage: python scripts/verify_raw.py --raw <path to wl-raw> [--source <id>] [--run YYYYMMDD_HH]
+"""
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from jsonschema import Draft202012Validator, FormatChecker
+
+from common import ROOT, read_i16
+
+
+def schema(name):
+    return Draft202012Validator(json.loads((ROOT / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8")),
+                                format_checker=FormatChecker())
+
+
+def verify(run_dir):
+    errors = []
+    meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    pts = json.loads((run_dir / "points.json").read_text(encoding="utf-8"))
+    errors += [f"run.json: {e.message[:120]}" for e in schema("run").iter_errors(meta)]
+    errors += [f"points.json: {e.message[:120]}" for e in schema("points-file").iter_errors(pts)]
+    if (meta["source"], meta["run"]) != (run_dir.parent.name, run_dir.name):
+        errors.append("run.json does not match its folder")
+    for name, info in meta["files"].items():
+        blob = (run_dir / name).read_bytes()
+        if hashlib.sha256(blob).hexdigest() != info["sha256"] or len(blob) != info["bytes"]:
+            errors.append(f"{name}: size or fingerprint differs from run.json")
+    if errors:
+        return errors, 0
+    g, nd, nv = meta["grid"], len(meta["days"]), len(meta["variables"])
+    try:
+        grids = read_i16(run_dir / "grids.i16.gz", (nd, nv, g["nlat"], g["nlon"]), meta["scale"])
+    except ValueError as e:
+        return [f"grids: {e}"], 0
+    if meta["complete"] and np.isnan(grids).any():
+        errors.append("run marked complete but the grids contain missing values")
+    if pts["days"] != meta["days"] or len(pts["points"]) != meta["points"]:
+        errors.append("points.json and run.json disagree on days or number of points")
+    checks = 0
+    for pid, p in pts["points"].items():
+        c = p["cell_raw"]
+        j, i = round((c["lat"] - g["lat0"]) / g["step_deg"]), round((c["lon"] - g["lon0"]) / g["step_deg"])
+        for vi, var in enumerate(meta["variables"]):
+            for di in range(nd):
+                checks += 1
+                a, b = grids[di, vi, j, i], p["raw"][var][di]
+                if (b is None) != bool(np.isnan(a)) or (b is not None and abs(a - b) > 0.051):
+                    errors.append(f"point {pid} {var} day {di}: {b} in points.json, {a} in the grid")
+    return errors[:20], checks
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", required=True, type=Path)
+    ap.add_argument("--source")
+    ap.add_argument("--run")
+    a = ap.parse_args()
+    runs = sorted(p.parent for p in (a.raw / "forecasts").glob("*/*/run.json"))
+    runs = [r for r in runs if (not a.source or r.parent.name == a.source) and (not a.run or r.name == a.run)]
+    leftovers = sorted((a.raw / "forecasts").glob("*/*.tmp"))
+    bad = len(leftovers)
+    for t in leftovers:
+        print(f"ERROR: unfinished folder {t.relative_to(a.raw)}")
+    for r in runs:
+        errors, checks = verify(r)
+        bad += bool(errors)
+        print(f"{r.parent.name} {r.name}: {'ERROR' if errors else 'ok'}, {checks} point checks")
+        for e in errors:
+            print(f"   {e}")
+    print(f"{len(runs)} run(s), {bad} with errors")
+    sys.exit(1 if bad or not runs else 0)
+
+
+if __name__ == "__main__":
+    main()

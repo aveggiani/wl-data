@@ -1,0 +1,182 @@
+"""Download the newest complete run of every active source and archive it in the raw store:
+forecasts/<source>/<YYYYMMDD_HH>/{run.json, grids.i16.gz, points.json}
+
+- A run already in the archive is never touched (the archive is immutable): reruns are safe.
+- A run is written only when every needed field was downloaded; otherwise it is left for the next attempt.
+- One source failing does not stop the others.
+Usage: python scripts/fetch.py --raw <path to wl-raw> [--only <source id>] [--run YYYYMMDD_HH] [--max-age-h 36]
+"""
+import argparse
+import hashlib
+import json
+import shutil
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+from jsonschema import Draft202012Validator, FormatChecker
+
+from aggregate import VARIABLES, cell_info, daily_fields, needed_steps, pick_cells, point_values
+from common import (ROOT, active_sources, crop, fetch_ecmwf_fields, grib_messages, http_get, load_config, maybe_bunzip,
+                    read_i16, storage_box, write_i16)
+
+SCALE = 10  # stored grid values are tenths: 0.1 °C, 0.1 mm, 0.1 km/h
+LAYOUT = ("little-endian int16, gzip, value = stored / scale, -32768 = missing; "
+          "shape [day][variable][lat south to north][lon west to east]")
+MISSING = -32768
+
+
+def schema(name):
+    return Draft202012Validator(json.loads((ROOT / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8")),
+                                format_checker=FormatChecker())
+
+
+def candidate_runs(source, max_age_h):
+    t = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    for _ in range(max_age_h):
+        if f"{t.hour:02d}" in source["runs_utc"]:
+            yield t.strftime("%Y%m%d_%H")
+        t -= timedelta(hours=1)
+
+
+def download_step(source, run, step, roles):
+    """Returns (GRIB bytes with the fields of `roles` at `step`, bytes downloaded, requests)."""
+    acc, date, hh = source["access"], run[:8], run[9:]
+    fmt = dict(date=date, hh=hh, step=step, step3=f"{step:03d}")
+    names = {source["fields"][r]["short_name"] for r in roles}
+    if acc["method"] == "index_byte_range":
+        data, found = fetch_ecmwf_fields(acc["index_url"].format(**fmt), acc["url"].format(**fmt), names)
+        if found != names:
+            raise ValueError(f"step {step}: fields {sorted(names - found)} not in the file")
+        return data, len(data), len(names) + 1
+    if acc["method"] == "server_subset":  # the URL asks for every field; unwanted ones are ignored when decoding
+        data = http_get(acc["url"].format(**fmt))
+        if not data.startswith(b"GRIB"):
+            raise ValueError(f"step {step}: the server did not return GRIB data")
+        return data, len(data), 1
+    if acc["method"] == "file_per_field":
+        data, size = b"", 0
+        for r in roles:
+            var = source["fields"][r]["file_var"]
+            raw = http_get(acc["url"].format(var=var, VAR=var.upper(), **fmt))
+            size += len(raw)
+            data += maybe_bunzip(raw, source)
+        return data, size, len(roles)
+    raise ValueError(f"unknown access method {acc['method']}")
+
+
+def load_static(raw, source):
+    d = raw / "static" / source["id"]
+    meta = json.loads((d / "static.json").read_text(encoding="utf-8"))
+    g = meta["grid"]
+    shape = (g["nlat"], g["nlon"])
+    return g, read_i16(d / "height.i16.gz", shape, 1), read_i16(d / "land.i16.gz", shape, 1000)
+
+
+def fetch_run(source, run, raw, pipeline, points):
+    """Download, aggregate and write one run. Raises if the run is not completely available."""
+    t0 = time.time()
+    need, days = needed_steps(source, run)
+    if not days:
+        raise ValueError("the configured steps cover no full UTC day")
+    by_step = {}
+    for role, steps in need.items():
+        for s in steps:
+            by_step.setdefault(s, []).append(role)
+    steps = sorted(by_step)
+    # cheapest availability test: the last step is published last
+    last = download_step(source, run, steps[-1], by_step[steps[-1]])
+    workers = 1 if source["access"]["method"] == "server_subset" else 4
+    with ThreadPoolExecutor(workers) as ex:
+        res = list(ex.map(lambda s: download_step(source, run, s, by_step[s]), steps[:-1])) + [last]
+    box, grid, fields = storage_box(), None, {}
+    by_name = {f["short_name"]: role for role, f in source["fields"].items()}
+    for (data, _, _), step in zip(res, steps):
+        for m in grib_messages(data):
+            role = by_name.get(m["short_name"])
+            if role is None or role not in by_step[step]:
+                continue
+            g, v = crop(m, box)
+            if grid is None:
+                grid = g
+            elif g != grid:
+                raise ValueError(f"step {step}: field {m['short_name']} is on a different grid")
+            fields[(role, m["start_h"], m["end_h"])] = v
+    sgrid, height, land = load_static(raw, source)
+    if sgrid != grid:
+        raise ValueError(f"forecast grid {grid} differs from the static grid {sgrid}: rerun fetch_static.py")
+    daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"])
+    if problems:
+        raise ValueError("incomplete run: " + "; ".join(problems[:4]))
+
+    pm = pipeline["point_method"]
+    pts = {}
+    for p in points:
+        near, best = pick_cells(grid, height, land, p["lat"], p["lon"], p["elevation_m"])
+        pts[p["id"]] = dict(
+            cell_raw=cell_info(grid, height, land, near, p["lat"], p["lon"]),
+            cell_corrected=cell_info(grid, height, land, best, p["lat"], p["lon"]),
+            raw=point_values(daily, near),
+            corrected=point_values(daily, best, float(height[best]) - p["elevation_m"], pm["lapse_rate_c_per_km"]))
+    day_names = [d for _, d in days]
+    points_doc = dict(source=source["id"], run=run, point_method_version=pm["version"], days=day_names, points=pts)
+    schema("points-file").validate(points_doc)
+
+    out = raw / "forecasts" / source["id"] / run
+    tmp = out.with_name(out.name + ".tmp")
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
+    stack = np.stack([np.stack([daily[v][i] for v in VARIABLES]) for i in range(len(days))])
+    files = {"grids.i16.gz": write_i16(tmp / "grids.i16.gz", stack, SCALE)}
+    body = (json.dumps(points_doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    (tmp / "points.json").write_bytes(body)
+    files["points.json"] = dict(bytes=len(body), sha256=hashlib.sha256(body).hexdigest())
+    run_doc = dict(source=source["id"], run=run, fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                   days=day_names, variables=list(VARIABLES), grid=grid, layout=LAYOUT, scale=SCALE,
+                   point_method_version=pm["version"], points=len(pts), requests=sum(r[2] for r in res),
+                   bytes_downloaded=sum(r[1] for r in res), seconds=round(time.time() - t0, 1), files=files, complete=True)
+    schema("run").validate(run_doc)
+    (tmp / "run.json").write_text(json.dumps(run_doc, indent=1) + "\n", encoding="utf-8")
+    tmp.rename(out)  # the run appears in the archive only when everything is written
+    return run_doc
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", required=True, type=Path)
+    ap.add_argument("--only")
+    ap.add_argument("--run")
+    ap.add_argument("--max-age-h", type=int, default=36)
+    a = ap.parse_args()
+    if not a.raw.is_dir():
+        sys.exit(f"raw store not found: {a.raw}")
+    pipeline, points = load_config("pipeline"), load_config("punti")["points"]
+    failed = 0
+    for s in active_sources():
+        if a.only and s["id"] != a.only:
+            continue
+        last_error = "no candidate run"
+        for run in ([a.run] if a.run else candidate_runs(s, a.max_age_h)):
+            if (a.raw / "forecasts" / s["id"] / run / "run.json").exists():
+                print(f"{s['id']} {run}: already archived")
+                break
+            try:
+                d = fetch_run(s, run, a.raw, pipeline, points)
+                print(f"{s['id']} {run}: archived, {len(d['days'])} days, {d['requests']} requests, "
+                      f"{d['bytes_downloaded'] / 1e6:.1f} MB downloaded, {d['seconds']} s, "
+                      f"{sum(f['bytes'] for f in d['files'].values()) / 1e3:.0f} kB stored")
+                break
+            except Exception as e:  # noqa: BLE001 - not published yet, removed, or incomplete: try the previous run
+                last_error = f"{run}: {str(e)[:200]}"
+        else:
+            failed += 1
+            print(f"{s['id']}: FAILED, no complete run found ({last_error})")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

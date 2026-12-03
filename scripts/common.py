@@ -104,7 +104,8 @@ def crop(msg, box):
 def write_i16(path, array, scale):
     """Write a 2D or 3D array as little-endian int16 (value * scale), gzip, rows south to north. Returns file info."""
     scaled = np.round(np.asarray(array, dtype=np.float64) * scale)
-    if np.abs(scaled).max() > 32767:
+    scaled = np.where(np.isnan(scaled), -32768, scaled)  # -32768 marks a missing value
+    if scaled.max() > 32767 or scaled.min() < -32768:
         raise ValueError(f"{path.name}: values do not fit in int16 with scale {scale}")
     blob = gzip.compress(scaled.astype("<i2").tobytes(), 9, mtime=0)  # mtime=0: identical input gives identical bytes
     path.write_bytes(blob)
@@ -112,4 +113,5 @@ def write_i16(path, array, scale):
 
 
 def read_i16(path, shape, scale):
-    return np.frombuffer(gzip.decompress(Path(path).read_bytes()), dtype="<i2").reshape(shape) / scale
+    raw = np.frombuffer(gzip.decompress(Path(path).read_bytes()), dtype="<i2").reshape(shape)
+    return np.where(raw == -32768, np.nan, raw / scale)

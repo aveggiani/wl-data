@@ -100,12 +100,14 @@
     "tmax": {
      "short_name": "tmax",
      "units": "K",
-     "window": "max since the last 6-hourly reset"
+     "window": "max since the last 6-hourly reset",
+     "every_h": 6
     },
     "tmin": {
      "short_name": "tmin",
      "units": "K",
-     "window": "min since the last 6-hourly reset"
+     "window": "min since the last 6-hourly reset",
+     "every_h": 6
     },
     "prec": {
      "short_name": "tp",
@@ -172,13 +174,15 @@
      "short_name": "max_2t",
      "file_var": "tmax_2m",
      "units": "K",
-     "window": "max since the last 6-hourly reset"
+     "window": "max since the last 6-hourly reset",
+     "every_h": 6
     },
     "tmin": {
      "short_name": "min_2t",
      "file_var": "tmin_2m",
      "units": "K",
-     "window": "min since the last 6-hourly reset"
+     "window": "min since the last 6-hourly reset",
+     "every_h": 6
     },
     "prec": {
      "short_name": "tp",

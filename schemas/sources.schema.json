@@ -166,6 +166,11 @@
         },
         "window": {
          "type": "string"
+        },
+        "every_h": {
+         "type": "integer",
+         "minimum": 1,
+         "description": "download this field only at steps multiple of this value (windows reset at this interval)"
         }
        }
       },
