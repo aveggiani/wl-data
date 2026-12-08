@@ -1,0 +1,142 @@
+"""Pure functions: from the values of several models to agreement statistics, for points, areas and grids. No I/O here.
+
+The index is "agreement between models", never a probability and never "reliability" (constraint 6): it only says
+how far apart the models are. Thresholds come from config/accordo.json and are provisional until verification.
+"""
+import numpy as np
+
+from aggregate import VARIABLES
+
+CLASSES = ("high", "medium", "low")
+SCORE = {"high": 1.0, "medium": 0.5, "low": 0.0}
+r1 = lambda x: None if x is None else round(float(x), 1)
+
+
+def prec_class(mm, bounds):
+    """Index of the rain class: 0 below the first bound (dry), then one class per bound."""
+    return sum(1 for b in bounds if mm >= b)
+
+
+def agreement(var, values, cfg):
+    """values: what the models give for one variable, place and day. Returns (spread, class).
+    Spread is max - min. With fewer than two values there is nothing to compare: (None, None)."""
+    vals = [v for v in values if v is not None]
+    if len(vals) < 2:
+        return None, None
+    spread = round(max(vals) - min(vals), 1)
+    if var == "prec":
+        p = cfg["prec"]
+        span = max(prec_class(v, p["class_bounds_mm"]) for v in vals) - min(prec_class(v, p["class_bounds_mm"]) for v in vals)
+        if span == 0 or spread <= p["high_if_spread_mm"]:
+            return spread, "high"
+        return spread, "medium" if span == 1 else "low"
+    t = cfg["spread"][var]
+    return spread, "high" if spread <= t["high"] else "medium" if spread <= t["medium"] else "low"
+
+
+def point_stats(by_model, n_days, cfg):
+    """by_model: {model: {var: [value per day]}} for one point. Returns {var: {m, mean, spread, acc}}."""
+    out = {}
+    for var in VARIABLES:
+        mean, spread, acc = [], [], []
+        for d in range(n_days):
+            vals = [by_model[m][var][d] for m in by_model]
+            good = [v for v in vals if v is not None]
+            s, c = agreement(var, vals, cfg)
+            mean.append(r1(sum(good) / len(good)) if good else None)
+            spread.append(s)
+            acc.append(c)
+        out[var] = dict(m={m: [by_model[m][var][d] for d in range(n_days)] for m in by_model}, mean=mean, spread=spread, acc=acc)
+    return out
+
+
+def area_class(counts, cfg):
+    """Index of an area: mean score of its points (high 1, medium 0.5, low 0). Returns (index, class)."""
+    n = sum(counts[c] for c in CLASSES)
+    if not n:
+        return None, None
+    idx = round(sum(SCORE[c] * counts[c] for c in CLASSES) / n, 2)
+    a = cfg["area_index"]
+    return idx, "high" if idx >= a["high"] else "medium" if idx >= a["medium"] else "low"
+
+
+def area_stats(points, day, cfg):
+    """points: {point id: point_stats result}; day: index. Returns {var: summary} for that group of points and day."""
+    out = {}
+    for var in VARIABLES:
+        rows = [(pid, p[var]) for pid, p in sorted(points.items())]
+        means = [(v["mean"][day], pid) for pid, v in rows if v["mean"][day] is not None]
+        spreads = [(v["spread"][day], pid) for pid, v in rows if v["spread"][day] is not None]
+        counts = {c: sum(1 for _, v in rows if v["acc"][day] == c) for c in CLASSES}
+        counts["none"] = sum(1 for _, v in rows if v["acc"][day] is None)
+        idx, cls = area_class(counts, cfg)
+        models = {}
+        for m in rows[0][1]["m"] if rows else []:
+            vals = [v["m"][m][day] for _, v in rows if v["m"][m][day] is not None]
+            models[m] = r1(sum(vals) / len(vals)) if vals else None
+        pick = lambda seq, fn: None if not seq else (lambda t: dict(value=t[0], point=t[1]))(fn(seq, key=lambda t: (t[0], t[1])))
+        e = dict(mean=r1(sum(v for v, _ in means) / len(means)) if means else None, models=models,
+                 min=pick(means, min), max=pick(means, max),
+                 spread_median=r1(float(np.median([s for s, _ in spreads]))) if spreads else None,
+                 spread_max=pick(spreads, max), agreement=dict(counts, index=idx, **{"class": cls}))
+        if var == "prec":
+            wet = cfg["prec"]["class_bounds_mm"][0]
+            e["wet_share"] = {}
+            for m in models:
+                vals = [v["m"][m][day] for _, v in rows if v["m"][m][day] is not None]
+                e["wet_share"][m] = round(sum(1 for x in vals if x >= wet) / len(vals), 2) if vals else None
+        out[var] = e
+    return out
+
+
+def common_grid(bbox, step):
+    """Definition of the common grid: nodes on the bounding box, no margin."""
+    n = lambda a, b: int(round((b - a) / step)) + 1
+    return dict(lat0=bbox["lat_min"], lon0=bbox["lon_min"], step_deg=step,
+                nlat=n(bbox["lat_min"], bbox["lat_max"]), nlon=n(bbox["lon_min"], bbox["lon_max"]))
+
+
+def _weights(start, step, n, target0, target_step, target_n):
+    """Matrix [target node, source node]: area weights of the source nodes inside the cell of each target node."""
+    ratio = target_step / step
+    k = int(round(ratio))
+    if abs(ratio - k) > 1e-6 or (k > 1 and k % 2):
+        raise ValueError(f"grid step {step} does not divide the common step {target_step} by an even factor")
+    w = np.zeros((target_n, n))
+    for t in range(target_n):
+        c = (target0 + t * target_step - start) / step
+        ci = int(round(c))
+        if abs(c - ci) > 1e-6:
+            raise ValueError("the nodes of the common grid are not nodes of the model grid")
+        h = k // 2
+        if ci - h < 0 or ci + h >= n:
+            raise ValueError("the model grid does not cover the common grid")
+        if h == 0:
+            w[t, ci] = 1.0
+        else:
+            w[t, ci - h:ci + h + 1] = [0.5] + [1.0] * (2 * h - 1) + [0.5]  # edge nodes are shared with the next cell
+    return w
+
+
+def to_common(grid, values, target):
+    """Bring a model grid [..., lat, lon] to the common grid. Same step: the nodes are taken as they are.
+    Finer step (ICON-EU): area mean of the fine nodes inside each common cell, ignoring missing values."""
+    wlat = _weights(grid["lat0"], grid["step_deg"], grid["nlat"], target["lat0"], target["step_deg"], target["nlat"])
+    wlon = _weights(grid["lon0"], grid["step_deg"], grid["nlon"], target["lon0"], target["step_deg"], target["nlon"])
+    valid = ~np.isnan(values)
+    num = np.einsum("jl,...lm,im->...ji", wlat, np.where(valid, values, 0.0), wlon)
+    den = np.einsum("jl,...lm,im->...ji", wlat, valid.astype(float), wlon)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(den > 0, num / den, np.nan)
+
+
+def combine(grids):
+    """grids: list of arrays on the common grid, one per model. Returns (mean, spread = max - min).
+    Where fewer than two models have a value the spread is missing."""
+    stack = np.stack(grids)
+    n = (~np.isnan(stack)).sum(axis=0)
+    filled = np.where(np.isnan(stack), 0.0, stack)
+    mean = np.where(n >= 1, filled.sum(axis=0) / np.maximum(n, 1), np.nan)
+    hi = np.where(np.isnan(stack), -np.inf, stack).max(axis=0)
+    lo = np.where(np.isnan(stack), np.inf, stack).min(axis=0)
+    return mean, np.where(n >= 2, hi - lo, np.nan)

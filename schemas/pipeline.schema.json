@@ -13,7 +13,8 @@
   "point_method",
   "model",
   "comment_enabled",
-  "grids_store"
+  "grids_store",
+  "edition"
  ],
  "properties": {
   "description": {
@@ -115,6 +116,27 @@
     "git"
    ],
    "description": "where grid files are kept: R2 bucket (production) or the raw git store (first runs only)"
+  },
+  "edition": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "min_models",
+    "partial_after_h"
+   ],
+   "properties": {
+    "min_models": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "partial_after_h": {
+     "type": "number",
+     "minimum": 0
+    },
+    "note": {
+     "type": "string"
+    }
+   }
   }
  }
 }

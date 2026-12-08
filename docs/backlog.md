@@ -12,3 +12,6 @@ Idee che appartengono a fasi successive o che non rientrano nel perimetro corren
 | Orizzonte oltre +120 h | Dopo G1 | I campi ECMWF cambiano nome e finestra dopo +144 h |
 | Abbinamento punto-stazione | Fine Fase 1 | Serve il catalogo stazioni di MeteoHub |
 | Ensemble (ECMWF ENS, ICON-EPS, GEFS) | Fase 2, dopo il test dell'indice | — |
+| Indice di accordo sulle minime: togliere la differenza sistematica tra modelli prima di calcolare lo scarto | Fase 2 | Nelle prime 11 edizioni l'accordo sulle minime è basso sul 40% dei punti a ogni distanza: misura la differenza tra modelli, non l'incertezza. Servono le osservazioni |
+| Statistiche per macro-area dalle celle con i confini ISTAT | Dopo G1 | Oggi dai 112 punti (decisione dell'8 dicembre); le celle coprirebbero montagna e mare |
+| `process` avviato da `fetch` solo quando c'è una run nuova | Dopo la prima settimana di misure | Risparmierebbe i giri a vuoto (un minuto l'uno), ma tocca `fetch.yml` |

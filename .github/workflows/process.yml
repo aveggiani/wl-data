@@ -1,0 +1,109 @@
+# Statistics stage: builds the editions that can be built from the raw store and are not in data/ yet.
+#
+# Chained to fetch (workflow_run), never on a clock: it runs after every fetch, whatever its outcome, so an edition
+# still comes out when one source is failing. Most runs find nothing to do and end in under a minute.
+# An edition = the same run of every active model; rules in config/pipeline.json ("edition") and scripts/process.py.
+#
+# Order: tests -> process (reads wl-raw and the grids in R2, uploads the edition grids to R2) -> validate ->
+# push data/ on a branch ingest/process-*. The ingest-merge workflow validates that branch again and merges it.
+# The branch is pushed with the pipeline token: a push made with the workflow token would not start ingest-merge.
+# If an earlier ingest/process-* branch is still there (its validation failed and the owner was alerted then),
+# this job does nothing: it would only rebuild the same editions on a new branch at every fetch.
+name: process
+
+on:
+  workflow_run:
+    workflows: [fetch]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: process
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - name: Stop if an earlier process branch is waiting
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/heads/ingest/process-" --jq length)
+          echo "pending=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" != "0" ]; then echo "::warning::$n ingest/process-* branch(es) not merged yet: nothing done"; fi
+
+      - uses: actions/checkout@v7
+        if: steps.guard.outputs.pending == '0'
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check out the raw store
+        if: steps.guard.outputs.pending == '0'
+        uses: actions/checkout@v7
+        with:
+          repository: aveggiani/wl-raw
+          ref: main
+          path: _raw
+          token: ${{ secrets.WL_PIPELINE_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        if: steps.guard.outputs.pending == '0'
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install dependencies
+        if: steps.guard.outputs.pending == '0'
+        run: pip install -q -r scripts/requirements.txt
+
+      - name: Validate configuration and run unit tests
+        if: steps.guard.outputs.pending == '0'
+        run: |
+          python scripts/validate.py
+          python scripts/test_aggregate.py
+          python scripts/test_stats.py
+
+      - name: Build new editions
+        id: process
+        if: steps.guard.outputs.pending == '0'
+        continue-on-error: true   # editions that were built are still pushed; the last step fails the job
+        run: python scripts/process.py --raw _raw
+
+      - name: Validate the editions
+        if: steps.guard.outputs.pending == '0'
+        run: python scripts/validate.py
+
+      - name: Push the editions on an ingest branch
+        if: steps.guard.outputs.pending == '0'
+        env:
+          PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
+        run: |
+          git add -A data
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          eds=$(git diff --cached --name-only | grep '^data/editions/' | sed 's#.*/##; s#\.json##' | tr '\n' ' ')
+          b="ingest/process-$(date -u +%Y%m%d-%H%M%S)"
+          git checkout -q -b "$b"
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
+            commit -q -m "process: ${eds}"
+          git push -q "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$b"
+          echo "pushed $b: ${eds}"
+
+      - name: Fail when an edition could not be built
+        if: steps.guard.outputs.pending == '0' && steps.process.outcome == 'failure'
+        run: |
+          echo "::error::an edition could not be built: see the 'Build new editions' step"
+          exit 1

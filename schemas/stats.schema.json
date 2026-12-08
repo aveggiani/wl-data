@@ -1,0 +1,728 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "stats.schema.json",
+ "title": "wl-data: data/stats/<edition>.json, statistiche per Italia e macro-aree (unico input del commento)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "edition",
+  "status",
+  "models",
+  "missing_models",
+  "days",
+  "value_kind",
+  "point_method_version",
+  "agreement_version",
+  "label",
+  "areas"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "edition": {
+   "type": "string",
+   "pattern": "^[0-9]{8}_(00|06|12|18)$"
+  },
+  "status": {
+   "enum": [
+    "complete",
+    "partial"
+   ]
+  },
+  "models": {
+   "type": "array",
+   "minItems": 2,
+   "items": {
+    "type": "string"
+   }
+  },
+  "missing_models": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "days": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "value_kind": {
+   "const": "corrected"
+  },
+  "point_method_version": {
+   "type": "integer"
+  },
+  "agreement_version": {
+   "type": "integer"
+  },
+  "label": {
+   "const": "accordo tra modelli"
+  },
+  "areas": {
+   "type": "object",
+   "required": [
+    "italia"
+   ],
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "points",
+     "days"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "points": {
+      "type": "integer"
+     },
+     "days": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "day",
+        "tmin",
+        "tmax",
+        "prec",
+        "wind"
+       ],
+       "properties": {
+        "tmin": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "mean",
+          "models",
+          "min",
+          "max",
+          "spread_median",
+          "spread_max",
+          "agreement"
+         ],
+         "properties": {
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "models": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "min": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "spread_median": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "spread_max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "agreement": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "high",
+            "medium",
+            "low",
+            "none",
+            "index",
+            "class"
+           ],
+           "properties": {
+            "high": {
+             "type": "integer"
+            },
+            "medium": {
+             "type": "integer"
+            },
+            "low": {
+             "type": "integer"
+            },
+            "none": {
+             "type": "integer"
+            },
+            "index": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "class": {
+             "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+             ]
+            }
+           }
+          },
+          "wet_share": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          }
+         }
+        },
+        "tmax": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "mean",
+          "models",
+          "min",
+          "max",
+          "spread_median",
+          "spread_max",
+          "agreement"
+         ],
+         "properties": {
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "models": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "min": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "spread_median": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "spread_max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "agreement": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "high",
+            "medium",
+            "low",
+            "none",
+            "index",
+            "class"
+           ],
+           "properties": {
+            "high": {
+             "type": "integer"
+            },
+            "medium": {
+             "type": "integer"
+            },
+            "low": {
+             "type": "integer"
+            },
+            "none": {
+             "type": "integer"
+            },
+            "index": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "class": {
+             "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+             ]
+            }
+           }
+          },
+          "wet_share": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          }
+         }
+        },
+        "prec": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "mean",
+          "models",
+          "min",
+          "max",
+          "spread_median",
+          "spread_max",
+          "agreement"
+         ],
+         "properties": {
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "models": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "min": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "spread_median": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "spread_max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "agreement": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "high",
+            "medium",
+            "low",
+            "none",
+            "index",
+            "class"
+           ],
+           "properties": {
+            "high": {
+             "type": "integer"
+            },
+            "medium": {
+             "type": "integer"
+            },
+            "low": {
+             "type": "integer"
+            },
+            "none": {
+             "type": "integer"
+            },
+            "index": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "class": {
+             "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+             ]
+            }
+           }
+          },
+          "wet_share": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          }
+         }
+        },
+        "wind": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "mean",
+          "models",
+          "min",
+          "max",
+          "spread_median",
+          "spread_max",
+          "agreement"
+         ],
+         "properties": {
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "models": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "min": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "spread_median": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "spread_max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "agreement": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "high",
+            "medium",
+            "low",
+            "none",
+            "index",
+            "class"
+           ],
+           "properties": {
+            "high": {
+             "type": "integer"
+            },
+            "medium": {
+             "type": "integer"
+            },
+            "low": {
+             "type": "integer"
+            },
+            "none": {
+             "type": "integer"
+            },
+            "index": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "class": {
+             "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+             ]
+            }
+           }
+          },
+          "wet_share": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          }
+         }
+        },
+        "day": {
+         "type": "string",
+         "format": "date"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

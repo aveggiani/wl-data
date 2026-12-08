@@ -9,6 +9,11 @@
  "common_grid_step_deg": 0.25,
  "day_definition": "00-24 UTC",
  "horizon_days": 4,
+ "edition": {
+  "min_models": 2,
+  "partial_after_h": 11,
+  "note": "Un'edizione = la stessa run (00 o 12 UTC) di tutti i modelli attivi. Parziale: almeno min_models modelli e partial_after_h ore dall'ora della run. Mai riscritta."
+ },
  "variables": {
   "tmin": {
    "unit": "°C",

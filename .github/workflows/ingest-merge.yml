@@ -1,0 +1,67 @@
+# Pipeline branches: validate, then merge into main (the model is ingest-pr in mtl-data).
+#
+# Difference from mtl-data, decided on 2026-12-08: no pull request. main of wl-data has no protection rule while
+# the project is being built, so the job validates the branch and squash-merges it itself, then deletes the branch.
+# To be reviewed when main gets a ruleset (then: pull request with auto-merge, as in mtl-data).
+#
+# A pipeline branch may only change data/: anything else is refused.
+# When validation fails the job ends red (GitHub emails the owner) and the branch is left for inspection.
+# Later stages (comment, publish) will start when this workflow completes: a push made with the workflow token
+# does not start other workflows.
+name: ingest-merge
+
+on:
+  push:
+    branches: ['ingest/**']
+
+concurrency:
+  group: ingest-merge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install what validation needs
+        run: pip install -q jsonschema numpy
+
+      - name: Only data/ may change on a pipeline branch
+        run: |
+          git fetch -q origin main
+          other=$(git diff --name-only origin/main...HEAD | grep -v '^data/' || true)
+          if [ -n "$other" ]; then echo "::error::files outside data/: $other"; exit 1; fi
+
+      - name: Validate schemas and cross-file rules
+        run: |
+          python scripts/validate.py
+          python scripts/test_stats.py
+
+      - name: Merge into main and delete the branch
+        run: |
+          git config user.name "wl-pipeline"; git config user.email "wl-pipeline@users.noreply.github.com"
+          msg="ingest: ${BRANCH} ($(git log -1 --format=%s))"
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -B main origin/main
+            git merge -q --squash "$GITHUB_SHA"
+            if git diff --cached --quiet; then echo "nothing to merge"; break; fi
+            git commit -q -m "$msg"
+            if git push -q origin main; then echo "merged"; break; fi
+            if [ "$i" = 3 ]; then echo "::error::could not push main"; exit 1; fi
+            sleep 5
+          done
+          git push -q origin --delete "$BRANCH"

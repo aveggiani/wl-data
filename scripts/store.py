@@ -50,14 +50,15 @@ def remote_sha(c, bucket, key):
         raise
 
 
-def upload(path, source, run, replace_orphan=False):
-    """Upload one grid file. Returns 'uploaded', 'already there' or 'replaced'.
+def upload(path, source, run, replace_orphan=False, key=None):
+    """Upload one grid file. Returns 'uploaded', 'already there' or 'replaced'. `key` replaces the run path
+    (used for the grids of an edition: editions/<edition>/grids.i16.gz).
     An object that already exists with a different content is never replaced, unless replace_orphan is set:
     that is allowed only while the run is not yet in the archive (no run.json committed), i.e. a leftover of a failed job."""
     c, bucket = client()
     blob = Path(path).read_bytes()
     sha = hashlib.sha256(blob).hexdigest()
-    key = key_for(source, run)
+    key = key or key_for(source, run)
     existing = remote_sha(c, bucket, key)
     if existing == sha:
         return "already there"

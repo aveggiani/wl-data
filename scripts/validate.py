@@ -1,7 +1,9 @@
 """Validate the repository. Layer 1: JSON Schema for every config file. Layer 2: rules JSON Schema cannot express.
+Layer 3: the editions in data/ (schemas, fingerprints, consistency between manifest, statistics and point table).
 Usage: python scripts/validate.py            # whole repo
 Exit code 1 on any error. Warnings do not fail the run.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -9,7 +11,8 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIGS = {"sources": "config/sources.json", "punti": "config/punti.json", "aree": "config/aree.json", "pipeline": "config/pipeline.json"}
+CONFIGS = {"sources": "config/sources.json", "punti": "config/punti.json", "aree": "config/aree.json", "pipeline": "config/pipeline.json",
+           "accordo": "config/accordo.json"}
 errors, warnings = [], []
 
 
@@ -25,7 +28,7 @@ def layer1():
         data[name] = load(rel)
         for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data[name]):
             errors.append(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}")
-    for extra in ("run", "points-file", "static", "state"):  # contracts for wl-raw: check the schemas themselves
+    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points"):  # contracts: check the schemas themselves
         Draft202012Validator.check_schema(load(f"schemas/{extra}.schema.json"))
     return data
 
@@ -88,17 +91,91 @@ def layer2(d):
             errors.append(f"source {s['id']}: prec needs 'to_mm'")
     if d["pipeline"]["comment_enabled"] and not d["pipeline"]["model"]:
         errors.append("comment_enabled is true but no model is set")
+    if d["pipeline"]["edition"]["min_models"] > len(active):
+        errors.append("edition.min_models is larger than the number of active sources")
+    acc = d["accordo"]
+    for var, t in acc["spread"].items():
+        if not 0 < t["high"] < t["medium"]:
+            errors.append(f"accordo: thresholds of {var} must be 0 < high < medium")
+    if acc["prec"]["class_bounds_mm"] != sorted(set(acc["prec"]["class_bounds_mm"])):
+        errors.append("accordo: prec class bounds must be increasing")
+    if len(acc["prec"]["class_names"]) != len(acc["prec"]["class_bounds_mm"]) + 1:
+        errors.append("accordo: prec needs one class name more than its bounds")
+    if not 0 < acc["area_index"]["medium"] < acc["area_index"]["high"] <= 1:
+        errors.append("accordo: area_index must be 0 < medium < high <= 1")
+    if set(acc["spread"]) | {"prec"} != set(d["pipeline"]["variables"]):
+        errors.append("accordo: thresholds must cover exactly the compared variables")
+
+
+def layer3(d):
+    """Editions: a manifest with its two files, fingerprints matching, same header everywhere, no stray file."""
+    data = ROOT / "data"
+    validators = {k: Draft202012Validator(load(f"schemas/{k}.schema.json"), format_checker=FormatChecker())
+                  for k in ("edition", "stats", "edition-points")}
+    editions = sorted(f.stem for f in (data / "editions").glob("*.json")) if (data / "editions").is_dir() else []
+    for kind in ("stats", "points"):
+        for f in sorted((data / kind).glob("*.json")) if (data / kind).is_dir() else []:
+            if f.stem not in editions:
+                errors.append(f"data/{kind}/{f.name}: no edition manifest")
+    point_ids, area_ids = {p["id"] for p in d["punti"]["points"]}, {a["id"] for a in d["aree"]["areas"]} | {"italia"}
+    header = ("edition", "status", "models", "missing_models", "days", "value_kind", "point_method_version", "agreement_version")
+    for ed in editions:
+        rel = f"data/editions/{ed}.json"
+        man = load(rel)
+        errs = [f"{rel}: {e.message[:160]}" for e in validators["edition"].iter_errors(man)]
+        if errs:
+            errors.extend(errs)
+            continue
+        if man["edition"] != ed:
+            errors.append(f"{rel}: edition id differs from the file name")
+        if any(r["run"] != ed for r in man["runs"].values()) or sorted(man["runs"]) != sorted(man["models"]):
+            errors.append(f"{rel}: runs do not match the edition and its models")
+        for kind, name in (("stats", "stats"), ("points", "edition-points")):
+            info = man["files"][kind]
+            path = ROOT / info["path"]
+            if info["path"] != f"data/{kind}/{ed}.json" or not path.exists():
+                errors.append(f"{rel}: file {info['path']} is missing or misplaced")
+                continue
+            blob = path.read_bytes()
+            if hashlib.sha256(blob).hexdigest() != info["sha256"] or len(blob) != info["bytes"]:
+                errors.append(f"{info['path']}: size or fingerprint differs from the manifest")
+                continue
+            doc = json.loads(blob)
+            errs = [f"{info['path']}: {e.message[:160]}" for e in validators[name].iter_errors(doc)]
+            errors.extend(errs[:5])
+            if errs:
+                continue
+            if any(doc[k] != man[k] for k in header):
+                errors.append(f"{info['path']}: header differs from the manifest")
+            if kind == "points":
+                if not set(doc["points"]) <= point_ids or len(doc["points"]) != man["points"]:
+                    errors.append(f"{info['path']}: points differ from config/punti.json or from the manifest")
+                n = len(man["days"])
+                for pid, p in doc["points"].items():
+                    for var in d["pipeline"]["variables"]:
+                        v = p[var]
+                        if set(v["m"]) != set(man["models"]) or any(len(x) != n for x in [v["mean"], v["spread"], v["acc"], *v["m"].values()]):
+                            errors.append(f"{info['path']}: point {pid} {var}: models or number of days differ from the manifest")
+                            break
+            else:
+                if set(doc["areas"]) != area_ids:
+                    errors.append(f"{info['path']}: areas differ from config/aree.json")
+                if any([x["day"] for x in a["days"]] != man["days"] for a in doc["areas"].values()):
+                    errors.append(f"{info['path']}: days differ from the manifest")
+    return len(editions)
 
 
 def main():
     data = layer1()
+    n = 0
     if not errors:
         layer2(data)
+        n = layer3(data)
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:
         print(f"ERROR: {e}")
-    print(f"{len(errors)} error(s), {len(warnings)} warning(s)")
+    print(f"{len(errors)} error(s), {len(warnings)} warning(s), {n} edition(s) checked")
     sys.exit(1 if errors else 0)
 
 
