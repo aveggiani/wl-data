@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "edition": "20261206_00",
+ "status": "complete",
+ "models": [
+  "ecmwf-ifs",
+  "noaa-gfs",
+  "dwd-icon-eu"
+ ],
+ "missing_models": [],
+ "days": [
+  "2026-12-06",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10"
+ ],
+ "value_kind": "corrected",
+ "point_method_version": 1,
+ "agreement_version": 1,
+ "created_at": "2026-12-08T20:25:46Z",
+ "runs": {
+  "ecmwf-ifs": {
+   "run": "20261206_00",
+   "fetched_at": "2026-12-06T08:25:35Z",
+   "points_sha256": "4d646dc2d1b4c756a245050ced6aee1097e9cc9fc5dae575d247b1910a27081a",
+   "grids_sha256": "ffdb1ce6aae5c31bf4f1a120807af7cb7147e960678ceb35a6afa118831aebd5",
+   "grid_step_deg": 0.25
+  },
+  "noaa-gfs": {
+   "run": "20261206_00",
+   "fetched_at": "2026-12-06T05:24:41Z",
+   "points_sha256": "0891496a731bc3bdfc696b08db570d66fbabac61708233ad61d882ef8da3fe9e",
+   "grids_sha256": "1d538a31065d67ea5f0b7977894cd6ce8f19f57613b9baa93ad38d282415ab5c",
+   "grid_step_deg": 0.25
+  },
+  "dwd-icon-eu": {
+   "run": "20261206_00",
+   "fetched_at": "2026-12-06T05:26:01Z",
+   "points_sha256": "d487aa3b9d53383096f3b02dfd204dbda1aff1a62c68555a53d72ecdda0d735c",
+   "grids_sha256": "5e6a1dbb98f76c5e506280671c1cc953ad1f4ff0341fbb93c90272b4c913d5eb",
+   "grid_step_deg": 0.0625
+  }
+ },
+ "points": 112,
+ "missing_points": [],
+ "grids": {
+  "store": "r2",
+  "key": "editions/20261206_00/grids.i16.gz",
+  "grid": {
+   "lat0": 36.0,
+   "lon0": 6.0,
+   "step_deg": 0.25,
+   "nlat": 47,
+   "nlon": 53
+  },
+  "layers": [
+   "mean",
+   "spread"
+  ],
+  "variables": [
+   "tmin",
+   "tmax",
+   "prec",
+   "wind"
+  ],
+  "layout": "little-endian int16, gzip, value = stored / scale, -32768 = missing; shape [day][variable][layer][lat south to north][lon west to east]",
+  "scale": 10,
+  "method": "same step: model nodes; finer step: area mean of the model nodes in each common cell",
+  "bytes": 96337,
+  "sha256": "9ba79b6371fab13d2b296a1dcc1fc8e905a104e9ccd1fab5f96810fc59c966b6"
+ },
+ "files": {
+  "points": {
+   "path": "data/points/20261206_00.json",
+   "bytes": 91789,
+   "sha256": "1f0e787b2a6612eae576b643393e3e3d4250bb4a216f35af99523e5c4fe5b0eb"
+  },
+  "stats": {
+   "path": "data/stats/20261206_00.json",
+   "bytes": 39623,
+   "sha256": "ed491f271437c0cb9098cab3a31f01cfde7a9e92895fcd71bb5efcd046d014d6"
+  }
+ }
+}

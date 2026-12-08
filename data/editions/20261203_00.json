@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "edition": "20261203_00",
+ "status": "partial",
+ "models": [
+  "ecmwf-ifs",
+  "dwd-icon-eu"
+ ],
+ "missing_models": [
+  "noaa-gfs"
+ ],
+ "days": [
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05",
+  "2026-12-06",
+  "2026-12-07"
+ ],
+ "value_kind": "corrected",
+ "point_method_version": 1,
+ "agreement_version": 1,
+ "created_at": "2026-12-08T20:25:46Z",
+ "runs": {
+  "ecmwf-ifs": {
+   "run": "20261203_00",
+   "fetched_at": "2026-12-03T16:56:15Z",
+   "points_sha256": "5957bb7650913ff7fdaf9c9fe7a18cf70858b10105b0f70847aecfb8b3a01b5e",
+   "grids_sha256": "f52232d8285402e483cd763bc9c60a358befea3b9196a3216c518f59e06f9e25",
+   "grid_step_deg": 0.25
+  },
+  "dwd-icon-eu": {
+   "run": "20261203_00",
+   "fetched_at": "2026-12-03T16:57:53Z",
+   "points_sha256": "a2af6d979993550b25c3dd00a5bba39429ac27b104998e488d804152bc44545b",
+   "grids_sha256": "b00487b3e4959f6f2cd4763423cc57a48cb6ca4311309e60549bfe80f28a93c5",
+   "grid_step_deg": 0.0625
+  }
+ },
+ "points": 112,
+ "missing_points": [],
+ "grids": {
+  "store": "r2",
+  "key": "editions/20261203_00/grids.i16.gz",
+  "grid": {
+   "lat0": 36.0,
+   "lon0": 6.0,
+   "step_deg": 0.25,
+   "nlat": 47,
+   "nlon": 53
+  },
+  "layers": [
+   "mean",
+   "spread"
+  ],
+  "variables": [
+   "tmin",
+   "tmax",
+   "prec",
+   "wind"
+  ],
+  "layout": "little-endian int16, gzip, value = stored / scale, -32768 = missing; shape [day][variable][layer][lat south to north][lon west to east]",
+  "scale": 10,
+  "method": "same step: model nodes; finer step: area mean of the model nodes in each common cell",
+  "bytes": 87466,
+  "sha256": "5bf9751c4934f29496639899c13234e5072bd2ab191b3e796ea475ac9351c08f"
+ },
+ "files": {
+  "points": {
+   "path": "data/points/20261203_00.json",
+   "bytes": 76402,
+   "sha256": "ceb716aba9a63f7195913de9c076e8bbe27c7fe0b65059381b38a6b4dcf2f91d"
+  },
+  "stats": {
+   "path": "data/stats/20261203_00.json",
+   "bytes": 37319,
+   "sha256": "eacac6e9fcb14d311cd2b02af2d0f71607fc10dc8cc6e4c7e20c18a7858428c5"
+  }
+ }
+}
