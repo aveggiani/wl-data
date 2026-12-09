@@ -49,7 +49,7 @@
    "needs": [
     "cloud"
    ],
-   "daily": "mean of the 3-hourly instantaneous total cloud cover from 06 to 18 UTC"
+   "daily": "mean of the 3-hourly instantaneous total cloud cover over the day (8 instants)"
   }
  },
  "point_method": {

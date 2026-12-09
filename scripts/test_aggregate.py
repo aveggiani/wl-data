@@ -20,7 +20,7 @@ def test_needed_steps():
     assert need["prec"] == [12, 36, 60, 84, 108]
     assert need["tmax"][0] == 18 and need["tmax"][-1] == 108 and all(s % 6 == 0 for s in need["tmax"])
     assert need["wind_u"][0] == 15 and need["wind_u"][-1] == 108 and len(need["wind_u"]) == 32
-    assert need["cloud"][:5] == [18, 21, 24, 27, 30] and len(need["cloud"]) == 20  # 06-18 UTC of each full day
+    assert need["cloud"] == need["wind_u"]  # the same 3-hourly instants as the wind: 8 per full day
     need0, _ = needed_steps(src, "20261203_00")
     assert need0["prec"] == [24, 48, 72, 96, 120]  # the first boundary is the run start itself
 
@@ -39,7 +39,7 @@ def test_daily():
         f[("tmin", a, a + 3)] = one(K - a)       # coldest window is the last one: -33
         f[("wind_u", a + 3, a + 3)] = one(3)
         f[("wind_v", a + 3, a + 3)] = one(4)     # speed 5 m/s = 18 km/h
-        f[("cloud", a + 3, a + 3)] = one(0.9 if 18 <= a + 3 <= 30 else 0.0)   # daytime instants (06-18 UTC) all at 0.9
+        f[("cloud", a + 3, a + 3)] = one(0.9 if a + 3 <= 24 else 0.5)   # four instants at 0.9, four at 0.5: mean 0.7
         f[("cloud", a, a + 3)] = one(0.1)        # an average over the window (GFS style): must be ignored
     f[("prec", 0, 12)] = one(0.002)
     f[("prec", 0, 36)] = one(0.0105)             # metres: 8.5 mm in the day
@@ -48,7 +48,7 @@ def test_daily():
     assert problems == [], problems
     assert abs(d["tmax"][0][0, 0] - 33) < 1e-6 and abs(d["tmin"][0][0, 0] + 33) < 1e-6
     assert abs(d["prec"][0][0, 0] - 8.5) < 1e-6 and abs(d["wind"][0][0, 0] - 18) < 1e-6
-    assert abs(d["cloud"][0][0, 0] - 90) < 1e-6
+    assert abs(d["cloud"][0][0, 0] - 70) < 1e-6
     del f[("tmax", 21, 24)], f[("prec", 0, 36)], f[("wind_v", 24, 24)]
     d, problems = daily_fields(f, days, 1000)
     assert len(problems) == 3 and np.isnan(d["tmax"][0]).all() and np.isnan(d["prec"][0]).all() and np.isnan(d["wind"][0]).all()

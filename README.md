@@ -58,7 +58,7 @@ Scrive in `wl-raw/static/<fonte>/`. Per i modelli su griglia nativa (ICON-EU, ve
 
 Per ogni fonte attiva cerca la run completa più recente non ancora in archivio, scarica solo i campi e i passi che servono, calcola i valori giornalieri (giorni UTC interi) e scrive in `wl-raw/forecasts/<fonte>/<AAAAMMGG_HH>/`:
 
-- `grids.i16.gz`: griglia nativa del modello sull'Italia, per giorno e variabile (minima, massima, pioggia, vento e, dalle run scaricate dopo il 9 dicembre 2026, copertura nuvolosa diurna). **Non va in git: viene caricata nel bucket R2**, stesso percorso
+- `grids.i16.gz`: griglia nativa del modello sull'Italia, per giorno e variabile (minima, massima, pioggia, vento e, dalle run scaricate dopo il 9 dicembre 2026, copertura nuvolosa media del giorno). **Non va in git: viene caricata nel bucket R2**, stesso percorso
 - `points.json`: per ogni punto la cella più vicina e quella scelta dalla correzione di quota, con i valori grezzi e corretti
 - `run.json`: giorni, griglia, scala, peso e impronta dei file
 
