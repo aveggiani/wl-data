@@ -49,7 +49,7 @@ def main():
             "lat": lat, "lon": lon,
             "elevation_m": int(official) if official else int(c[16]),
             "elevation_source": "geonames:elevation" if official else "geonames:dem",
-            "geoname_id": int(c[0]), "station": None,
+            "geoname_id": int(c[0]), "population": int(c[14]), "station": None,
         })
     points.sort(key=lambda p: p["id"])
     out = {"description": "Punti di previsione e verifica: capoluoghi di provincia. Generato da scripts/build_points.py, non modificare a mano.",

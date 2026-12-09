@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from jsonschema import Draft202012Validator, FormatChecker
 
+from aggregate import DIRECTIONS
 from common import ROOT, read_i16
 
 
@@ -58,6 +59,8 @@ def verify(run_dir):
             for di in range(nd):
                 checks += 1
                 b = p["raw"][var][di]
+                if resampled and var in DIRECTIONS:
+                    continue  # an angle has no "range around the cell" (350 and 10 are neighbours): only regular grids are checked
                 if resampled:
                     # points come from the native cells, the grid is a resampling of them: the two cannot match exactly.
                     # Sanity check only: the point value must be close to the range of the grid around its cell.

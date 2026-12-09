@@ -103,7 +103,7 @@ def layer2(d):
         errors.append("accordo: prec needs one class name more than its bounds")
     if not 0 < acc["area_index"]["medium"] < acc["area_index"]["high"] <= 1:
         errors.append("accordo: area_index must be 0 < medium < high <= 1")
-    if set(acc["spread"]) | {"prec"} != set(d["pipeline"]["variables"]):
+    if set(acc["spread"]) | {"prec"} != {k for k, v in d["pipeline"]["variables"].items() if v.get("compared", True)}:
         errors.append("accordo: thresholds must cover exactly the compared variables")
 
 

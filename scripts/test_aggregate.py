@@ -49,6 +49,7 @@ def test_daily():
     assert abs(d["tmax"][0][0, 0] - 33) < 1e-6 and abs(d["tmin"][0][0, 0] + 33) < 1e-6
     assert abs(d["prec"][0][0, 0] - 8.5) < 1e-6 and abs(d["wind"][0][0, 0] - 18) < 1e-6
     assert abs(d["cloud"][0][0, 0] - 70) < 1e-6
+    assert abs(d["wdir"][0][0, 0] - 216.9) < 1e-6    # u = 3, v = 4: the wind blows towards north-east, so from south-west
     del f[("tmax", 21, 24)], f[("prec", 0, 36)], f[("wind_v", 24, 24)]
     d, problems = daily_fields(f, days, 1000)
     assert len(problems) == 3 and np.isnan(d["tmax"][0]).all() and np.isnan(d["prec"][0]).all() and np.isnan(d["wind"][0]).all()
@@ -63,7 +64,7 @@ def test_points():
     assert near == (0, 0) and best == (1, 1)
     land[:] = 0
     assert pick_cells(grid, height, land, 38.05, 13.05, 14) == ((0, 0), (0, 0))  # no land: fall back to nearest
-    daily = {v: [np.array([[1.0, 2.0], [3.0, np.nan]])] for v in ("tmin", "tmax", "prec", "wind", "cloud")}
+    daily = {v: [np.array([[1.0, 2.0], [3.0, np.nan]])] for v in ("tmin", "tmax", "prec", "wind", "cloud", "wdir")}
     v = point_values(daily, (0, 1), dz_m=1000, lapse_c_per_km=6.5)
     assert v["tmax"] == [8.5] and v["prec"] == [2.0] and v["wind"] == [2.0]   # only temperature is corrected
     assert point_values(daily, (1, 1))["tmin"] == [None]

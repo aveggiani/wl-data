@@ -4,7 +4,7 @@
   "name": "GeoNames",
   "url": "https://download.geonames.org/export/dump/IT.zip",
   "license": "CC BY 4.0",
-  "extracted": "2026-12-03"
+  "extracted": "2026-12-09"
  },
  "bbox": {
   "lat_min": 36.0,
@@ -24,6 +24,7 @@
    "elevation_m": 230,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2525764,
+   "population": 32514,
    "station": null
   },
   {
@@ -37,6 +38,7 @@
    "elevation_m": 95,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3183299,
+   "population": 92104,
    "station": null
   },
   {
@@ -50,6 +52,7 @@
    "elevation_m": 16,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3183089,
+   "population": 89994,
    "station": null
   },
   {
@@ -63,6 +66,7 @@
    "elevation_m": 151,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3183072,
+   "population": 99784,
    "station": null
   },
   {
@@ -76,6 +80,7 @@
    "elevation_m": 583,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182997,
+   "population": 35261,
    "station": null
   },
   {
@@ -89,6 +94,7 @@
    "elevation_m": 296,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182884,
+   "population": 100734,
    "station": null
   },
   {
@@ -102,6 +108,7 @@
    "elevation_m": 154,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182749,
+   "population": 41741,
    "station": null
   },
   {
@@ -115,6 +122,7 @@
    "elevation_m": 123,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182714,
+   "population": 74348,
    "station": null
   },
   {
@@ -128,6 +136,7 @@
    "elevation_m": 348,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182650,
+   "population": 48104,
    "station": null
   },
   {
@@ -141,6 +150,7 @@
    "elevation_m": 5,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182351,
+   "population": 316491,
    "station": null
   },
   {
@@ -154,6 +164,7 @@
    "elevation_m": 15,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182340,
+   "population": 93279,
    "station": null
   },
   {
@@ -167,6 +178,7 @@
    "elevation_m": 383,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182210,
+   "population": 25064,
    "station": null
   },
   {
@@ -180,6 +192,7 @@
    "elevation_m": 135,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182179,
+   "population": 58418,
    "station": null
   },
   {
@@ -193,6 +206,7 @@
    "elevation_m": 249,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182164,
+   "population": 121200,
    "station": null
   },
   {
@@ -206,6 +220,7 @@
    "elevation_m": 420,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3182043,
+   "population": 43030,
    "station": null
   },
   {
@@ -219,6 +234,7 @@
    "elevation_m": 54,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3181928,
+   "population": 394843,
    "station": null
   },
   {
@@ -232,6 +248,7 @@
    "elevation_m": 262,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3181913,
+   "population": 107436,
    "station": null
   },
   {
@@ -245,6 +262,7 @@
    "elevation_m": 149,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3181554,
+   "population": 200423,
    "station": null
   },
   {
@@ -258,6 +276,7 @@
    "elevation_m": 13,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3181528,
+   "population": 87141,
    "station": null
   },
   {
@@ -271,6 +290,7 @@
    "elevation_m": 6,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2525473,
+   "population": 149257,
    "station": null
   },
   {
@@ -284,6 +304,7 @@
    "elevation_m": 568,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2525448,
+   "population": 62797,
    "station": null
   },
   {
@@ -297,6 +318,7 @@
    "elevation_m": 701,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3180991,
+   "population": 49230,
    "station": null
   },
   {
@@ -310,6 +332,7 @@
    "elevation_m": 111,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2525362,
+   "population": 21664,
    "station": null
   },
   {
@@ -323,6 +346,7 @@
    "elevation_m": 68,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3179866,
+   "population": 72844,
    "station": null
   },
   {
@@ -336,6 +360,7 @@
    "elevation_m": 7,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2525068,
+   "population": 311584,
    "station": null
   },
   {
@@ -349,6 +374,7 @@
    "elevation_m": 320,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2525059,
+   "population": 78970,
    "station": null
   },
   {
@@ -362,6 +388,7 @@
    "elevation_m": 330,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3178796,
+   "population": 44444,
    "station": null
   },
   {
@@ -375,6 +402,7 @@
    "elevation_m": 201,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3178229,
+   "population": 84808,
    "station": null
   },
   {
@@ -388,6 +416,7 @@
    "elevation_m": 238,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2524907,
+   "population": 63852,
    "station": null
   },
   {
@@ -401,6 +430,7 @@
    "elevation_m": 45,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3177838,
+   "population": 71223,
    "station": null
   },
   {
@@ -414,6 +444,7 @@
    "elevation_m": 8,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2524881,
+   "population": 64603,
    "station": null
   },
   {
@@ -427,6 +458,7 @@
    "elevation_m": 534,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3177700,
+   "population": 55980,
    "station": null
   },
   {
@@ -440,6 +472,7 @@
    "elevation_m": 931,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2524819,
+   "population": 22998,
    "station": null
   },
   {
@@ -453,6 +486,7 @@
    "elevation_m": 319,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3177099,
+   "population": 18109,
    "station": null
   },
   {
@@ -466,6 +500,7 @@
    "elevation_m": 9,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3177090,
+   "population": 132009,
    "station": null
   },
   {
@@ -479,6 +514,7 @@
    "elevation_m": 50,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3176959,
+   "population": 367150,
    "station": null
   },
   {
@@ -492,6 +528,7 @@
    "elevation_m": 76,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3176885,
+   "population": 137032,
    "station": null
   },
   {
@@ -505,6 +542,7 @@
    "elevation_m": 34,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3176746,
+   "population": 116696,
    "station": null
   },
   {
@@ -518,6 +556,7 @@
    "elevation_m": 291,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3176515,
+   "population": 44505,
    "station": null
   },
   {
@@ -531,6 +570,7 @@
    "elevation_m": 19,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3176219,
+   "population": 580097,
    "station": null
   },
   {
@@ -544,6 +584,7 @@
    "elevation_m": 84,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175986,
+   "population": 34428,
    "station": null
   },
   {
@@ -557,6 +598,7 @@
    "elevation_m": 10,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175786,
+   "population": 60922,
    "station": null
   },
   {
@@ -570,6 +612,7 @@
    "elevation_m": 10,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175532,
+   "population": 42328,
    "station": null
   },
   {
@@ -583,6 +626,7 @@
    "elevation_m": 423,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175445,
+   "population": 16945,
    "station": null
   },
   {
@@ -596,6 +640,7 @@
    "elevation_m": 714,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175121,
+   "population": 33691,
    "station": null
   },
   {
@@ -609,6 +654,7 @@
    "elevation_m": 3,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175081,
+   "population": 93288,
    "station": null
   },
   {
@@ -622,6 +668,7 @@
    "elevation_m": 21,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3175058,
+   "population": 76305,
    "station": null
   },
   {
@@ -635,6 +682,7 @@
    "elevation_m": 49,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174953,
+   "population": 80695,
    "station": null
   },
   {
@@ -648,6 +696,7 @@
    "elevation_m": 214,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174945,
+   "population": 46580,
    "station": null
   },
   {
@@ -661,6 +710,7 @@
    "elevation_m": 3,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174659,
+   "population": 157017,
    "station": null
   },
   {
@@ -674,6 +724,7 @@
    "elevation_m": 87,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174638,
+   "population": 40767,
    "station": null
   },
   {
@@ -687,6 +738,7 @@
    "elevation_m": 19,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174530,
+   "population": 81748,
    "station": null
   },
   {
@@ -700,6 +752,7 @@
    "elevation_m": 315,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174380,
+   "population": 30842,
    "station": null
   },
   {
@@ -713,6 +766,7 @@
    "elevation_m": 19,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3174051,
+   "population": 39260,
    "station": null
   },
   {
@@ -726,6 +780,7 @@
    "elevation_m": 65,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3173775,
+   "population": 64783,
    "station": null
   },
   {
@@ -739,6 +794,7 @@
    "elevation_m": 401,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3173721,
+   "population": 60403,
    "station": null
   },
   {
@@ -752,6 +808,7 @@
    "elevation_m": 3,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2524170,
+   "population": 219948,
    "station": null
   },
   {
@@ -765,6 +822,7 @@
    "elevation_m": 122,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3173435,
+   "population": 1371498,
    "station": null
   },
   {
@@ -778,6 +836,7 @@
    "elevation_m": 34,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3173331,
+   "population": 184732,
    "station": null
   },
   {
@@ -791,6 +850,7 @@
    "elevation_m": 162,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3172629,
+   "population": 124398,
    "station": null
   },
   {
@@ -804,6 +864,7 @@
    "elevation_m": 17,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3172394,
+   "population": 909048,
    "station": null
   },
   {
@@ -817,6 +878,7 @@
    "elevation_m": 165,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3172189,
+   "population": 101916,
    "station": null
   },
   {
@@ -830,6 +892,7 @@
    "elevation_m": 549,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3172154,
+   "population": 35948,
    "station": null
   },
   {
@@ -843,6 +906,7 @@
    "elevation_m": 15,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3172087,
+   "population": 60345,
    "station": null
   },
   {
@@ -856,6 +920,7 @@
    "elevation_m": 9,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2523964,
+   "population": 31671,
    "station": null
   },
   {
@@ -869,6 +934,7 @@
    "elevation_m": 12,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171728,
+   "population": 203725,
    "station": null
   },
   {
@@ -882,6 +948,7 @@
    "elevation_m": 14,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2523920,
+   "population": 648260,
    "station": null
   },
   {
@@ -895,6 +962,7 @@
    "elevation_m": 57,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171457,
+   "population": 198292,
    "station": null
   },
   {
@@ -908,6 +976,7 @@
    "elevation_m": 77,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171366,
+   "population": 65734,
    "station": null
   },
   {
@@ -921,6 +990,7 @@
    "elevation_m": 493,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171180,
+   "population": 120137,
    "station": null
   },
   {
@@ -934,6 +1004,7 @@
    "elevation_m": 11,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171173,
+   "population": 77241,
    "station": null
   },
   {
@@ -947,6 +1018,7 @@
    "elevation_m": 4,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171168,
+   "population": 119554,
    "station": null
   },
   {
@@ -960,6 +1032,7 @@
    "elevation_m": 61,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3171058,
+   "population": 103607,
    "station": null
   },
   {
@@ -973,6 +1046,7 @@
    "elevation_m": 4,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3170647,
+   "population": 109960,
    "station": null
   },
   {
@@ -986,6 +1060,7 @@
    "elevation_m": 67,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3170621,
+   "population": 73832,
    "station": null
   },
   {
@@ -999,6 +1074,7 @@
    "elevation_m": 24,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3170147,
+   "population": 49878,
    "station": null
   },
   {
@@ -1012,6 +1088,7 @@
    "elevation_m": 819,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3170027,
+   "population": 56433,
    "station": null
   },
   {
@@ -1025,6 +1102,7 @@
    "elevation_m": 61,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3169921,
+   "population": 195089,
    "station": null
   },
   {
@@ -1038,6 +1116,7 @@
    "elevation_m": 502,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2523650,
+   "population": 74251,
    "station": null
   },
   {
@@ -1051,6 +1130,7 @@
    "elevation_m": 4,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3169561,
+   "population": 80868,
    "station": null
   },
   {
@@ -1064,6 +1144,7 @@
    "elevation_m": 31,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2523630,
+   "population": 182455,
    "station": null
   },
   {
@@ -1077,6 +1158,7 @@
    "elevation_m": 58,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3169522,
+   "population": 171944,
    "station": null
   },
   {
@@ -1090,6 +1172,7 @@
    "elevation_m": 405,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3169412,
+   "population": 39068,
    "station": null
   },
   {
@@ -1103,6 +1186,7 @@
    "elevation_m": 5,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3169361,
+   "population": 148688,
    "station": null
   },
   {
@@ -1116,6 +1200,7 @@
    "elevation_m": 20,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3169070,
+   "population": 2318895,
    "station": null
   },
   {
@@ -1129,6 +1214,7 @@
    "elevation_m": 7,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3168843,
+   "population": 50279,
    "station": null
   },
   {
@@ -1142,6 +1228,7 @@
    "elevation_m": 4,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3168673,
+   "population": 125797,
    "station": null
   },
   {
@@ -1155,6 +1242,7 @@
    "elevation_m": 135,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2523434,
+   "population": 7745,
    "station": null
   },
   {
@@ -1168,6 +1256,7 @@
    "elevation_m": 225,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3167096,
+   "population": 91895,
    "station": null
   },
   {
@@ -1181,6 +1270,7 @@
    "elevation_m": 4,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3167022,
+   "population": 61345,
    "station": null
   },
   {
@@ -1194,6 +1284,7 @@
    "elevation_m": 322,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3166548,
+   "population": 53901,
    "station": null
   },
   {
@@ -1207,6 +1298,7 @@
    "elevation_m": 17,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2523083,
+   "population": 121605,
    "station": null
   },
   {
@@ -1220,6 +1312,7 @@
    "elevation_m": 307,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3166397,
+   "population": 19208,
    "station": null
   },
   {
@@ -1233,6 +1326,7 @@
    "elevation_m": 15,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165926,
+   "population": 198585,
    "station": null
   },
   {
@@ -1246,6 +1340,7 @@
    "elevation_m": 265,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165803,
+   "population": 54338,
    "station": null
   },
   {
@@ -1259,6 +1354,7 @@
    "elevation_m": 130,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165771,
+   "population": 111189,
    "station": null
   },
   {
@@ -1272,6 +1368,7 @@
    "elevation_m": 239,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165524,
+   "population": 847287,
    "station": null
   },
   {
@@ -1285,6 +1382,7 @@
    "elevation_m": 13,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2522890,
+   "population": 7830,
    "station": null
   },
   {
@@ -1298,6 +1396,7 @@
    "elevation_m": 7,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165322,
+   "population": 53981,
    "station": null
   },
   {
@@ -1311,6 +1410,7 @@
    "elevation_m": 3,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2522876,
+   "population": 67531,
    "station": null
   },
   {
@@ -1324,6 +1424,7 @@
    "elevation_m": 194,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165243,
+   "population": 120709,
    "station": null
   },
   {
@@ -1337,6 +1438,7 @@
    "elevation_m": 15,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165201,
+   "population": 85760,
    "station": null
   },
   {
@@ -1350,6 +1452,7 @@
    "elevation_m": 2,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165185,
+   "population": 204338,
    "station": null
   },
   {
@@ -1363,6 +1466,7 @@
    "elevation_m": 113,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3165072,
+   "population": 100170,
    "station": null
   },
   {
@@ -1376,6 +1480,7 @@
    "elevation_m": 382,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3164699,
+   "population": 80588,
    "station": null
   },
   {
@@ -1389,6 +1494,7 @@
    "elevation_m": 2,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3164603,
+   "population": 51298,
    "station": null
   },
   {
@@ -1402,6 +1508,7 @@
    "elevation_m": 205,
    "elevation_source": "geonames:dem",
    "geoname_id": 6457398,
+   "population": 31070,
    "station": null
   },
   {
@@ -1415,6 +1522,7 @@
    "elevation_m": 130,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3164565,
+   "population": 45875,
    "station": null
   },
   {
@@ -1428,6 +1536,7 @@
    "elevation_m": 59,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3164527,
+   "population": 258031,
    "station": null
   },
   {
@@ -1441,6 +1550,7 @@
    "elevation_m": 476,
    "elevation_source": "geonames:elevation",
    "geoname_id": 2522776,
+   "population": 19263,
    "station": null
   },
   {
@@ -1454,6 +1564,7 @@
    "elevation_m": 39,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3164419,
+   "population": 111980,
    "station": null
   },
   {
@@ -1467,6 +1578,7 @@
    "elevation_m": 326,
    "elevation_source": "geonames:elevation",
    "geoname_id": 3164039,
+   "population": 47134,
    "station": null
   }
  ]

@@ -1,7 +1,8 @@
 """Tests for stats.py. Run: python scripts/test_stats.py"""
 import numpy as np
 
-from stats import agreement, area_class, area_stats, combine, common_grid, point_stats, prec_class, to_common
+from stats import circular_mean, circular_spread, combine_direction, to_common_direction
+from stats import SCORE, agreement, area_class, area_stats, combine, common_grid, grid_agreement, point_stats, prec_class, to_common
 
 CFG = {"spread": {"tmin": {"high": 2.0, "medium": 4.0}, "tmax": {"high": 2.0, "medium": 4.0}, "wind": {"high": 10.0, "medium": 20.0},
                   "cloud": {"high": 20.0, "medium": 40.0}},
@@ -88,6 +89,43 @@ def test_grids():
     m, s = combine([np.array([1.0, 2.0, np.nan, np.nan]), np.array([3.0, np.nan, np.nan, 1.0]), np.array([5.0, 6.0, np.nan, 2.0])])
     assert m[0] == 3.0 and m[1] == 4.0 and np.isnan(m[2]) and m[3] == 1.5
     assert s[0] == 4.0 and s[1] == 4.0 and np.isnan(s[2]) and s[3] == 1.0
+
+
+def test_grid_agreement():
+    """The class of a cell must be the class agreement() gives for the same values, for every variable."""
+    rng = np.random.default_rng(7)
+    for var, top in (("tmin", 12), ("tmax", 12), ("wind", 60), ("cloud", 100), ("prec", 45)):
+        stack = np.round(rng.uniform(0, top, size=(3, 40, 5)), 1)
+        if var == "prec":
+            stack[:, :10] = np.round(rng.uniform(0, 2.5, size=(3, 10, 5)), 1)  # many cases around the dry bound
+        stack[2, 0, :] = np.nan                                               # two models left
+        stack[1:, 1, :] = np.nan                                              # one model left: nothing to compare
+        got = grid_agreement(var, stack, CFG)
+        for j in range(40):
+            for i in range(5):
+                _, c = agreement(var, [None if np.isnan(x) else float(x) for x in stack[:, j, i]], CFG)
+                assert (np.isnan(got[j, i]) and c is None) or got[j, i] == SCORE[c], (var, stack[:, j, i], got[j, i], c)
+
+
+def test_directions():
+    """Directions are angles: 350 and 10 degrees are 20 degrees apart and their mean is north, not south."""
+    assert round(circular_mean([350, 10]), 1) % 360 == 0.0 and round(circular_mean([80, 100]), 1) == 90.0
+    assert circular_spread([350, 10]) == 20 and circular_spread([10, 20, 350]) == 30 and circular_spread([0, 120, 240]) == 240
+    assert agreement("wdir", [350.0, 10.0], CFG) == (20.0, None)        # a spread, never an agreement class
+    assert agreement("wdir", [350.0, None], CFG) == (None, None)
+    by_model = {"a": {"wind": [10.0], "wdir": [350.0]}, "b": {"wind": [12.0], "wdir": [10.0]}}
+    p = point_stats(by_model, 1, CFG, ["wind", "wdir"])
+    assert p["wdir"]["mean"] == [0.0] and p["wdir"]["spread"] == [20.0] and p["wdir"]["acc"] == [None]
+    assert "wdir" not in area_stats({"x": p}, 0, CFG, ["wind", "wdir"])   # no mean direction over an area
+    mean, spread = combine_direction([np.array([[350.0, 10.0, np.nan]]), np.array([[10.0, 20.0, np.nan]]), np.array([[0.0, 350.0, 5.0]])])
+    assert mean[0, 0] == 0.0 and spread[0, 0] == 20 and abs(mean[0, 1] - 6.7) < 0.05 and spread[0, 1] == 30
+    assert mean[0, 2] == 5.0 and np.isnan(spread[0, 2])                 # one model: a direction but no spread
+    assert np.isnan(grid_agreement("wdir", np.zeros((3, 2, 2)), CFG)).all()
+    fine = {"lat0": 35.5, "lon0": 5.5, "step_deg": 0.0625, "nlat": 201, "nlon": 225}
+    target = common_grid({"lat_min": 36.0, "lat_max": 47.5, "lon_min": 6.0, "lon_max": 19.0}, 0.25)
+    d = np.where(np.arange(225)[None, :] % 2 == 0, 350.0, 10.0) * np.ones((201, 1))   # alternating 350 and 10: mean is north
+    out = to_common_direction(fine, d, target)
+    assert out.shape == (47, 53) and (np.minimum(out, 360 - out) < 0.2).all()
 
 
 if __name__ == "__main__":
