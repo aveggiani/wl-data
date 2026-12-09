@@ -3,8 +3,9 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-VARIABLES = ("tmin", "tmax", "prec", "wind", "cloud")  # order of the layers in the stored grids
-BASE_VARIABLES = VARIABLES[:4]  # in every archived run; cloud only in runs fetched after it was added (2026-12)
+VARIABLES = ("tmin", "tmax", "prec", "wind", "cloud", "wdir")  # order of the layers in the stored grids
+BASE_VARIABLES = VARIABLES[:4]  # in every archived run; cloud and wdir only in runs fetched after they were added (2026-12)
+DIRECTIONS = ("wdir",)  # angles in degrees: never averaged or subtracted as plain numbers (see stats.py)
 CLOUD_HOURS = (3, 6, 9, 12, 15, 18, 21, 24)  # hours after 00 UTC of the instants averaged into the daily cloud cover (decision 2026-12-09: whole day)
 KELVIN = 273.15
 
@@ -73,11 +74,17 @@ def daily_fields(fields, days, prec_to_mm, cloud_to_percent=1.0):
             out["prec"].append(nan())
             problems.append(f"{day} prec: accumulation missing at a day boundary")
         u = {b: v for (r, a, b), v in fields.items() if r == "wind_u" and h0 < b <= h1}
-        w = [np.hypot(u[h], v) for (r, a, h), v in fields.items() if r == "wind_v" and h in u]
+        uv = [(u[h], v) for (r, a, h), v in sorted(((k, x) for k, x in fields.items() if k[0] == "wind_v"), key=lambda t: t[0]) if h in u]
+        w = [np.hypot(a, b) for a, b in uv]
         if len(w) >= 8:  # 3-hourly instants: 8 per day
             out["wind"].append(np.max(w, axis=0) * 3.6)
+            # direction the wind blows from at the instant of the maximum, in each cell (0 = north, 90 = east)
+            k = np.argmax(w, axis=0)[None]
+            um, vm = np.take_along_axis(np.stack([a for a, _ in uv]), k, 0)[0], np.take_along_axis(np.stack([b for _, b in uv]), k, 0)[0]
+            out["wdir"].append(np.round(np.degrees(np.arctan2(-um, -vm)) % 360, 1) % 360)  # tenths, and 360.0 becomes 0.0
         else:
             out["wind"].append(nan())
+            out["wdir"].append(nan())
             problems.append(f"{day} wind: only {len(w)} of 8 instants")
         # instants only (start == end): GFS also carries an average over the last hours under the same name
         c = [v for (r, a, b), v in fields.items() if r == "cloud" and a == b and b - h0 in CLOUD_HOURS]

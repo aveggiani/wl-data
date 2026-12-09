@@ -50,6 +50,15 @@
     "cloud"
    ],
    "daily": "mean of the 3-hourly instantaneous total cloud cover over the day (8 instants)"
+  },
+  "wdir": {
+   "unit": "°",
+   "needs": [
+    "wind_u",
+    "wind_v"
+   ],
+   "daily": "direction the wind blows from (0 = north, 90 = east) at the 3-hourly instant of the daily maximum speed",
+   "compared": false
   }
  },
  "point_method": {

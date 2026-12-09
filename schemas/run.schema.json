@@ -105,7 +105,8 @@
      "tmax",
      "prec",
      "wind",
-     "cloud"
+     "cloud",
+     "wdir"
     ]
    }
   },

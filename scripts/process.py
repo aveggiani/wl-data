@@ -25,9 +25,10 @@ import numpy as np
 from jsonschema import Draft202012Validator, FormatChecker
 
 import store
-from aggregate import VARIABLES
+from aggregate import DIRECTIONS, VARIABLES
 from common import ROOT, active_sources, load_config, read_i16, write_i16
-from stats import area_stats, combine, common_grid, grid_agreement, point_stats, to_common
+from stats import (area_stats, combine, combine_direction, common_grid, grid_agreement, point_stats, to_common,
+                   to_common_direction)
 
 SCHEMA_VERSION = 1
 SCALE = 10
@@ -94,8 +95,15 @@ def edition_grids(run, members, days, variables, pipeline, accordo, tmp, grids_o
             raise ValueError(f"{sid} {run}: grid file differs from the fingerprint in run.json")
         a = read_i16(local, (len(meta["days"]), len(meta["variables"]), g["nlat"], g["nlon"]), meta["scale"])
         a = a[[meta["days"].index(d) for d in days]][:, [meta["variables"].index(v) for v in variables]]
-        per_model.append(to_common(g, a, target))
+        c = to_common(g, a, target)
+        for k, v in enumerate(variables):  # directions go through their components
+            if v in DIRECTIONS:
+                c[:, k] = to_common_direction(g, a[:, k], target)
+        per_model.append(c)
     mean, spread = combine(per_model)
+    for k, v in enumerate(variables):
+        if v in DIRECTIONS:
+            mean[:, k], spread[:, k] = combine_direction([m[:, k] for m in per_model])
     models = np.stack(per_model)  # [model][day][variable][lat][lon]
     acc = np.stack([grid_agreement(v, models[:, :, k], accordo) for k, v in enumerate(variables)], axis=1)
     stack = np.stack([mean, spread, acc], axis=2)  # [day][variable][layer][lat][lon]

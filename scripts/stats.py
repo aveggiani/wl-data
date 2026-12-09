@@ -5,7 +5,7 @@ how far apart the models are. Thresholds come from config/accordo.json and are p
 """
 import numpy as np
 
-from aggregate import VARIABLES
+from aggregate import DIRECTIONS, VARIABLES
 
 CLASSES = ("high", "medium", "low")
 SCORE = {"high": 1.0, "medium": 0.5, "low": 0.0}
@@ -17,12 +17,27 @@ def prec_class(mm, bounds):
     return sum(1 for b in bounds if mm >= b)
 
 
+def circular_mean(values):
+    """Mean direction of a list of angles in degrees (0-360)."""
+    a = np.radians(values)
+    return float(np.degrees(np.arctan2(np.sin(a).mean(), np.cos(a).mean())) % 360)
+
+
+def circular_spread(values):
+    """Width in degrees of the smallest arc that contains every direction (0-180 for two values, up to 360)."""
+    s = sorted(v % 360 for v in values)
+    gaps = [b - a for a, b in zip(s, s[1:])] + [s[0] + 360 - s[-1]]
+    return 360 - max(gaps)
+
+
 def agreement(var, values, cfg):
     """values: what the models give for one variable, place and day. Returns (spread, class).
     Spread is max - min. With fewer than two values there is nothing to compare: (None, None)."""
     vals = [v for v in values if v is not None]
     if len(vals) < 2:
         return None, None
+    if var in DIRECTIONS:  # shown, not compared: there is no agreement class for a direction
+        return round(circular_spread(vals), 1), None
     spread = round(max(vals) - min(vals), 1)
     if var == "prec":
         p = cfg["prec"]
@@ -45,7 +60,10 @@ def point_stats(by_model, n_days, cfg, variables=None):
             vals = [by_model[m][var][d] for m in by_model]
             good = [v for v in vals if v is not None]
             s, c = agreement(var, vals, cfg)
-            mean.append(r1(sum(good) / len(good)) if good else None)
+            if var in DIRECTIONS:
+                mean.append(r1(round(circular_mean(good), 1) % 360) if good else None)
+            else:
+                mean.append(r1(sum(good) / len(good)) if good else None)
             spread.append(s)
             acc.append(c)
         out[var] = dict(m={m: [by_model[m][var][d] for d in range(n_days)] for m in by_model}, mean=mean, spread=spread, acc=acc)
@@ -67,6 +85,8 @@ def area_stats(points, day, cfg, variables=None):
     out = {}
     variables = variables or [v for v in VARIABLES if all(v in p for p in points.values())]
     for var in variables:
+        if var in DIRECTIONS:  # a mean direction over an area says nothing
+            continue
         rows = [(pid, p[var]) for pid, p in sorted(points.items())]
         means = [(v["mean"][day], pid) for pid, v in rows if v["mean"][day] is not None]
         spreads = [(v["spread"][day], pid) for pid, v in rows if v["spread"][day] is not None]
@@ -137,6 +157,8 @@ def grid_agreement(var, stack, cfg):
     """Agreement class of every cell, with the same rule as agreement() for the points.
     stack: array [model, ...] on the common grid. Returns an array of scores (high 1, medium 0.5, low 0),
     missing where fewer than two models have a value."""
+    if var in DIRECTIONS:
+        return np.full(stack.shape[1:], np.nan)
     n = (~np.isnan(stack)).sum(axis=0)
     hi = np.where(np.isnan(stack), -np.inf, stack).max(axis=0)
     lo = np.where(np.isnan(stack), np.inf, stack).min(axis=0)
@@ -163,3 +185,26 @@ def combine(grids):
     hi = np.where(np.isnan(stack), -np.inf, stack).max(axis=0)
     lo = np.where(np.isnan(stack), np.inf, stack).min(axis=0)
     return mean, np.where(n >= 2, hi - lo, np.nan)
+
+
+def to_common_direction(grid, degrees, target):
+    """to_common for a field of directions: the two components are brought to the common grid, never the angle."""
+    a = np.radians(degrees)
+    s, c = to_common(grid, np.sin(a), target), to_common(grid, np.cos(a), target)
+    return np.round(np.degrees(np.arctan2(s, c)) % 360, 1) % 360
+
+
+def combine_direction(grids):
+    """combine for directions: circular mean of the models and width of the smallest arc that holds them all."""
+    stack = np.stack(grids)
+    a = np.radians(stack)
+    n = (~np.isnan(stack)).sum(axis=0)
+    with np.errstate(invalid="ignore"):
+        mean = np.round(np.degrees(np.arctan2(np.nansum(np.sin(a), axis=0), np.nansum(np.cos(a), axis=0))) % 360, 1) % 360
+    s = np.sort(np.where(np.isnan(stack), np.inf, stack % 360), axis=0)        # missing models at the end
+    first = s[0]
+    last = np.where(np.isinf(s), -np.inf, s).max(axis=0)
+    with np.errstate(invalid="ignore"):
+        gaps = np.where(np.isinf(s[1:]), -np.inf, s[1:] - s[:-1])                # gaps between neighbours
+    biggest = np.maximum(gaps.max(axis=0) if len(s) > 1 else -np.inf, first + 360 - last)
+    return np.where(n >= 1, mean, np.nan), np.where(n >= 2, 360 - biggest, np.nan)
