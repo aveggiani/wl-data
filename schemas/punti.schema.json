@@ -78,6 +78,7 @@
      "lon",
      "elevation_m",
      "elevation_source",
+     "population",
      "station"
     ],
     "properties": {
@@ -153,6 +154,11 @@
         }
        }
       ]
+     },
+     "population": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "abitanti secondo GeoNames: serve a scegliere quali città mostrare quando sulla mappa non c'è spazio per tutte"
      }
     }
    }

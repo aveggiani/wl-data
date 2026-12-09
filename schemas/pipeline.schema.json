@@ -69,6 +69,10 @@
      },
      "daily": {
       "type": "string"
+     },
+     "compared": {
+      "type": "boolean",
+      "description": "false: archiviata e mostrata, ma senza indice di accordo e senza statistiche d'area (default true)"
      }
     }
    }

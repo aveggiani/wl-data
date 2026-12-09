@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -31,14 +32,15 @@ def storage_box():
 
 
 def http_get(url, headers=None, tries=3, timeout=120):
-    """GET with retries. Raises the last error: callers decide whether a missing file is fatal."""
+    """GET with retries. Raises the last error: callers decide whether a missing file is fatal.
+    A 404 is not retried: the file is simply not published yet, and waiting a few seconds does not change that."""
     for attempt in range(tries):
         try:
             req = urllib.request.Request(url, headers={**USER_AGENT, **(headers or {})})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
-        except Exception:  # noqa: BLE001
-            if attempt == tries - 1:
+        except Exception as e:  # noqa: BLE001
+            if attempt == tries - 1 or (isinstance(e, urllib.error.HTTPError) and e.code == 404):
                 raise
             time.sleep(3 * (attempt + 1))
 

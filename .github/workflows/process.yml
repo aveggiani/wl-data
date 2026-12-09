@@ -39,9 +39,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          n=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/heads/ingest/process-" --jq length)
+          # A branch already contained in main is only a leftover (its deletion failed after the merge): it does not block.
+          # A branch really waiting blocks this run; when it has been waiting for more than 12 hours the job ends red,
+          # so the owner is alerted again instead of the editions stopping silently.
+          n=0; old=0; now=$(date -u +%s)
+          for b in $(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/heads/ingest/process-" --jq '.[].ref' | sed 's#refs/heads/##'); do
+            # merges are squashed, so ancestry says nothing: a branch is merged when all its edition manifests are in main
+            eds=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${b}" --jq '.files[].filename' | grep '^data/editions/' || true)
+            merged=1; [ -n "$eds" ] || merged=0
+            for f in $eds; do gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=main" --silent 2>/dev/null || merged=0; done
+            if [ "$merged" = "1" ]; then echo "::notice::$b is already in main: ignored (delete it when convenient)"; continue; fi
+            n=$((n+1))
+            t=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${b}" --jq .commit.committer.date)
+            if [ $(( (now - $(date -u -d "$t" +%s)) / 3600 )) -ge 12 ]; then old=$((old+1)); fi
+          done
           echo "pending=$n" >> "$GITHUB_OUTPUT"
           if [ "$n" != "0" ]; then echo "::warning::$n ingest/process-* branch(es) not merged yet: nothing done"; fi
+          if [ "$old" != "0" ]; then echo "::error::$old ingest/process-* branch(es) waiting for more than 12 hours: no edition is being built"; exit 1; fi
 
       - uses: actions/checkout@v7
         if: steps.guard.outputs.pending == '0'
@@ -76,6 +90,7 @@ jobs:
           python scripts/validate.py
           python scripts/test_aggregate.py
           python scripts/test_stats.py
+          python scripts/test_process.py
 
       - name: Build new editions
         id: process

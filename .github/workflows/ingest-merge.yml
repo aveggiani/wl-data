@@ -64,4 +64,9 @@ jobs:
             if [ "$i" = 3 ]; then echo "::error::could not push main"; exit 1; fi
             sleep 5
           done
-          git push -q origin --delete "$BRANCH"
+          # a branch left behind would only be noise (process ignores branches already in main), but try to remove it
+          for i in 1 2 3; do
+            if git push -q origin --delete "$BRANCH"; then exit 0; fi
+            sleep 5
+          done
+          echo "::warning::merged, but the branch $BRANCH could not be deleted"
