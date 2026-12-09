@@ -717,6 +717,160 @@
         "day": {
          "type": "string",
          "format": "date"
+        },
+        "cloud": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "mean",
+          "models",
+          "min",
+          "max",
+          "spread_median",
+          "spread_max",
+          "agreement"
+         ],
+         "properties": {
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "models": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "min": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "spread_median": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "spread_max": {
+           "oneOf": [
+            {
+             "type": "null"
+            },
+            {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "value",
+              "point"
+             ],
+             "properties": {
+              "value": {
+               "type": "number"
+              },
+              "point": {
+               "type": "string"
+              }
+             }
+            }
+           ]
+          },
+          "agreement": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "high",
+            "medium",
+            "low",
+            "none",
+            "index",
+            "class"
+           ],
+           "properties": {
+            "high": {
+             "type": "integer"
+            },
+            "medium": {
+             "type": "integer"
+            },
+            "low": {
+             "type": "integer"
+            },
+            "none": {
+             "type": "integer"
+            },
+            "index": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "class": {
+             "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+             ]
+            }
+           }
+          },
+          "wet_share": {
+           "type": "object",
+           "additionalProperties": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          }
+         }
         }
        }
       }

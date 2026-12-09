@@ -104,7 +104,8 @@
      "tmin",
      "tmax",
      "prec",
-     "wind"
+     "wind",
+     "cloud"
     ]
    }
   },

@@ -153,6 +153,8 @@ def layer3(d):
                 n = len(man["days"])
                 for pid, p in doc["points"].items():
                     for var in d["pipeline"]["variables"]:
+                        if var not in p:  # the schema requires the base variables; later ones are missing in older editions
+                            continue
                         v = p[var]
                         if set(v["m"]) != set(man["models"]) or any(len(x) != n for x in [v["mean"], v["spread"], v["acc"], *v["m"].values()]):
                             errors.append(f"{info['path']}: point {pid} {var}: models or number of days differ from the manifest")

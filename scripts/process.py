@@ -80,7 +80,7 @@ def load_points(folder, meta):
     return json.loads(blob)
 
 
-def edition_grids(run, members, days, pipeline, tmp, grids_out):
+def edition_grids(run, members, days, variables, pipeline, tmp, grids_out):
     """Mean and spread of the models on the common grid. Returns the 'grids' block of the manifest."""
     target = common_grid(pipeline["bbox"], pipeline["common_grid_step_deg"])
     per_model = []
@@ -93,7 +93,7 @@ def edition_grids(run, members, days, pipeline, tmp, grids_out):
         elif sha(local.read_bytes()) != meta["files"][store.GRIDS]["sha256"]:
             raise ValueError(f"{sid} {run}: grid file differs from the fingerprint in run.json")
         a = read_i16(local, (len(meta["days"]), len(meta["variables"]), g["nlat"], g["nlon"]), meta["scale"])
-        a = a[[meta["days"].index(d) for d in days]][:, [meta["variables"].index(v) for v in VARIABLES]]
+        a = a[[meta["days"].index(d) for d in days]][:, [meta["variables"].index(v) for v in variables]]
         per_model.append(to_common(g, a, target))
     mean, spread = combine(per_model)
     stack = np.stack([mean, spread], axis=2)  # [day][variable][layer][lat][lon]
@@ -109,7 +109,7 @@ def edition_grids(run, members, days, pipeline, tmp, grids_out):
         # the edition is not in data/ yet, so a leftover object from a failed job may be replaced
         store.upload(path, None, None, replace_orphan=True, key=key)
         where = "r2"
-    return dict(store=where, key=key, grid=target, layers=list(LAYERS), variables=list(VARIABLES), layout=LAYOUT, scale=SCALE,
+    return dict(store=where, key=key, grid=target, layers=list(LAYERS), variables=list(variables), layout=LAYOUT, scale=SCALE,
                 method="same step: model nodes; finer step: area mean of the model nodes in each common cell", **info)
 
 
@@ -124,6 +124,8 @@ def build(run, status, runs, source_ids, cfg, out, now, grids_out, no_grids):
     days = [d for d in first["days"] if all(d in x["days"] for x in docs.values())]
     if not days:
         raise ValueError("the runs share no full UTC day")
+    # variables of the edition: those present in every run (a run fetched before a variable was added does not have it)
+    variables = [v for v in VARIABLES if all(v in m["variables"] for _, m in members.values())]
     wide_m = pipeline["point_method"]["wide_correction_m"]
 
     table, missing_points = {}, []
@@ -132,9 +134,9 @@ def build(run, status, runs, source_ids, cfg, out, now, grids_out, no_grids):
         if any(pid not in docs[s]["points"] for s in docs):
             missing_points.append(pid)
             continue
-        by_model = {s: {v: [docs[s]["points"][pid]["corrected"][v][docs[s]["days"].index(d)] for d in days] for v in VARIABLES}
+        by_model = {s: {v: [docs[s]["points"][pid]["corrected"][v][docs[s]["days"].index(d)] for d in days] for v in variables}
                     for s in docs}
-        row = point_stats(by_model, len(days), accordo)
+        row = point_stats(by_model, len(days), accordo, variables)
         row["wide"] = [s for s in docs if abs(docs[s]["points"][pid]["cell_corrected"]["height_m"] - p["elevation_m"]) > wide_m]
         table[pid] = row
     if not table:
@@ -144,19 +146,19 @@ def build(run, status, runs, source_ids, cfg, out, now, grids_out, no_grids):
                   missing_models=[s for s in source_ids if s not in members], days=days, value_kind="corrected",
                   point_method_version=pipeline["point_method"]["version"], agreement_version=accordo["version"])
     code = {"high": "H", "medium": "M", "low": "L", None: "-"}  # one letter per day keeps the table small
-    points_doc = dict(common, points={pid: dict({v: dict(row[v], acc="".join(code[c] for c in row[v]["acc"])) for v in VARIABLES},
+    points_doc = dict(common, points={pid: dict({v: dict(row[v], acc="".join(code[c] for c in row[v]["acc"])) for v in variables},
                                                 wide=row["wide"]) for pid, row in table.items()})
     groups = [("italia", "Italia", list(table))] + [(a["id"], a["name"], [p["id"] for p in punti if p["area"] == a["id"] and p["id"] in table])
                                                     for a in aree]
     stats_doc = dict(common, label=accordo["label"], areas={
         gid: dict(name=name, points=len(ids),
-                  days=[dict(day=d, **area_stats({i: table[i] for i in ids}, k, accordo)) for k, d in enumerate(days)])
+                  days=[dict(day=d, **area_stats({i: table[i] for i in ids}, k, accordo, variables)) for k, d in enumerate(days)])
         for gid, name, ids in groups})
     schema("edition-points").validate(points_doc)
     schema("stats").validate(stats_doc)
 
     with tempfile.TemporaryDirectory() as t:
-        grids = None if no_grids else edition_grids(run, members, days, pipeline, Path(t), grids_out)
+        grids = None if no_grids else edition_grids(run, members, days, variables, pipeline, Path(t), grids_out)
     files = {}
     for kind, doc in (("points", points_doc), ("stats", stats_doc)):
         body = (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()  # one line: these files are never edited

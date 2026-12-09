@@ -88,6 +88,25 @@
        "type": "number"
       }
      }
+    },
+    "cloud": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "high",
+      "medium"
+     ],
+     "properties": {
+      "unit": {
+       "type": "string"
+      },
+      "high": {
+       "type": "number"
+      },
+      "medium": {
+       "type": "number"
+      }
+     }
     }
    }
   },

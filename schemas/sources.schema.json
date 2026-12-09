@@ -175,6 +175,10 @@
          "type": "integer",
          "minimum": 1,
          "description": "download this field only at steps multiple of this value (windows reset at this interval)"
+        },
+        "to_percent": {
+         "type": "number",
+         "description": "multiply the field by this value to get percent (1 when the field is already in percent)"
         }
        }
       },
@@ -184,7 +188,8 @@
         "tmin",
         "prec",
         "wind_u",
-        "wind_v"
+        "wind_v",
+        "cloud"
        ]
       }
      },
