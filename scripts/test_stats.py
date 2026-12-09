@@ -1,7 +1,7 @@
 """Tests for stats.py. Run: python scripts/test_stats.py"""
 import numpy as np
 
-from stats import agreement, area_class, area_stats, combine, common_grid, point_stats, prec_class, to_common
+from stats import SCORE, agreement, area_class, area_stats, combine, common_grid, grid_agreement, point_stats, prec_class, to_common
 
 CFG = {"spread": {"tmin": {"high": 2.0, "medium": 4.0}, "tmax": {"high": 2.0, "medium": 4.0}, "wind": {"high": 10.0, "medium": 20.0},
                   "cloud": {"high": 20.0, "medium": 40.0}},
@@ -88,6 +88,22 @@ def test_grids():
     m, s = combine([np.array([1.0, 2.0, np.nan, np.nan]), np.array([3.0, np.nan, np.nan, 1.0]), np.array([5.0, 6.0, np.nan, 2.0])])
     assert m[0] == 3.0 and m[1] == 4.0 and np.isnan(m[2]) and m[3] == 1.5
     assert s[0] == 4.0 and s[1] == 4.0 and np.isnan(s[2]) and s[3] == 1.0
+
+
+def test_grid_agreement():
+    """The class of a cell must be the class agreement() gives for the same values, for every variable."""
+    rng = np.random.default_rng(7)
+    for var, top in (("tmin", 12), ("tmax", 12), ("wind", 60), ("cloud", 100), ("prec", 45)):
+        stack = np.round(rng.uniform(0, top, size=(3, 40, 5)), 1)
+        if var == "prec":
+            stack[:, :10] = np.round(rng.uniform(0, 2.5, size=(3, 10, 5)), 1)  # many cases around the dry bound
+        stack[2, 0, :] = np.nan                                               # two models left
+        stack[1:, 1, :] = np.nan                                              # one model left: nothing to compare
+        got = grid_agreement(var, stack, CFG)
+        for j in range(40):
+            for i in range(5):
+                _, c = agreement(var, [None if np.isnan(x) else float(x) for x in stack[:, j, i]], CFG)
+                assert (np.isnan(got[j, i]) and c is None) or got[j, i] == SCORE[c], (var, stack[:, j, i], got[j, i], c)
 
 
 if __name__ == "__main__":

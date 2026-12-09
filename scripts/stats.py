@@ -133,6 +133,26 @@ def to_common(grid, values, target):
         return np.where(den > 0, num / den, np.nan)
 
 
+def grid_agreement(var, stack, cfg):
+    """Agreement class of every cell, with the same rule as agreement() for the points.
+    stack: array [model, ...] on the common grid. Returns an array of scores (high 1, medium 0.5, low 0),
+    missing where fewer than two models have a value."""
+    n = (~np.isnan(stack)).sum(axis=0)
+    hi = np.where(np.isnan(stack), -np.inf, stack).max(axis=0)
+    lo = np.where(np.isnan(stack), np.inf, stack).min(axis=0)
+    with np.errstate(invalid="ignore"):
+        spread = np.round(hi - lo, 1)  # as for the points: the spread is compared after rounding to tenths
+        if var == "prec":
+            p = cfg["prec"]
+            cls = sum((stack >= b).astype(float) for b in p["class_bounds_mm"])  # NaN compares false: masked below
+            span = np.where(np.isnan(stack), -np.inf, cls).max(axis=0) - np.where(np.isnan(stack), np.inf, cls).min(axis=0)
+            score = np.where((span == 0) | (spread <= p["high_if_spread_mm"]), SCORE["high"], np.where(span == 1, SCORE["medium"], SCORE["low"]))
+        else:
+            t = cfg["spread"][var]
+            score = np.where(spread <= t["high"], SCORE["high"], np.where(spread <= t["medium"], SCORE["medium"], SCORE["low"]))
+    return np.where(n >= 2, score, np.nan)
+
+
 def combine(grids):
     """grids: list of arrays on the common grid, one per model. Returns (mean, spread = max - min).
     Where fewer than two models have a value the spread is missing."""

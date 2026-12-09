@@ -171,10 +171,18 @@
        }
       },
       "layers": {
-       "const": [
-        "mean",
-        "spread"
-       ]
+       "enum": [
+        [
+         "mean",
+         "spread"
+        ],
+        [
+         "mean",
+         "spread",
+         "acc"
+        ]
+       ],
+       "description": "acc (classe di accordo per cella: 1 alto, 0,5 medio, 0 basso) dalle edizioni costruite dopo il 9 dicembre 2026"
       },
       "variables": {
        "type": "array",

@@ -27,11 +27,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 import store
 from aggregate import VARIABLES
 from common import ROOT, active_sources, load_config, read_i16, write_i16
-from stats import area_stats, combine, common_grid, point_stats, to_common
+from stats import area_stats, combine, common_grid, grid_agreement, point_stats, to_common
 
 SCHEMA_VERSION = 1
 SCALE = 10
-LAYERS = ("mean", "spread")
+LAYERS = ("mean", "spread", "acc")  # acc: agreement class of the cell as a score (high 1, medium 0.5, low 0)
 LAYOUT = ("little-endian int16, gzip, value = stored / scale, -32768 = missing; "
           "shape [day][variable][layer][lat south to north][lon west to east]")
 
@@ -80,7 +80,7 @@ def load_points(folder, meta):
     return json.loads(blob)
 
 
-def edition_grids(run, members, days, variables, pipeline, tmp, grids_out):
+def edition_grids(run, members, days, variables, pipeline, accordo, tmp, grids_out):
     """Mean and spread of the models on the common grid. Returns the 'grids' block of the manifest."""
     target = common_grid(pipeline["bbox"], pipeline["common_grid_step_deg"])
     per_model = []
@@ -96,7 +96,9 @@ def edition_grids(run, members, days, variables, pipeline, tmp, grids_out):
         a = a[[meta["days"].index(d) for d in days]][:, [meta["variables"].index(v) for v in variables]]
         per_model.append(to_common(g, a, target))
     mean, spread = combine(per_model)
-    stack = np.stack([mean, spread], axis=2)  # [day][variable][layer][lat][lon]
+    models = np.stack(per_model)  # [model][day][variable][lat][lon]
+    acc = np.stack([grid_agreement(v, models[:, :, k], accordo) for k, v in enumerate(variables)], axis=1)
+    stack = np.stack([mean, spread, acc], axis=2)  # [day][variable][layer][lat][lon]
     path = tmp / store.GRIDS
     info = write_i16(path, stack, SCALE)
     key = f"editions/{run}/{store.GRIDS}"
@@ -158,7 +160,7 @@ def build(run, status, runs, source_ids, cfg, out, now, grids_out, no_grids):
     schema("stats").validate(stats_doc)
 
     with tempfile.TemporaryDirectory() as t:
-        grids = None if no_grids else edition_grids(run, members, days, variables, pipeline, Path(t), grids_out)
+        grids = None if no_grids else edition_grids(run, members, days, variables, pipeline, accordo, Path(t), grids_out)
     files = {}
     for kind, doc in (("points", points_doc), ("stats", stats_doc)):
         body = (json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n").encode()  # one line: these files are never edited
