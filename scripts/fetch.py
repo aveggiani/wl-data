@@ -114,7 +114,7 @@ def fetch_run(source, run, raw, pipeline, points):
                 if m.get("grid_uuid") != uuid or len(m["values"]) != total:
                     raise ValueError(f"step {step}: the model grid changed (rerun fetch_static.py)")
                 fields[(role, m["start_h"], m["end_h"])] = m["values"][cells]
-        daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"])
+        daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"], source["fields"]["cloud"].get("to_percent", 1))
         if problems:
             raise ValueError("incomplete run: " + "; ".join(problems[:4]))
         for p in points:
@@ -142,7 +142,7 @@ def fetch_run(source, run, raw, pipeline, points):
                 fields[(role, m["start_h"], m["end_h"])] = v
         if sgrid != grid:
             raise ValueError(f"forecast grid {grid} differs from the static grid {sgrid}: rerun fetch_static.py")
-        daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"])
+        daily, problems = daily_fields(fields, days, source["fields"]["prec"]["to_mm"], source["fields"]["cloud"].get("to_percent", 1))
         if problems:
             raise ValueError("incomplete run: " + "; ".join(problems[:4]))
         for p in points:

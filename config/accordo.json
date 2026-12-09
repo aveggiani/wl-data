@@ -1,11 +1,12 @@
 {
  "description": "Soglie dell'indice di accordo tra modelli. PROVVISORIE: stima iniziale dell'8 dicembre 2026, non verificata. Se discriminano lo dirà la verifica (G2). Ogni modifica cambia 'version' e va annotata in decisions.md.",
- "version": 1,
+ "version": 2,
  "label": "accordo tra modelli",
  "spread": {
   "tmin": {"unit": "°C", "high": 2.0, "medium": 4.0},
   "tmax": {"unit": "°C", "high": 2.0, "medium": 4.0},
-  "wind": {"unit": "km/h", "high": 10.0, "medium": 20.0}
+  "wind": {"unit": "km/h", "high": 10.0, "medium": 20.0},
+  "cloud": {"unit": "punti percentuali", "high": 20.0, "medium": 40.0}
  },
  "prec": {
   "unit": "mm",

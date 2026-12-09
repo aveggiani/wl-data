@@ -3,7 +3,9 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-VARIABLES = ("tmin", "tmax", "prec", "wind")  # order of the layers in the stored grids
+VARIABLES = ("tmin", "tmax", "prec", "wind", "cloud")  # order of the layers in the stored grids
+BASE_VARIABLES = VARIABLES[:4]  # in every archived run; cloud only in runs fetched after it was added (2026-12)
+CLOUD_HOURS = (6, 9, 12, 15, 18)  # UTC hours of the instants averaged into the daytime cloud cover
 KELVIN = 273.15
 
 
@@ -32,6 +34,8 @@ def needed_steps(source, run):
     for role, f in source["fields"].items():
         if role == "prec":  # accumulated from run start: only the day boundaries are needed
             out[role] = sorted({h0 for h0, _ in days if h0 > 0} | {h0 + 24 for h0, _ in days})
+        elif role == "cloud":  # daytime instants only
+            out[role] = [h0 + h for h0, _ in days for h in CLOUD_HOURS]
         else:
             every = f.get("every_h", st["every"])
             out[role] = [s for s in steps if lo < s <= hi and s % every == 0]
@@ -46,7 +50,7 @@ def covered_hours(windows, h0):
     return len(hours)
 
 
-def daily_fields(fields, days, prec_to_mm):
+def daily_fields(fields, days, prec_to_mm, cloud_to_percent=1.0):
     """fields: {(role, start_h, end_h): 2D array in model units}. Returns ({var: [2D array per day]}, problems).
     A day with incomplete input for a variable gets an array of NaN and an entry in problems."""
     shape = next(iter(fields.values())).shape
@@ -75,6 +79,13 @@ def daily_fields(fields, days, prec_to_mm):
         else:
             out["wind"].append(nan())
             problems.append(f"{day} wind: only {len(w)} of 8 instants")
+        # instants only (start == end): GFS also carries an average over the last hours under the same name
+        c = [v for (r, a, b), v in fields.items() if r == "cloud" and a == b and b - h0 in CLOUD_HOURS]
+        if len(c) == len(CLOUD_HOURS):
+            out["cloud"].append(np.clip(np.mean(c, axis=0) * cloud_to_percent, 0, 100))
+        else:
+            out["cloud"].append(nan())
+            problems.append(f"{day} cloud: only {len(c)} of {len(CLOUD_HOURS)} daytime instants")
     return out, problems
 
 

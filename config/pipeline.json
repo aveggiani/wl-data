@@ -43,6 +43,13 @@
     "wind_v"
    ],
    "daily": "max of 3-hourly instantaneous speed"
+  },
+  "cloud": {
+   "unit": "%",
+   "needs": [
+    "cloud"
+   ],
+   "daily": "mean of the 3-hourly instantaneous total cloud cover from 06 to 18 UTC"
   }
  },
  "point_method": {

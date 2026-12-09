@@ -62,7 +62,8 @@
         "tmin",
         "prec",
         "wind_u",
-        "wind_v"
+        "wind_v",
+        "cloud"
        ]
       }
      },

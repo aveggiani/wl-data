@@ -3,7 +3,8 @@ import numpy as np
 
 from stats import agreement, area_class, area_stats, combine, common_grid, point_stats, prec_class, to_common
 
-CFG = {"spread": {"tmin": {"high": 2.0, "medium": 4.0}, "tmax": {"high": 2.0, "medium": 4.0}, "wind": {"high": 10.0, "medium": 20.0}},
+CFG = {"spread": {"tmin": {"high": 2.0, "medium": 4.0}, "tmax": {"high": 2.0, "medium": 4.0}, "wind": {"high": 10.0, "medium": 20.0},
+                  "cloud": {"high": 20.0, "medium": 40.0}},
        "prec": {"class_bounds_mm": [1.0, 10.0, 30.0], "high_if_spread_mm": 1.0},
        "area_index": {"high": 0.75, "medium": 0.5}}
 
@@ -17,6 +18,7 @@ def test_agreement():
     assert agreement("tmax", [10.0, 13.0], CFG) == (3.0, "medium")
     assert agreement("tmin", [-2.0, 3.0, 0.0], CFG) == (5.0, "low")
     assert agreement("wind", [10.0, 20.0, 31.0], CFG) == (21.0, "low")
+    assert agreement("cloud", [10.0, 30.0, 25.0], CFG) == (20.0, "high") and agreement("cloud", [0.0, 100.0], CFG) == (100.0, "low")
     assert agreement("tmax", [10.0, None], CFG) == (None, None)       # one model: nothing to compare
     assert agreement("tmax", [10.0, None, 13.0], CFG) == (3.0, "medium")
     # rain: classes, not millimetres alone
@@ -34,6 +36,13 @@ def test_point_stats():
     assert p["tmin"]["mean"] == [1.5, 2.0] and p["tmin"]["spread"] == [1.0, None] and p["tmin"]["acc"] == ["high", None]
     assert p["tmax"]["acc"] == ["medium", "high"] and p["prec"]["acc"] == ["high", "low"] and p["wind"]["acc"] == ["high", "low"]
     assert p["prec"]["mean"] == [0.1, 22.5] and p["tmin"]["m"]["b"] == [2.0, None]
+    assert "cloud" not in p                                            # runs fetched before cloud was added: four variables
+    for m, c in (("a", [10.0, 80.0]), ("b", [25.0, 30.0])):
+        by_model[m]["cloud"] = c
+    p = point_stats(by_model, 2, CFG)
+    assert p["cloud"]["mean"] == [17.5, 55.0] and p["cloud"]["acc"] == ["high", "low"]
+    by_model["b"].pop("cloud")
+    assert "cloud" not in point_stats(by_model, 2, CFG)                # one model without it: not compared
 
 
 def test_area():

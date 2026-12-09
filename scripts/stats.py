@@ -34,10 +34,12 @@ def agreement(var, values, cfg):
     return spread, "high" if spread <= t["high"] else "medium" if spread <= t["medium"] else "low"
 
 
-def point_stats(by_model, n_days, cfg):
-    """by_model: {model: {var: [value per day]}} for one point. Returns {var: {m, mean, spread, acc}}."""
+def point_stats(by_model, n_days, cfg, variables=None):
+    """by_model: {model: {var: [value per day]}} for one point. Returns {var: {m, mean, spread, acc}}.
+    variables: which ones to compute; by default those every model has."""
+    variables = variables or [v for v in VARIABLES if all(v in m for m in by_model.values())]
     out = {}
-    for var in VARIABLES:
+    for var in variables:
         mean, spread, acc = [], [], []
         for d in range(n_days):
             vals = [by_model[m][var][d] for m in by_model]
@@ -60,10 +62,11 @@ def area_class(counts, cfg):
     return idx, "high" if idx >= a["high"] else "medium" if idx >= a["medium"] else "low"
 
 
-def area_stats(points, day, cfg):
+def area_stats(points, day, cfg, variables=None):
     """points: {point id: point_stats result}; day: index. Returns {var: summary} for that group of points and day."""
     out = {}
-    for var in VARIABLES:
+    variables = variables or [v for v in VARIABLES if all(v in p for p in points.values())]
+    for var in variables:
         rows = [(pid, p[var]) for pid, p in sorted(points.items())]
         means = [(v["mean"][day], pid) for pid, v in rows if v["mean"][day] is not None]
         spreads = [(v["spread"][day], pid) for pid, v in rows if v["spread"][day] is not None]

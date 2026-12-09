@@ -52,6 +52,12 @@
      "short_name": "10v",
      "units": "m s-1",
      "window": "instant"
+    },
+    "cloud": {
+     "short_name": "tcc",
+     "units": "0-1",
+     "to_percent": 100,
+     "window": "instant"
     }
    },
    "static": {
@@ -93,7 +99,7 @@
    "access": {
     "method": "server_subset",
     "account": false,
-    "url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{date}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f{step3}&var_TMAX=on&var_TMIN=on&var_APCP=on&var_UGRD=on&var_VGRD=on&lev_2_m_above_ground=on&lev_10_m_above_ground=on&lev_surface=on&subregion=&toplat=48&leftlon=5.5&rightlon=19.5&bottomlat=35.5",
+    "url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{date}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f{step3}&var_TMAX=on&var_TMIN=on&var_APCP=on&var_UGRD=on&var_VGRD=on&var_TCDC=on&lev_2_m_above_ground=on&lev_10_m_above_ground=on&lev_surface=on&lev_entire_atmosphere=on&subregion=&toplat=48&leftlon=5.5&rightlon=19.5&bottomlat=35.5",
     "static_url": "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?dir=%2Fgfs.{date}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f000&var_HGT=on&var_LAND=on&lev_surface=on&subregion=&toplat=48&leftlon=5.5&rightlon=19.5&bottomlat=35.5"
    },
    "fields": {
@@ -124,6 +130,12 @@
      "short_name": "10v",
      "units": "m s-1",
      "window": "instant"
+    },
+    "cloud": {
+     "short_name": "tcc",
+     "units": "%",
+     "to_percent": 1,
+     "window": "instant (the file also holds an average over the last hours: only the record with a single step is used)"
     }
    },
    "static": {
@@ -200,6 +212,13 @@
      "short_name": "10v",
      "file_var": "V_10M",
      "units": "m s-1",
+     "window": "instant"
+    },
+    "cloud": {
+     "short_name": "CLCT",
+     "file_var": "CLCT",
+     "units": "%",
+     "to_percent": 1,
      "window": "instant"
     }
    },
