@@ -70,11 +70,13 @@ def upload(path, source, run, replace_orphan=False, key=None):
     return "replaced" if existing else "uploaded"
 
 
-def download(path, source, run, expected_sha):
+def download(path, source, run, expected_sha, key=None):
+    """Download one grid file and check it against its fingerprint. `key` replaces the run path, as in upload."""
     c, bucket = client()
-    blob = c.get_object(Bucket=bucket, Key=key_for(source, run))["Body"].read()
+    key = key or key_for(source, run)
+    blob = c.get_object(Bucket=bucket, Key=key)["Body"].read()
     if hashlib.sha256(blob).hexdigest() != expected_sha:
-        raise StoreError(f"{key_for(source, run)}: content differs from the fingerprint in run.json")
+        raise StoreError(f"{key}: content differs from the fingerprint in the manifest")
     Path(path).write_bytes(blob)
 
 

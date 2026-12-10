@@ -1,0 +1,163 @@
+"""Write the public projection of the newest edition into a checkout of wl-site.
+
+The site reads only these files (contract in wl-site/README.md). Nothing else leaves wl-data, and the R2 bucket stays
+private: only the grid of the edition being published is copied into the site.
+
+  src/data/edition.json     edition header and grid block of the manifest, plus projection_version
+  src/data/stats.json       data/stats/<edition>.json, byte for byte
+  src/data/points.json      data/points/<edition>.json, byte for byte
+  src/data/places.json      config/punti.json: public fields of the 112 points
+  src/data/accordo.json     config/accordo.json
+  src/data/sources.json     config/sources.json: the sources of the edition and the active ones, with licence
+  src/data/areas.json       config/aree.json
+  src/data/pipeline.json    config/pipeline.json: the parameters the method page explains
+  public/data/grid.i16.gz   R2 editions/<edition>/grids.i16.gz, checked against the manifest
+
+The output depends only on the edition and the configuration (no timestamps), so publishing the same edition twice
+changes nothing in wl-site and the workflow pushes nothing.
+
+Usage: python scripts/publish.py --site <wl-site checkout> [--edition AAAAMMGG_HH] [--grid <local grids.i16.gz>]
+Exit code 1 when the projection cannot be built: then nothing is written and the site keeps the previous edition.
+"""
+import argparse
+import hashlib
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECTION_VERSION = 1
+PLACE_FIELDS = ("id", "name", "province", "region", "area", "lat", "lon", "elevation_m", "population")
+PIPELINE_FIELDS = ("bbox", "common_grid_step_deg", "day_definition", "horizon_days", "edition", "point_method", "variables")
+EDITION_FIELDS = ("edition", "status", "models", "missing_models", "days", "agreement_version", "created_at")
+GRID_FIELDS = ("grid", "layers", "variables", "scale", "bytes", "sha256")
+
+
+class PublishError(RuntimeError):
+    pass
+
+
+def load(rel):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def dump(obj):
+    # one line, like the files the site had from the start; the site never needs to diff them by eye
+    return (json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def sha(blob):
+    return hashlib.sha256(blob).hexdigest()
+
+
+def newest_edition():
+    eds = sorted(p.stem for p in (ROOT / "data" / "editions").glob("*.json"))
+    if not eds:
+        raise PublishError("no edition in data/editions")
+    return eds[-1]
+
+
+def projection(edition, grid_blob):
+    """Every file of the projection as {path in wl-site: bytes}. Raises PublishError on any inconsistency."""
+    m = load(f"data/editions/{edition}.json")
+    files = {}
+    for kind in ("stats", "points"):
+        f = m["files"][kind]
+        blob = (ROOT / f["path"]).read_bytes()
+        if sha(blob) != f["sha256"]:
+            raise PublishError(f"{f['path']}: content differs from the fingerprint in the manifest")
+        files[f"src/data/{kind}.json"] = blob
+    g = m["grids"]
+    if len(grid_blob) != g["bytes"] or sha(grid_blob) != g["sha256"]:
+        raise PublishError(f"grid of {edition}: size or fingerprint differs from the manifest")
+    files["public/data/grid.i16.gz"] = grid_blob
+
+    head = {"projection_version": PROJECTION_VERSION, **{k: m[k] for k in EDITION_FIELDS},
+            "grids": {k: g[k] for k in GRID_FIELDS}}
+    files["src/data/edition.json"] = dump(head)
+
+    punti = load("config/punti.json")["points"]
+    files["src/data/places.json"] = dump([{k: p.get(k) for k in PLACE_FIELDS} for p in punti])
+
+    used = set(m["models"]) | set(m["missing_models"])
+    srcs = [s for s in load("config/sources.json")["sources"]
+            if s["kind"] == "forecast" and (s["status"] == "active" or s["id"] in used)]
+    files["src/data/sources.json"] = dump([{
+        "id": s["id"], "name": s["name"], "provider": s["provider"], "license": s["license"]["name"],
+        "verified": s["license"]["verified"], "attribution": s["license"]["attribution"],
+        "terms_url": s["license"]["terms_url"], "runs_utc": s["runs_utc"], "grid_step_deg": s["grid"]["step_deg"],
+    } for s in srcs])
+
+    files["src/data/accordo.json"] = dump(load("config/accordo.json"))
+    files["src/data/areas.json"] = dump(load("config/aree.json")["areas"])
+    pipe = load("config/pipeline.json")
+    files["src/data/pipeline.json"] = dump({k: pipe[k] for k in PIPELINE_FIELDS})
+
+    check(m, files)
+    return files
+
+
+def check(m, files):
+    """Rules the site relies on and no single wl-data schema covers."""
+    stats, points = (json.loads(files[f"src/data/{k}.json"]) for k in ("stats", "points"))
+    places = {p["id"] for p in json.loads(files["src/data/places.json"])}
+    sources = {s["id"] for s in json.loads(files["src/data/sources.json"])}
+    for obj, name in ((stats, "stats"), (points, "points")):
+        for k in ("edition", "status", "models", "days", "agreement_version"):
+            if obj[k] != m[k]:
+                raise PublishError(f"{name}.{k} differs from the manifest")
+    if missing := set(m["models"]) - sources:
+        raise PublishError(f"models without a source entry: {sorted(missing)}")
+    if unknown := set(points["points"]) - places:
+        raise PublishError(f"points without a place: {sorted(unknown)}")
+    if not {"mean", "spread"} <= set(m["grids"]["layers"]):
+        raise PublishError("grid without mean and spread layers")
+    for pid, e in points["points"].items():
+        if lost := [v for v in m["grids"]["variables"] if v not in e]:
+            raise PublishError(f"point {pid}: no values for {lost}")
+
+
+def write(site, files):
+    changed = []
+    for rel, blob in sorted(files.items()):
+        p = site / rel
+        if p.exists() and p.read_bytes() == blob:
+            continue
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(blob)
+        changed.append(rel)
+    return changed
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site", type=Path, required=True, help="checkout of wl-site")
+    ap.add_argument("--edition", help="default: the newest in data/editions")
+    ap.add_argument("--grid", type=Path, help="local copy of the edition grid (default: download from R2)")
+    a = ap.parse_args()
+    try:
+        if not (a.site / "package.json").exists():
+            raise PublishError(f"{a.site} is not a wl-site checkout")
+        edition = a.edition or newest_edition()
+        m = load(f"data/editions/{edition}.json")
+        if a.grid:
+            grid_blob = a.grid.read_bytes()
+        else:
+            import store  # only here: a run with --grid needs neither boto3 nor the R2 secrets
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / store.GRIDS
+                store.download(path, None, None, m["grids"]["sha256"], key=m["grids"]["key"])
+                grid_blob = path.read_bytes()
+        files = projection(edition, grid_blob)
+    except (PublishError, OSError, KeyError) as e:
+        sys.exit(f"ERROR: {e}")
+    except Exception as e:  # noqa: BLE001  (store errors, network)
+        sys.exit(f"ERROR: {type(e).__name__}: {e}")
+    changed = write(a.site, files)
+    print(f"edition {edition} ({m['status']}, {len(m['models'])} models): "
+          + (f"{len(changed)} file(s) changed: {', '.join(changed)}" if changed else "no change"))
+
+
+if __name__ == "__main__":
+    main()

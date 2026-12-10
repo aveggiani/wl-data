@@ -1,0 +1,79 @@
+# Publish stage: writes the public projection of the newest edition into wl-site (scripts/publish.py) and pushes it
+# to main of wl-site. Cloudflare will rebuild the site on that push (once the site is online). Model: publish in mtl-data.
+#
+# Chained to ingest-merge (workflow_run), only when it succeeded: that is when a new edition has reached main.
+# Also on changes to the configuration or to the projection itself, and by hand.
+# The projection holds no timestamp: publishing the same edition again changes nothing and pushes nothing.
+# When the projection cannot be built (grid missing in R2, fingerprints that do not match) the job ends red, GitHub
+# alerts the owner and the site keeps the previous edition: nothing partial is pushed.
+# The comment stage will sit between ingest-merge and publish (week 6-7); until then the site has no comment.
+name: publish
+
+on:
+  workflow_run:
+    workflows: [ingest-merge]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['config/**', 'scripts/publish.py']
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - name: Checkout wl-data (latest main)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Checkout wl-site
+        uses: actions/checkout@v7
+        with:
+          repository: aveggiani/wl-site
+          ref: main
+          path: _site
+          token: ${{ secrets.WL_PIPELINE_TOKEN }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install what publish needs
+        run: pip install -q boto3
+
+      - name: Test the projection
+        run: python scripts/test_publish.py
+
+      - name: Write the projection of the newest edition
+        run: python scripts/publish.py --site _site
+
+      - name: Push to wl-site if changed
+        run: |
+          src=$(git rev-parse --short=7 HEAD)
+          ed=$(python3 -c "import json; print(json.load(open('_site/src/data/edition.json'))['edition'])")
+          cd _site
+          git add src/data public/data/grid.i16.gz
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
+            commit -q -m "data: edition ${ed} from wl-data ${src}"
+          for i in 1 2 3; do
+            if git push -q origin HEAD:main; then echo "published ${ed}"; exit 0; fi
+            sleep 5; git pull -q --rebase origin main
+          done
+          echo "::error::could not push to wl-site"; exit 1
