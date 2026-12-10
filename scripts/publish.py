@@ -92,6 +92,7 @@ def projection(edition, grid_blob):
         "id": s["id"], "name": s["name"], "provider": s["provider"], "license": s["license"]["name"],
         "verified": s["license"]["verified"], "attribution": s["license"]["attribution"],
         "terms_url": s["license"]["terms_url"], "runs_utc": s["runs_utc"], "grid_step_deg": s["grid"]["step_deg"],
+        "grid_type": s["grid"]["type"],
     } for s in srcs])
 
     files["src/data/accordo.json"] = dump(load("config/accordo.json"))
