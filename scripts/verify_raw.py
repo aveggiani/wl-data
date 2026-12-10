@@ -14,6 +14,16 @@ from jsonschema import Draft202012Validator, FormatChecker
 from aggregate import DIRECTIONS
 from common import ROOT, read_i16
 
+# Allowed distance between a point (native cell) and the range of the resampled grid around it, per variable.
+# The check only catches gross errors (misplaced cells, wrong units). Cloud cover in % and rain change a lot over
+# a few kilometres, so 2 units, right for degrees and km/h, gave false alarms there (decision 2026-12-10).
+RESAMPLED_TOLERANCE = {"cloud": 20.0}
+RESAMPLED_TOLERANCE_REL = {"prec": 0.5}  # plus this share of the largest grid value around the point
+
+
+def resampled_tolerance(var, window_max):
+    return RESAMPLED_TOLERANCE.get(var, 2.0) + RESAMPLED_TOLERANCE_REL.get(var, 0.0) * max(float(window_max), 0.0)
+
 
 def schema(name):
     return Draft202012Validator(json.loads((ROOT / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8")),
@@ -65,7 +75,11 @@ def verify(run_dir):
                     # points come from the native cells, the grid is a resampling of them: the two cannot match exactly.
                     # Sanity check only: the point value must be close to the range of the grid around its cell.
                     w = grids[di, vi, max(j - 2, 0):j + 3, max(i - 2, 0):i + 3]
-                    if b is None or np.isnan(w).all() or not (np.nanmin(w) - 2.0 <= b <= np.nanmax(w) + 2.0):
+                    if b is None or np.isnan(w).all():
+                        errors.append(f"point {pid} {var} day {di}: {b} in points.json, no grid values around it")
+                        continue
+                    t = resampled_tolerance(var, np.nanmax(w))
+                    if not (np.nanmin(w) - t <= b <= np.nanmax(w) + t):
                         errors.append(f"point {pid} {var} day {di}: {b} in points.json, grid around it {np.nanmin(w):.1f}..{np.nanmax(w):.1f}")
                     continue
                 a = grids[di, vi, j, i]
