@@ -12,6 +12,9 @@ private: only the grid of the edition being published is copied into the site.
   src/data/areas.json       config/aree.json
   src/data/pipeline.json    config/pipeline.json: the parameters the method page explains
   public/data/grid.i16.gz   R2 editions/<edition>/grids.i16.gz, checked against the manifest
+  src/data/archive.json     every edition up to the published one: header and a summary of Italy and the areas
+  src/data/evolution.json   the values of each model on the coming days in the last editions, point by point
+                            (how the forecast for a day changed from one edition to the next)
 
 The output depends only on the edition and the configuration (no timestamps), so publishing the same edition twice
 changes nothing in wl-site and the workflow pushes nothing.
@@ -27,7 +30,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION_VERSION = 1
+PROJECTION_VERSION = 2  # 2: archive.json and evolution.json (2026-12-10)
+EVOLUTION_DAYS_BACK = 6  # editions of the last N days before the published one go into evolution.json
+CLASS = {"high": "H", "medium": "M", "low": "L"}
 PLACE_FIELDS = ("id", "name", "province", "region", "area", "lat", "lon", "elevation_m", "population")
 PIPELINE_FIELDS = ("bbox", "common_grid_step_deg", "day_definition", "horizon_days", "edition", "point_method", "variables")
 EDITION_FIELDS = ("edition", "status", "models", "missing_models", "days", "agreement_version", "created_at")
@@ -94,8 +99,77 @@ def projection(edition, grid_blob):
     pipe = load("config/pipeline.json")
     files["src/data/pipeline.json"] = dump({k: pipe[k] for k in PIPELINE_FIELDS})
 
+    files["src/data/archive.json"] = dump(archive(edition))
+    files["src/data/evolution.json"] = dump(evolution(edition))
     check(m, files)
     return files
+
+
+def editions_up_to(edition):
+    return sorted(p.stem for p in (ROOT / "data" / "editions").glob("*.json") if p.stem <= edition)
+
+
+def archive(edition):
+    """Newest first. For each edition: header and, for Italy and each area, day by day and variable by variable,
+    the mean and the agreement class (H M L, - when not compared); for rain also the mean share of wet points."""
+    out = []
+    for ed in reversed(editions_up_to(edition)):
+        m = load(f"data/editions/{ed}.json")
+        st = load(m["files"]["stats"]["path"])
+        areas = {}
+        for aid, a in st["areas"].items():
+            rows = []
+            for d in a["days"]:
+                row = {}
+                for v, x in d.items():
+                    if v == "day" or not isinstance(x, dict) or "mean" not in x:
+                        continue
+                    cell = [x["mean"], CLASS.get(x.get("agreement", {}).get("class"), "-")]
+                    if "wet_share" in x:
+                        ws = list(x["wet_share"].values())
+                        cell.append(round(sum(ws) / len(ws), 2))
+                    row[v] = cell
+                rows.append(row)
+            areas[aid] = rows
+        out.append({"edition": ed, "status": m["status"], "models": m["models"], "missing_models": m["missing_models"],
+                    "days": m["days"], "created_at": m["created_at"], "areas": areas})
+    return out
+
+
+def evolution(edition):
+    """Target days: from the first day of the published edition on. Editions: those of the last EVOLUTION_DAYS_BACK
+    days that cover at least one target day, oldest first. For each point, variable and model: a list over the
+    editions of a list over the target days (null where that edition does not cover the day or lacks the variable)."""
+    m = load(f"data/editions/{edition}.json")
+    first = m["days"][0]
+    from datetime import date, timedelta
+    d0 = date(int(edition[:4]), int(edition[4:6]), int(edition[6:8])) - timedelta(days=EVOLUTION_DAYS_BACK)
+    eds, metas = [], []
+    for ed in editions_up_to(edition):
+        if ed[:8] < d0.strftime("%Y%m%d"):
+            continue
+        em = load(f"data/editions/{ed}.json")
+        if any(d >= first for d in em["days"]):
+            eds.append(ed)
+            metas.append(em)
+    days = sorted({d for em in metas for d in em["days"] if d >= first})
+    variables = [v for v in m["grids"]["variables"] if v != "wdir"]
+    models = sorted({x for em in metas for x in em["models"]}, key=lambda x: (x not in m["models"], m["models"].index(x) if x in m["models"] else 0))
+    pts = {}
+    tables = [load(em["files"]["points"]["path"])["points"] for em in metas]
+    for pid in load(m["files"]["points"]["path"])["points"]:
+        pv = {}
+        for v in variables:
+            pm = {}
+            for mod in models:
+                rows = []
+                for em, tab in zip(metas, tables):
+                    vals = tab.get(pid, {}).get(v, {}).get("m", {}).get(mod)
+                    rows.append([vals[em["days"].index(d)] if vals and d in em["days"] else None for d in days])
+                pm[mod] = rows
+            pv[v] = pm
+        pts[pid] = pv
+    return {"editions": eds, "days": days, "variables": variables, "models": models, "points": pts}
 
 
 def check(m, files):

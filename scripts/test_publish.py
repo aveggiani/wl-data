@@ -40,7 +40,7 @@ def main():
     files = publish.projection(ed, FAKE_GRID)
     want = {"src/data/edition.json", "src/data/stats.json", "src/data/points.json", "src/data/places.json",
             "src/data/accordo.json", "src/data/sources.json", "src/data/areas.json", "src/data/pipeline.json",
-            "public/data/grid.i16.gz"}
+            "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json"}
     assert set(files) == want, set(files) ^ want
     head = json.loads(files["src/data/edition.json"])
     assert head["edition"] == ed and head["projection_version"] == publish.PROJECTION_VERSION
@@ -50,6 +50,16 @@ def main():
     assert len(places) == 112 and set(places[0]) == set(publish.PLACE_FIELDS)
     srcs = json.loads(files["src/data/sources.json"])
     assert {s["id"] for s in srcs} >= set(m["models"]) and all(s["attribution"] for s in srcs)
+
+    arc = json.loads(files["src/data/archive.json"])
+    assert arc[0]["edition"] == ed and len(arc) == len(list((publish.ROOT / "data" / "editions").glob("*.json")))
+    assert set(arc[0]["areas"]) == {"italia", "nord-ovest", "nord-est", "centro", "sud", "isole"}
+    evo = json.loads(files["src/data/evolution.json"])
+    assert evo["editions"][-1] == ed and evo["days"][0] == m["days"][0]
+    tor = evo["points"]["torino"]["tmax"][m["models"][0]]
+    assert len(tor) == len(evo["editions"]) and all(len(r) == len(evo["days"]) for r in tor)
+    pts = json.loads(files["src/data/points.json"])["points"]["torino"]["tmax"]["m"][m["models"][0]]
+    assert tor[-1][:len(m["days"])] == pts  # the last row is the published edition itself
 
     # same input, same bytes: a second publish changes nothing
     assert publish.projection(ed, FAKE_GRID) == files
