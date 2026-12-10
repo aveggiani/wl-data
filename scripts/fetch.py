@@ -217,9 +217,13 @@ def main():
     ap.add_argument("--only")
     ap.add_argument("--run")
     ap.add_argument("--max-age-h", type=int, default=36)
+    ap.add_argument("--state-only", action="store_true", help="only rewrite state/sources.json from the archive (after a run was set aside)")
     a = ap.parse_args()
     if not a.raw.is_dir():
         sys.exit(f"raw store not found: {a.raw}")
+    if a.state_only:
+        write_state(a.raw, list(active_sources()))
+        return
     pipeline, points = load_config("pipeline"), load_config("punti")["points"]
     if pipeline["grids_store"] == "r2":
         try:

@@ -1,10 +1,14 @@
 """Read the raw store back and check it: schemas, file fingerprints, grid shape, and that every raw point value
 equals the grid value at its cell. Run after a fetch, before pushing the archive.
 Usage: python scripts/verify_raw.py --raw <path to wl-raw> [--source <id>] [--run YYYYMMDD_HH] [--fetched-after ISO]
+                                   [--set-aside DIR]
+With --set-aside a run that fails is moved out of the raw store into DIR/<source>/<run>, so that the runs of the
+other sources can still be archived (decision 2026-12-10). The exit code stays 1: the owner is still alerted.
 """
 import argparse
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -94,6 +98,7 @@ def main():
     ap.add_argument("--source")
     ap.add_argument("--run")
     ap.add_argument("--fetched-after", help="ISO time: check only the runs archived after it (used by the workflow)")
+    ap.add_argument("--set-aside", type=Path, help="move the runs that fail here, out of the raw store")
     a = ap.parse_args()
     runs = sorted(p.parent for p in (a.raw / "forecasts").glob("*/*/run.json"))
     if a.fetched_after:
@@ -110,6 +115,11 @@ def main():
         print(f"{r.parent.name} {r.name}: {'ERROR' if errors else 'ok'}, {note}")
         for e in errors:
             print(f"   {e}")
+        if errors and a.set_aside:
+            dest = a.set_aside / r.parent.name / r.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(r), str(dest))
+            print(f"   set aside: not archived; fetched again at the next run while the source still offers it")
     print(f"{len(runs)} run(s), {bad} with errors")
     sys.exit(1 if bad or (not runs and not a.fetched_after) else 0)
 

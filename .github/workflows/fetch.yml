@@ -8,8 +8,10 @@
 # already archived changes nothing, makes no commit and ends in under a minute.
 #
 # Order: R2 check -> upload grids still only on disk -> fetch -> verify what was just archived -> push wl-raw.
+# A run that fails the verification is set aside (not archived) and the job ends red; the other runs are archived.
 # Grids go to the R2 bucket before a run appears in the archive, so wl-raw never holds a run without its grid.
-# The job ends red when a source has no run younger than 36 h, or on a storage error: GitHub then emails the owner.
+# The job ends red when a source has no run younger than 36 h, on a storage error, or when a run fails the
+# verification: GitHub then emails the owner.
 name: fetch
 
 on:
@@ -82,7 +84,14 @@ jobs:
           if [ -n "$ONLY" ]; then python scripts/fetch.py --raw _raw --only "$ONLY"; else python scripts/fetch.py --raw _raw; fi
 
       - name: Verify what was just archived
-        run: python scripts/verify_raw.py --raw _raw --fetched-after "${{ steps.fetch.outputs.started }}"
+        id: verify
+        continue-on-error: true
+        # a run that fails is moved to _rejected and not archived; the runs of the other sources still are
+        run: python scripts/verify_raw.py --raw _raw --fetched-after "${{ steps.fetch.outputs.started }}" --set-aside _rejected
+
+      - name: Rewrite the source state without the runs set aside
+        if: steps.verify.outcome == 'failure'
+        run: python scripts/fetch.py --raw _raw --state-only
 
       - name: Push the raw store
         working-directory: _raw
@@ -98,8 +107,14 @@ jobs:
           done
           echo "::error::could not push the raw store"; exit 1
 
+      - name: Fail when a run did not pass the verification
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "::error::a run did not pass verify_raw and was not archived: see the 'Verify what was just archived' step"
+          exit 1
+
       - name: Fail when a source failed or is stale
-        if: steps.fetch.outcome == 'failure'
+        if: always() && steps.fetch.outcome == 'failure'
         run: |
           echo "::error::fetch reported a failed or stale source: see the 'Fetch new runs' step"
           exit 1
