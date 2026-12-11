@@ -22,7 +22,9 @@ from common import ROOT, read_i16
 # The check only catches gross errors (misplaced cells, wrong units). Cloud cover in % and rain change a lot over
 # a few kilometres, so 2 units, right for degrees and km/h, gave false alarms there (decision 2026-12-10).
 RESAMPLED_TOLERANCE = {"cloud": 20.0}
-RESAMPLED_TOLERANCE_REL = {"prec": 0.5}  # plus this share of the largest grid value around the point
+# Wind changes a lot at the coast (land cell against sea cells): a fixed 2 km/h gave a false alarm at Tortoli
+# (decision 2026-12-11). A unit error (m/s against km/h) is still caught.
+RESAMPLED_TOLERANCE_REL = {"prec": 0.5, "wind": 0.15}  # plus this share of the largest grid value around the point
 
 
 def resampled_tolerance(var, window_max):
