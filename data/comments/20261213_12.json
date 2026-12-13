@@ -1,0 +1,341 @@
+{
+ "schema_version": 1,
+ "edition": "20261213_12",
+ "status": "ok",
+ "generated_at": "2026-12-13T21:00:27Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 1,
+ "thresholds_version": 1,
+ "facts_sha256": "d33ccd1e5f299c9713817f9ca111b806320ef86218d82886882661c29e427a8d",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/en/risks-maps/criticality-bulletin/"
+  },
+  {
+   "label": "Protezione Civile - Rischio meteo-idro, allerte",
+   "url": "https://rischi.protezionecivile.gov.it/en/meteo-hydro/alert"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2026-12-14",
+   "label": "lunedì 14 dicembre",
+   "sintesi": {
+    "testo": "In Italia temperature massime in media 12 °C, minime in media 4 °C. Asciutto. Vento medio 10 km/h, cielo parzialmente nuvoloso.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.W",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Nord-Ovest: temperature massime in media 11 °C, minime in media 2 °C. Asciutto. Vento medio 7 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D0.nord-ovest.T",
+      "D0.nord-ovest.P",
+      "D0.nord-ovest.W",
+      "D0.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Nord-Est: temperature massime in media 8 °C, minime in media 1 °C. Asciutto. Vento medio 6 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D0.nord-est.T",
+      "D0.nord-est.P",
+      "D0.nord-est.W",
+      "D0.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Centro: temperature massime in media 12 °C, minime in media 4 °C. Asciutto. Vento medio 7 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D0.centro.T",
+      "D0.centro.P",
+      "D0.centro.W",
+      "D0.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Sud: temperature massime in media 13 °C, minime in media 5 °C. Piogge deboli, previste da 1 modelli su 3. Vento medio 11 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.W",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Meno accordo su temperatura massima in Nord-Ovest: i modelli concordano solo in parte.",
+    "fatti": [
+     "D0.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "label": "martedì 15 dicembre",
+   "sintesi": {
+    "testo": "In Italia temperature massime in media 12 °C, minime in media 4 °C. Asciutto. Vento medio 9 km/h, cielo parzialmente nuvoloso.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.W",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Nord-Ovest: temperature massime in media 10 °C, minime in media 3 °C. Asciutto. Vento medio 5 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.W",
+      "D1.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Nord-Est: temperature massime in media 9 °C, minime in media 2 °C. Asciutto. Vento medio 5 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D1.nord-est.T",
+      "D1.nord-est.P",
+      "D1.nord-est.W",
+      "D1.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Centro: temperature massime in media 12 °C, minime in media 3 °C. Asciutto. Vento medio 6 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D1.centro.T",
+      "D1.centro.P",
+      "D1.centro.W",
+      "D1.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Sud: temperature massime in media 13 °C, minime in media 6 °C. Asciutto. Vento medio 17 km/h, cielo sereno o poco nuvoloso.",
+     "fatti": [
+      "D1.sud.T",
+      "D1.sud.P",
+      "D1.sud.W",
+      "D1.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Isole: temperature massime in media 15 °C, minime in media 8 °C. Asciutto. Vento medio 15 km/h, cielo sereno o poco nuvoloso.",
+     "fatti": [
+      "D1.isole.T",
+      "D1.isole.P",
+      "D1.isole.W",
+      "D1.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Meno accordo su nuvolosità in Nord-Est: i modelli divergono.",
+    "fatti": [
+     "D1.nord-est.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-16",
+   "label": "mercoledì 16 dicembre",
+   "sintesi": {
+    "testo": "In Italia temperature massime in media 12 °C, minime in media 4 °C. Asciutto. Vento medio 7 km/h, cielo parzialmente nuvoloso.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.W",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Nord-Ovest: temperature massime in media 10 °C, minime in media 3 °C. Asciutto. Vento medio 5 km/h, cielo nuvoloso.",
+     "fatti": [
+      "D2.nord-ovest.T",
+      "D2.nord-ovest.P",
+      "D2.nord-ovest.W",
+      "D2.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Nord-Est: temperature massime in media 8 °C, minime in media 2 °C. Asciutto. Vento medio 5 km/h, cielo nuvoloso.",
+     "fatti": [
+      "D2.nord-est.T",
+      "D2.nord-est.P",
+      "D2.nord-est.W",
+      "D2.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Centro: temperature massime in media 13 °C, minime in media 4 °C. Asciutto. Vento medio 6 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D2.centro.T",
+      "D2.centro.P",
+      "D2.centro.W",
+      "D2.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Sud: temperature massime in media 14 °C, minime in media 6 °C. Asciutto. Vento medio 9 km/h, cielo sereno o poco nuvoloso.",
+     "fatti": [
+      "D2.sud.T",
+      "D2.sud.P",
+      "D2.sud.W",
+      "D2.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Isole: temperature massime in media 15 °C, minime in media 8 °C. Asciutto. Vento medio 9 km/h, cielo parzialmente nuvoloso.",
+     "fatti": [
+      "D2.isole.T",
+      "D2.isole.P",
+      "D2.isole.W",
+      "D2.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Meno accordo su nuvolosità in Nord-Ovest: i modelli concordano solo in parte.",
+    "fatti": [
+     "D2.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-17",
+   "label": "giovedì 17 dicembre",
+   "sintesi": {
+    "testo": "In Italia temperature massime in media 11 °C, minime in media 6 °C. Piogge deboli, previste da 2 modelli su 3. Vento medio 9 km/h, cielo coperto.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.W",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Nord-Est: temperature massime in media 8 °C, minime in media 3 °C. Piogge deboli, previste da 2 modelli su 3. Vento medio 8 km/h, cielo coperto.",
+     "fatti": [
+      "D3.nord-est.T",
+      "D3.nord-est.P",
+      "D3.nord-est.W",
+      "D3.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Centro: temperature massime in media 13 °C, minime in media 6 °C. Piogge deboli, previste da 2 modelli su 3. Vento medio 10 km/h, cielo coperto.",
+     "fatti": [
+      "D3.centro.T",
+      "D3.centro.P",
+      "D3.centro.W",
+      "D3.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Sud: temperature massime in media 14 °C, minime in media 6 °C. Asciutto. Vento medio 8 km/h, cielo coperto.",
+     "fatti": [
+      "D3.sud.T",
+      "D3.sud.P",
+      "D3.sud.W",
+      "D3.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Isole: temperature massime in media 16 °C, minime in media 9 °C. Asciutto. Vento medio 14 km/h, cielo coperto.",
+     "fatti": [
+      "D3.isole.T",
+      "D3.isole.P",
+      "D3.isole.W",
+      "D3.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Meno accordo su pioggia in Nord-Est: i modelli divergono.",
+    "fatti": [
+     "D3.nord-est.U"
+    ]
+   }
+  }
+ ]
+}
