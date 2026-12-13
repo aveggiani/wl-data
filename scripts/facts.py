@@ -31,6 +31,7 @@ MONTHS_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "lugl
 MODEL_NAMES = {"ecmwf-ifs": "ECMWF", "noaa-gfs": "GFS", "dwd-icon-eu": "ICON-EU"}
 COMPARED_FOR_U = ("tmax", "prec", "wind", "cloud")
 WET_SHARE = 0.2
+WIND_NOTABLE = 30  # km/h: below this the wind is not worth a sentence (prompt rule)
 
 
 def load(rel):
@@ -100,11 +101,15 @@ def build(edition):
                 tmax_piu_alta=r0(tmax["max"]["value"]), tmax_piu_alta_dove=names[tmax["max"]["point"]], unita="°C")
             prec = block["prec"]
             wet = sorted(MODEL_NAMES[m] for m, s in prec.get("wet_share", {}).items() if s >= WET_SHARE)
+            n, tot = len(wet), len(prec["models"])
+            wet_text = ("nessun modello" if n == 0 else f"tutti e {tot} i modelli" if n == tot else
+                        f"1 modello su {tot}" if n == 1 else f"{n} modelli su {tot}")
             add("P", pioggia=label(lex["rain"], prec["mean"]), pioggia_media_mm=round(prec["mean"], 1),
                 pioggia_massima_mm=r0(prec["max"]["value"]), pioggia_massima_dove=names[prec["max"]["point"]],
-                modelli_con_pioggia=wet, numero_modelli_con_pioggia=len(wet), modelli_totali=len(prec["models"]))
+                modelli_con_pioggia=wet, numero_modelli_con_pioggia=n, modelli_totali=tot, modelli_con_pioggia_testo=wet_text)
             wind = block["wind"]
-            add("W", vento_medio_kmh=r0(wind["mean"]), vento_massimo_kmh=r0(wind["max"]["value"]), vento_massimo_dove=names[wind["max"]["point"]])
+            add("W", vento_medio_kmh=r0(wind["mean"]), vento_massimo_kmh=r0(wind["max"]["value"]), vento_massimo_dove=names[wind["max"]["point"]],
+                vento_da_citare=wind["max"]["value"] >= WIND_NOTABLE)
             if "cloud" in block:
                 add("C", cielo=label(lex["sky"], block["cloud"]["mean"]), nuvolosita_media=r0(block["cloud"]["mean"]))
             acc = {v: block[v]["agreement"]["class"] for v in COMPARED_FOR_U if v in block}

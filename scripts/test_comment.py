@@ -64,6 +64,8 @@ def test_rules():
         "fatto inesistente": lambda d: d["days"][3]["aree"][2]["fatti"].append("D3.centro.X"),
         "incertezza senza fatto U": lambda d: d["days"][3]["incertezza"].update(fatti=["D3.nord-ovest.C"]),
         "troppo lungo": set_area(3, "centro", "Asciutto. " * 40),
+        "nome dell'area in testa": set_area(3, "sud", "Sud: asciutto con cielo sereno o poco nuvoloso. Massime fino a 15 °C a Reggio Calabria."),
+        "1 modelli": set_area(1, "sud", "Piogge deboli, previste da 1 modelli su 3, con un massimo di 4 mm a Caserta."),
         "giorni sbagliati": lambda d: d["days"].pop(),
         "edizione sbagliata": lambda d: d.update(edition="20261212_12"),
     }

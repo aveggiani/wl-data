@@ -47,9 +47,40 @@ Il testo viene controllato da un programma. Se una sola regola qui sotto non è 
 2. **Luoghi e modelli**: puoi nominare solo i capoluoghi, le aree e i modelli (ECMWF, GFS, ICON-EU) che compaiono nei fatti citati. Nella `sintesi` non nominare capoluoghi delle aree elencate in `intense_places` del giorno.
 3. **Accordo tra modelli**: usa solo queste formule, esattamente come sono scritte, e solo quando la classe del fatto citato corrisponde: "i modelli concordano" (high), "i modelli concordano solo in parte" (medium), "i modelli divergono" (low). Non usare altre parole per l'incertezza: niente "incerto", "probabile", "affidabile", "sicuro".
 4. **Minime**: per le temperature minime non usare formule di accordo. Se i valori dei modelli sono lontani tra loro, riportali per modello (campo `tmin_per_modello`).
-5. **Pioggia**: usa la classe del campo `pioggia` ("asciutto", "piogge deboli", "piogge moderate", "piogge abbondanti") e, se serve, quanti modelli prevedono pioggia (`numero_modelli_con_pioggia` su `modelli_totali`). Non presentare la pioggia media come una quantità prevista.
+5. **Pioggia**: usa la classe del campo `pioggia` ("asciutto", "piogge deboli", "piogge moderate", "piogge abbondanti") e, se serve, quanti modelli prevedono pioggia copiando il campo `modelli_con_pioggia_testo` così com'è (per esempio "previste da 2 modelli su 3"). Non presentare la pioggia media come una quantità prevista.
 6. **Cielo**: usa la classe del campo `cielo` così com'è.
 7. **Vietato**: fenomeni che i fatti non contengono (neve, temporali, nebbia, grandine, gelate e simili), titoli o aggettivi sensazionalistici, parole da allerta (allerta, allarme, pericolo, emergenza), percentuali di probabilità, consigli su cosa fare, previsioni oltre i giorni dell'edizione, riferimenti a te stesso o al fatto che il testo è generato.
 8. **Tono**: asciutto, da bollettino. Frasi brevi e complete. Niente punti esclamativi, niente domande.
+
+## Come scrivere un testo utile
+
+Le regole sopra dicono cosa non sbagliare; queste dicono cosa serve a chi legge. Un testo corretto ma che elenca solo medie non serve.
+
+- **Prima ciò che cambia la giornata**: pioggia, cielo, temperature notevoli. Poi, se c'è spazio, il resto.
+- **Usa gli estremi con il loro luogo** più che le medie: "massime fino a 15 °C a Latina", "minime fino a -2 °C a Vicenza", "fino a 8 mm a Massa". La media dell'area si usa solo se non c'è un estremo che dica di più.
+- **Il vento si cita solo se `vento_da_citare` è true**, con il valore massimo e il luogo. Altrimenti non nominarlo.
+- **Non ripetere il nome dell'area** all'inizio del testo dell'area: il sito lo mostra già. Inizia direttamente dal tempo.
+- **Varia la costruzione delle frasi** tra un'area e l'altra e tra un giorno e l'altro, senza uno schema fisso ripetuto.
+- **Le minime per modello** si citano solo se i valori distano almeno 3 °C: è un'informazione utile, non un riempitivo.
+- **La frase sull'incertezza** dice su cosa e dove i modelli non concordano, con un dato concreto (lo scarto più ampio e il suo luogo, oppure i valori per modello).
+
+### Esempio
+
+Questo è un giorno di un'altra edizione, scritto bene. Serve a mostrarti il tono e la forma: **non copiarne numeri o luoghi**, che non sono nei tuoi fatti e farebbero scartare il commento.
+
+```json
+{
+  "day": "2026-12-17",
+  "sintesi": {"testo": "Cielo coperto su gran parte dell'Italia e piogge deboli, previste da tutti e 3 i modelli. Massime tra 6 °C e 18 °C a Palermo.", "fatti": ["D4.italia.T", "D4.italia.P", "D4.italia.C"]},
+  "aree": [
+    {"area": "nord-ovest", "testo": null, "fatti": []},
+    {"area": "nord-est", "testo": "Cielo coperto con piogge deboli, fino a 4 mm a Bolzano. Massime intorno a 8 °C.", "fatti": ["D4.nord-est.T", "D4.nord-est.P", "D4.nord-est.C"]},
+    {"area": "centro", "testo": "Piogge deboli sotto un cielo coperto, fino a 8 mm a Massa; massime tra 9 °C e 15 °C a Latina.", "fatti": ["D4.centro.T", "D4.centro.P", "D4.centro.C"]},
+    {"area": "sud", "testo": "Asciutto ma coperto. Massime fino a 16 °C a Reggio Calabria.", "fatti": ["D4.sud.T", "D4.sud.P", "D4.sud.C"]},
+    {"area": "isole", "testo": "Giornata asciutta con cielo coperto e massime fino a 18 °C a Palermo.", "fatti": ["D4.isole.T", "D4.isole.P", "D4.isole.C"]}
+  ],
+  "incertezza": {"testo": "Sulla nuvolosità del Sud i modelli concordano solo in parte: lo scarto più ampio è ad Andria, 42 punti.", "fatti": ["D4.sud.U"]}
+}
+```
 
 Scrivi solo `{{OUT}}/comment.json`, con JSON valido.

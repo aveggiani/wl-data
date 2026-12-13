@@ -8,6 +8,7 @@ Rules (prompts/comment.md is the model's side of the same contract):
                capital of an intense area
   lexicon      no forbidden word (config/lessico.json); agreement formulas only with a cited fact of that class
   length       summary 350, area 280, uncertainty 220 characters
+  form         no "1 modelli"; an area text does not start with the area's name (the site already shows it)
 Any failure rejects the whole comment: the site then shows the data without a comment (never a partial one).
 
 Output: data/comments/<edition>.json with status "ok" (texts assembled, fixed texts in place) or "rejected" (errors
@@ -98,6 +99,8 @@ def check_text(text, cited, ctx, where, errors, extra_banned_names=()):
             rest = rest.replace(formula, " ")
     if re.search(r"(?<!\w)(concord|diverg)", rest):
         errors.append(f"{where}: parole sull'accordo fuori dalle formule fisse")
+    if re.search(r"(?<![\w,.])1 modelli(?!\w)", text):
+        errors.append(f"{where}: '1 modelli' (si scrive '1 modello')")
 
 
 def check(facts, draft):
@@ -146,6 +149,8 @@ def check(facts, draft):
                 errors.append(f"{where}: testo o fatti mancanti")
                 continue
             ids_ok(a["fatti"], [f"D{k}.{a['area']}."], where)
+            if a["testo"].strip().lower().startswith(area_names[a["area"]].lower()):
+                errors.append(f"{where}: il testo inizia con il nome dell'area, che il sito mostra già")
             if len(a["testo"]) > MAXLEN["area"]:
                 errors.append(f"{where}: oltre {MAXLEN['area']} caratteri")
             check_text(a["testo"], a["fatti"], ctx, where, errors)
@@ -184,6 +189,7 @@ def assemble(facts, draft, errors, model):
             "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "model": model,
             "lexicon_version": facts["lexicon_version"], "thresholds_version": facts["thresholds_version"],
             "facts_sha256": hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+            "prompt_sha256": hashlib.sha256((ROOT / "prompts/comment.md").read_bytes()).hexdigest(),
             "links": soglie["links"], "errors": errors, "days": days}
 
 
