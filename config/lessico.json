@@ -1,0 +1,91 @@
+{
+ "description": "Vocabolario chiuso del commento automatico. sky: classi del cielo dalla nuvolosità media (%), assegnate dal codice. rain: classi della pioggia, assegnate dal codice. agreement: formule fisse per l'accordo tra modelli; ogni formula usata nel testo deve corrispondere alla classe di un fatto citato. forbidden: parole che fanno fallire il controllo (fenomeni che i dati non contengono, termini sensazionalistici, linguaggio da allerta o da probabilità). Ogni modifica cambia version ed è annotata in decisions.md.",
+ "version": 1,
+ "sky": [
+  {
+   "max": 25,
+   "label": "cielo sereno o poco nuvoloso"
+  },
+  {
+   "max": 60,
+   "label": "cielo parzialmente nuvoloso"
+  },
+  {
+   "max": 85,
+   "label": "cielo nuvoloso"
+  },
+  {
+   "max": 101,
+   "label": "cielo coperto"
+  }
+ ],
+ "rain": [
+  {
+   "max": 1,
+   "label": "asciutto"
+  },
+  {
+   "max": 10,
+   "label": "piogge deboli"
+  },
+  {
+   "max": 30,
+   "label": "piogge moderate"
+  },
+  {
+   "max": 100000,
+   "label": "piogge abbondanti"
+  }
+ ],
+ "agreement": {
+  "high": "i modelli concordano",
+  "medium": "i modelli concordano solo in parte",
+  "low": "i modelli divergono"
+ },
+ "forbidden": [
+  "neve",
+  "nevicat",
+  "nevos",
+  "grandin",
+  "temporal",
+  "fulmin",
+  "nebbi",
+  "foschi",
+  "gelat",
+  "brina",
+  "ghiaccio",
+  "tromba",
+  "tornado",
+  "ciclone",
+  "uragano",
+  "tempesta",
+  "burrasca",
+  "nubifragi",
+  "alluvion",
+  "bomba",
+  "siberian",
+  "africano",
+  "polare",
+  "artico",
+  "apocal",
+  "eccezional",
+  "record",
+  "allerta",
+  "allarme",
+  "pericol",
+  "emergenz",
+  "evacua",
+  "probabil",
+  "percentuale",
+  "certament",
+  "sicuramente",
+  "garantit",
+  "affidabil",
+  "esperto",
+  "meteorologo",
+  "incert",
+  "sicur",
+  "attendibil",
+  "possibil"
+ ]
+}

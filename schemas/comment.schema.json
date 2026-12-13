@@ -1,0 +1,35 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Commento automatico di un'edizione (data/comments/<edizione>.json)",
+ "type": "object",
+ "required": ["schema_version", "edition", "status", "generated_at", "model", "lexicon_version", "thresholds_version", "facts_sha256", "links", "errors", "days"],
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {"const": 1},
+  "edition": {"type": "string", "pattern": "^\\d{8}_(00|12)$"},
+  "status": {"enum": ["ok", "rejected"]},
+  "generated_at": {"type": "string", "format": "date-time"},
+  "model": {"type": ["string", "null"]},
+  "lexicon_version": {"type": "integer"},
+  "thresholds_version": {"type": "integer"},
+  "facts_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "links": {"type": "array"},
+  "errors": {"type": "array", "items": {"type": "string"}},
+  "days": {"type": "array", "minItems": 1, "items": {"type": "object",
+   "required": ["day", "label", "sintesi", "nota_fissa", "aree", "incertezza"],
+   "properties": {
+    "day": {"type": "string", "format": "date"},
+    "label": {"type": "string"},
+    "sintesi": {"$ref": "#/$defs/text"},
+    "nota_fissa": {"type": ["string", "null"]},
+    "aree": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object", "required": ["area", "name", "fixed", "testo", "fatti"],
+     "properties": {"area": {"enum": ["nord-ovest", "nord-est", "centro", "sud", "isole"]}, "name": {"type": "string"}, "fixed": {"type": "boolean"},
+      "testo": {"type": ["string", "null"]}, "fatti": {"type": "array", "items": {"type": "string"}}}}},
+    "incertezza": {"$ref": "#/$defs/text"}
+   }}}
+ },
+ "allOf": [{"if": {"properties": {"status": {"const": "ok"}}}, "then": {"properties": {"errors": {"maxItems": 0}}}}],
+ "$defs": {
+  "text": {"type": ["object", "null"], "properties": {"testo": {"type": ["string", "null"]}, "fatti": {"type": "array", "items": {"type": "string"}}}}
+ }
+}

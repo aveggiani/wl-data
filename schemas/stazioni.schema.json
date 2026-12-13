@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Stazioni abbinate ai capoluoghi (config/stazioni.json)",
+ "type": "object",
+ "required": ["description", "version", "source", "rules", "networks", "points"],
+ "additionalProperties": false,
+ "properties": {
+  "description": {"type": "string"},
+  "version": {"type": "integer", "minimum": 1},
+  "source": {"const": "meteohub"},
+  "rules": {"type": "object"},
+  "networks": {"type": "object", "additionalProperties": {"type": "object", "required": ["attribution", "license"],
+   "properties": {"license": {"const": "CCBY4.0"}}}},
+  "points": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false,
+   "properties": {"citta": {"$ref": "#/$defs/st"}, "fuori": {"$ref": "#/$defs/st"}}}}
+ },
+ "$defs": {
+  "st": {"type": "object", "required": ["net", "name", "lat", "lon", "height_m", "km", "dh_m", "built500"],
+   "properties": {"net": {"type": "string"}, "name": {"type": "string"}, "lat": {"type": "number"}, "lon": {"type": "number"},
+    "height_m": {"type": "number"}, "km": {"type": "number", "maximum": 12}, "dh_m": {"type": "number", "minimum": -150, "maximum": 150},
+    "built500": {"type": "number", "minimum": 0, "maximum": 1}}}
+ }
+}

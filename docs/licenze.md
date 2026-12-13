@@ -8,9 +8,11 @@ Una fonte entra in `config/sources.json` come attiva solo dopo essere stata regi
 | NOAA GFS | Pubblico dominio; CC0 1.0 per i dati diffusi via NODD | Richiesta, non obbligatoria. Vietato suggerire approvazione o affiliazione NOAA; i dati rielaborati non vanno presentati come originali | https://registry.opendata.aws/noaa-gfs-bdp-pds | 2026-12-03 | Scheda NOAA nel registro dati aperti AWS. Nota: la pipeline legge da NOMADS, altro canale della stessa NOAA |
 | DWD ICON-EU | CC BY 4.0 | "Deutscher Wetterdienst"; indicare le rielaborazioni | https://www.dwd.de/EN/service/copyright/copyright_node.html | 2026-12-02 | Catalogo dati tedesco (scheda previsione numerica) e README del server |
 | ICON-2I (MeteoHub) | CC BY 4.0 | "Agenzia ItaliaMeteo in cooperation with Arpae Emilia-Romagna Idro-Meteo-Clima Service" | https://meteohub.agenziaitaliameteo.it/app/license | 2026-12-02 | Pagina licenze di MeteoHub |
-| Reti di osservazione su MeteoHub | CC BY 4.0 per le reti lette (una ventina, più MeteoNetwork) | Ente gestore di ciascuna rete | https://meteohub.agenziaitaliameteo.it/app/license | 2026-12-02 | Stessa pagina, letta in parte: Abruzzo e Valle d'Aosta da ricontrollare |
+| Reti di osservazione su MeteoHub | CC BY 4.0 per tutte le 23 reti usate in `config/stazioni.json` (comprese MeteoNetwork e le reti regionali) | Ente gestore di ciascuna rete: campo `attribution` di ogni rete in `config/stazioni.json` | https://meteohub.agenziaitaliameteo.it/app/license | 2026-12-13 | Licenza letta per rete dall'API di MeteoHub (`datasets/<rete>?licenceSpecs=true`). Abruzzo e Valle d'Aosta: solo MeteoNetwork |
 | Radar DPC | CC BY-SA 4.0 | Dipartimento della Protezione Civile | idem | 2026-12-02 | Non usato: obbligo di stessa licenza |
 | GeoNames (punti) | CC BY 4.0 | "GeoNames" con link | https://download.geonames.org/export/dump/readme.txt | 2026-12-03 | File readme dell'estrazione |
+| ESA WorldCover 10 m 2021 v200 (tipo di stazione) | CC BY 4.0 | "© ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" | https://worldcover2021.esa.int/download | 2026-12-13 | Pagina di download ufficiale. Usato solo per classificare le stazioni (suolo costruito entro 500 m), non mostrato come mappa |
+| Registro stazioni ARPA Lombardia (quote mancanti) | CC0 1.0 | Non richiesta; si indica "ARPA - Regione Lombardia" | https://www.dati.lombardia.it (dataset nf78-nj6b) | 2026-12-13 | Metadati del dataset sul portale |
 | Météo-France ARPEGE | Da verificare | — | — | — | Non attivabile |
 
 ## Da fare

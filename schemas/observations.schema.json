@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Osservazioni di un giorno UTC (wl-raw/observations/<AAAA-MM-GG>.json.gz, compresso con gzip)",
+ "type": "object",
+ "required": ["schema_version", "day", "fetched_at", "source", "stations_version", "rule", "stations"],
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {"const": 1},
+  "day": {"type": "string", "format": "date"},
+  "fetched_at": {"type": "string", "format": "date-time"},
+  "source": {"type": "string"},
+  "stations_version": {"type": "integer"},
+  "rule": {"type": "string"},
+  "stations": {"type": "object", "additionalProperties": {"type": "object",
+   "required": ["net", "lat", "lon", "values", "tmin", "tmax", "hours", "dropped"],
+   "properties": {
+    "net": {"type": "string"}, "lat": {"type": "number"}, "lon": {"type": "number"},
+    "values": {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0, "maximum": 2359}, {"type": "number"}]}},
+    "tmin": {"type": ["number", "null"]}, "tmax": {"type": ["number", "null"]},
+    "hours": {"type": "integer", "minimum": 0, "maximum": 24}, "dropped": {"type": "integer", "minimum": 0}
+   }}}
+ }
+}

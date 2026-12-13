@@ -1,0 +1,112 @@
+# Comment stage (stages 3-4 of the pipeline): the automatic comment of the newest edition.
+# Model: extract in mtl-data (claude-code-action with the subscription token, files only, model read from config).
+#
+# Chained to ingest-merge, only when it merged an ingest/process-* branch (a new edition): the comment branch it pushes
+# is merged by ingest-merge too, and the branch filter keeps that from starting this workflow again.
+# Steps: facts.py computes every fact in code (the model sees nothing else) -> Claude writes _work/comment.json ->
+# check.py checks every number, place, formula and word against the facts and assembles data/comments/<edition>.json
+# with status "ok" or "rejected" -> validate -> push on an ingest/comment-* branch.
+# A rejected comment is stored with its errors and never published; the site then shows the data without a comment.
+# It is not an error to act on, so the job stays green (warning only): no function waits for the owner.
+# Hidden period (decided on 13 Dec 2026): config/pipeline.json has comment_public false, and publish does not read
+# data/comments yet. Only the newest edition is commented: older ones are no longer on the site.
+# Needs the secret CLAUDE_CODE_OAUTH_TOKEN (claude setup-token); without it the job only warns.
+name: comment
+
+on:
+  workflow_run:
+    workflows: [ingest-merge]
+    types: [completed]
+    branches: ['ingest/process-**']
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'Edition id AAAAMMGG_HH (empty = newest edition without a comment)'
+        required: false
+        default: ''
+
+concurrency:
+  group: comment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  comment:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checks need
+        run: pip install -q jsonschema
+
+      - name: Tests of facts and check
+        run: python scripts/test_comment.py
+
+      - name: Facts of the edition
+        id: facts
+        env:
+          ONLY: ${{ inputs.edition }}
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          enabled=$(python -c 'import json; print(str(json.load(open("config/pipeline.json"))["comment_enabled"]).lower())')
+          if [ "$enabled" != "true" ]; then echo "comment disabled in config/pipeline.json"; echo "edition=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$ONLY" ]; then out=$(python scripts/facts.py --edition "$ONLY" --out _work); else out=$(python scripts/facts.py --out _work); fi
+          echo "$out" | tee -a "$GITHUB_OUTPUT"
+          model=$(python -c 'import json; m=json.load(open("config/pipeline.json"))["model"].strip(); assert m; print(m)')
+          echo "model=$model" >> "$GITHUB_OUTPUT"
+          [ "$HAS_TOKEN" = "true" ] && echo "token=yes" >> "$GITHUB_OUTPUT" || echo "token=no" >> "$GITHUB_OUTPUT"
+
+      - name: No token, no comment
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token != 'yes'
+        run: |
+          echo "::warning::secret CLAUDE_CODE_OAUTH_TOKEN not set, no comment for ${{ steps.facts.outputs.edition }}"
+
+      - name: Claude writes the comment
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
+        continue-on-error: true   # a failed run leaves no comment.json: check.py then stores a rejected comment
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/task.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Check and assemble
+        id: check
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
+        continue-on-error: true
+        run: python scripts/check.py --work _work --model "${{ steps.facts.outputs.model }}" --write
+
+      - name: Validate
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
+        run: python scripts/validate.py
+
+      - name: Push on an ingest branch
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
+        env:
+          PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
+          ED: ${{ steps.facts.outputs.edition }}
+        run: |
+          git add -A data/comments
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          status=$(python -c "import json; print(json.load(open('data/comments/${ED}.json'))['status'])")
+          b="ingest/comment-${ED}-$(date -u +%Y%m%d-%H%M%S)"
+          git checkout -q -b "$b"
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" commit -q -m "comment: ${ED} (${status})"
+          git push -q "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$b"
+          echo "pushed $b (${status})"
+          if [ "$status" != "ok" ]; then echo "::warning::comment for ${ED} rejected by check.py: see data/comments/${ED}.json"; fi

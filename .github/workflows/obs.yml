@@ -1,0 +1,62 @@
+# Observation archive (verification, phase 2): the readings of the stations in config/stazioni.json, one file per
+# settled UTC day in wl-raw/observations/<day>.json.gz (scripts/fetch_obs.py). Started on 13 Dec 2026, decided by the
+# owner, so that phase 2 begins with its own history.
+#
+# GitHub's cron only, twice a day: unlike fetch, a late or skipped run loses nothing, because MeteoHub keeps the
+# public data for 10 days and each run takes every settled day still missing (the first run fills the window, about
+# 25 minutes; then about 3 minutes a day). If cron-job.org is wanted here too, add a job like the fetch one.
+# Days already archived are never rewritten. A day with too few stations waits for the next run, except the last day
+# still in the window, which is written with what there is.
+# The job ends red only when the raw store cannot be pushed; a MeteoHub outage only delays the archive.
+name: obs
+
+on:
+  schedule:
+    - cron: '41 6,18 * * *'   # UTC
+  workflow_dispatch:
+
+concurrency:
+  group: obs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  obs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check out the raw store
+        uses: actions/checkout@v7
+        with:
+          repository: aveggiani/wl-raw
+          ref: main
+          path: _raw
+          token: ${{ secrets.WL_PIPELINE_TOKEN }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Archive the settled days still missing
+        run: python scripts/fetch_obs.py --raw _raw --max-minutes 45
+
+      - name: Push the raw store
+        working-directory: _raw
+        run: |
+          git add -A observations
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          days=$(git diff --cached --name-only | sed 's#observations/##; s#\.json\.gz##' | tr '\n' ' ')
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
+            commit -q -m "observations: ${days}($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          echo "::error::could not push the raw store"; exit 1

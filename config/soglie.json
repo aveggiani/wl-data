@@ -1,0 +1,29 @@
+{
+ "description": "Soglie di fenomeno intenso. Se in un'area e in un giorno almeno un capoluogo supera una soglia secondo anche un solo modello, il commento automatico di quell'area e quel giorno è sostituito dal testo fisso. Il sito non emette, non riformula e non contraddice le allerte ufficiali. Ogni modifica cambia version ed è annotata in decisions.md.",
+ "version": 1,
+ "rule": "any_model_any_point",
+ "thresholds": {
+  "prec": {
+   "value": 40,
+   "unit": "mm",
+   "label": "pioggia di almeno 40 mm nel giorno"
+  },
+  "wind": {
+   "value": 40,
+   "unit": "km/h",
+   "label": "vento medio di almeno 40 km/h"
+  }
+ },
+ "fixed_text": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/en/risks-maps/criticality-bulletin/"
+  },
+  {
+   "label": "Protezione Civile - Rischio meteo-idro, allerte",
+   "url": "https://rischi.protezionecivile.gov.it/en/meteo-hydro/alert"
+  }
+ ],
+ "links_note": "Indirizzi verificati il 13 dicembre 2026 (versione inglese delle pagine ufficiali; da sostituire con la versione italiana se disponibile). L'ARPA o il Centro Funzionale della regione si raggiunge da queste pagine."
+}

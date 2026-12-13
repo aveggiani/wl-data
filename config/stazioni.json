@@ -1,0 +1,2059 @@
+{
+ "description": "Stazioni di osservazione abbinate ai capoluoghi (abbinamento versione 3, approvato dal proprietario il 13 dicembre 2026): fino a due per capoluogo, una in città e una fuori città, scelte per suolo costruito entro 500 m (ESA WorldCover 2021, CC BY 4.0). Le due serie non si mescolano mai. Generato da Output/202612-stazioni/pair3.py sul PC del proprietario; non si modifica a mano. Regole in decisions.md (2026-12-13).",
+ "version": 3,
+ "source": "meteohub",
+ "rules": {
+  "citta": {
+   "built500_min": 0.5,
+   "max_km": 5,
+   "max_dh_m": 150
+  },
+  "fuori": {
+   "built500_max": 0.2,
+   "max_km": 12,
+   "max_dh_m": 75
+  },
+  "score": "km + |dislivello|/50 m",
+  "amateur": "MeteoNetwork solo entro 6 km e 100 m; preferita a un'istituzionale oltre 8 km o 100 m se entro 3 km e 50 m (R3)"
+ },
+ "networks": {
+  "agrmet": {
+   "attribution": "ARPAE-SIMC",
+   "attribution_description": "Arpae Emilia-Romagna Idro-Meteo-Clima Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpae.it/sim/"
+  },
+  "arpafvg": {
+   "attribution": "ARPAFVG",
+   "attribution_description": "Friuli Venezia Giulia Regional Meteorological Observatory",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.osmer.fvg.it"
+  },
+  "dpcn-basilicata": {
+   "attribution": "R-BASILICATA-PC",
+   "attribution_description": "Basilicata Region - Department of infrastructures and mobility - Civil Protection Office",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://www.protezionecivilebasilicata.it/protcivbas/home.jsp"
+  },
+  "dpcn-bolzanoboze": {
+   "attribution": "P-BOLZANO-PC",
+   "attribution_description": "Autonomous Province of Bolzano - Civil Protection Agency - Meteorology and Avalanche Prevention Office",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://appc.provincia.bz.it"
+  },
+  "dpcn-calabria": {
+   "attribution": "ARPACAL-CFR",
+   "attribution_description": "Calabria region - Arpacal - Regional multi-risk functional center for local security",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://www.cfd.calabria.it"
+  },
+  "dpcn-campania": {
+   "attribution": "ARPACAMP-CFR",
+   "attribution_description": "Campania region - Regional functional center",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://centrofunzionale.regione.campania.it/#/pages/dashboard"
+  },
+  "dpcn-lazio": {
+   "attribution": "ARPAL-APPP-CFR",
+   "attribution_description": "Lazio region - Arpalazio - Prevention planning and forecasting area - Regional functional center",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://www.arpalazio.gov.it/"
+  },
+  "dpcn-liguria": {
+   "attribution": "R-LIGURIA-ARPAL",
+   "attribution_description": "Liguria region - Arpal",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpal.liguria.it/homepage/meteo.html"
+  },
+  "dpcn-lombardia": {
+   "attribution": "R-LOMBARDIA-ARPA",
+   "attribution_description": "Lombardia Region - Regional HydroNivoMeteorological Service and Climate - Natural Risks and Sustainable Use of Water Sector - ARPA LOMBARDIA",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpalombardia.it"
+  },
+  "dpcn-marche": {
+   "attribution": "R-MARCHE-PC",
+   "attribution_description": "Marche region – Civil Protection Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.regione.marche.it/Regione-Utile/Protezione-Civile/Strutture-Operative/Centro-Funzionale-Multirischi"
+  },
+  "dpcn-molise": {
+   "attribution": "R-MOLISE",
+   "attribution_description": "Molise region - IV Territory Government Department - Civil Protection Service  - Decentralized Functional Center - Forecast and Monitoring Office",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://www3.regione.molise.it/"
+  },
+  "dpcn-piemonte": {
+   "attribution": "ARPAP-DRNA",
+   "attribution_description": "Arpa Piemonte - Department of Natural and Environmental Risks",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://www.arpa.piemonte.it/rischinaturali/"
+  },
+  "dpcn-puglia": {
+   "attribution": "R-PUGLIA-CFD",
+   "attribution_description": "Puglia Region - Decentralized Functional Center",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://protezionecivile.puglia.it/"
+  },
+  "dpcn-sardegna": {
+   "attribution": "ARPAS-METEO",
+   "attribution_description": "Sardinia Region - ARPAS - Meteoclimatic Department",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://www.sar.sardegna.it/"
+  },
+  "dpcn-sicilia": {
+   "attribution": "R-SICILIA-ARPA",
+   "attribution_description": "Sicilia Region - ARPA Sicilia - Hydraulic and Hydrogeological Risk Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpa.sicilia.it/"
+  },
+  "dpcn-umbria": {
+   "attribution": "R-UMBRIA-SIR",
+   "attribution_description": "Umbria region -  Regional Hydrographic Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "http://servizioidrografico.regione.umbria.it/"
+  },
+  "dpcn-veneto": {
+   "attribution": "R-VENETO-ARPAV",
+   "attribution_description": "Veneto Region - ARPAV - Regional Agency for Environmental Protection",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpa.veneto.it/"
+  },
+  "mnw": {
+   "attribution": "MeteoNetwork",
+   "attribution_description": "MeteoNetwork Association OdV",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.meteonetwork.it/"
+  },
+  "open-trentino": {
+   "attribution": "P-TRENTO-SPR",
+   "attribution_description": "Autonomous Province of Trento - Prevention and Risks Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://dati.trentino.it/dataset/meteo-data"
+  },
+  "simnbo": {
+   "attribution": "ARPAE-SIMC",
+   "attribution_description": "Arpae Emilia-Romagna Idro-Meteo-Clima Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpae.it/sim/"
+  },
+  "simnpr": {
+   "attribution": "ARPAE-SIMC",
+   "attribution_description": "Arpae Emilia-Romagna Idro-Meteo-Clima Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpae.it/sim/"
+  },
+  "sir-toscana": {
+   "attribution": "R-TOSCANA-SIR",
+   "attribution_description": "Toscana Region - Regional Hydrological Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.sir.toscana.it/"
+  },
+  "urbane": {
+   "attribution": "ARPAE-SIMC",
+   "attribution_description": "Arpae Emilia-Romagna Idro-Meteo-Clima Service",
+   "license": "CCBY4.0",
+   "group_license": "CCBY_COMPLIANT",
+   "url": "https://www.arpae.it/sim/"
+  }
+ },
+ "points": {
+  "agrigento": {
+   "citta": {
+    "net": "dpcn-sicilia",
+    "name": "Agrigento",
+    "lat": 37.3047,
+    "lon": 13.5889,
+    "height_m": 178.0,
+    "height_source": "meteohub",
+    "km": 1.3,
+    "dh_m": -52.0,
+    "built500": 0.564,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Realmonte",
+    "lat": 37.31556,
+    "lon": 13.46889,
+    "height_m": 204.0,
+    "height_source": "meteohub",
+    "km": 9.5,
+    "dh_m": -26.0,
+    "built500": 0.085,
+    "rule": null
+   }
+  },
+  "alessandria": {
+   "fuori": {
+    "net": "dpcn-piemonte",
+    "name": "Alessandria-Lobbi",
+    "lat": 44.92667,
+    "lon": 8.71389,
+    "height_m": 88.0,
+    "height_source": "meteohub",
+    "km": 8.4,
+    "dh_m": -7.0,
+    "built500": 0.095,
+    "rule": null
+   }
+  },
+  "ancona": {
+   "citta": {
+    "net": "dpcn-marche",
+    "name": "Ancona Regione",
+    "lat": 43.6103,
+    "lon": 13.5083,
+    "height_m": 47.0,
+    "height_source": "meteohub",
+    "km": 0.4,
+    "dh_m": 31.0,
+    "built500": 0.621,
+    "rule": null
+   }
+  },
+  "andria": {
+   "fuori": {
+    "net": "dpcn-puglia",
+    "name": "Andria",
+    "lat": 41.23233,
+    "lon": 16.1935,
+    "height_m": 147.0,
+    "height_source": "meteohub",
+    "km": 8.7,
+    "dh_m": -4.0,
+    "built500": 0.0,
+    "rule": null
+   }
+  },
+  "aosta": {
+   "fuori": {
+    "net": "mnw",
+    "name": "vda012",
+    "lat": 45.71483,
+    "lon": 7.27354,
+    "height_m": 628.0,
+    "height_source": "meteohub",
+    "km": 4.2,
+    "dh_m": 45.0,
+    "built500": 0.173,
+    "rule": null
+   }
+  },
+  "arezzo": {
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Arezzo",
+    "lat": 43.47717,
+    "lon": 11.89242,
+    "height_m": 256.0,
+    "height_source": "meteohub",
+    "km": 1.9,
+    "dh_m": -40.0,
+    "built500": 0.076,
+    "rule": null
+   }
+  },
+  "ascoli-piceno": {},
+  "asti": {
+   "fuori": {
+    "net": "dpcn-piemonte",
+    "name": "Asti",
+    "lat": 44.91861,
+    "lon": 8.19111,
+    "height_m": 175.0,
+    "height_source": "meteohub",
+    "km": 2.3,
+    "dh_m": 52.0,
+    "built500": 0.056,
+    "rule": null
+   }
+  },
+  "avellino": {
+   "citta": {
+    "net": "dpcn-campania",
+    "name": "Avellino-Genio Civile",
+    "lat": 40.91167,
+    "lon": 14.78083,
+    "height_m": 350.0,
+    "height_source": "meteohub",
+    "km": 0.9,
+    "dh_m": 2.0,
+    "built500": 0.518,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-campania",
+    "name": "Serino",
+    "lat": 40.8925,
+    "lon": 14.84444,
+    "height_m": 326.0,
+    "height_source": "meteohub",
+    "km": 5.1,
+    "dh_m": -22.0,
+    "built500": 0.094,
+    "rule": null
+   }
+  },
+  "bari": {
+   "citta": {
+    "net": "dpcn-puglia",
+    "name": "Bari Osservatorio",
+    "lat": 41.11517,
+    "lon": 16.87733,
+    "height_m": 7.0,
+    "height_source": "meteohub",
+    "km": 0.9,
+    "dh_m": 2.0,
+    "built500": 0.943,
+    "rule": null
+   }
+  },
+  "barletta": {
+   "citta": {
+    "net": "mnw",
+    "name": "pgl173",
+    "lat": 41.31536,
+    "lon": 16.25912,
+    "height_m": 22.0,
+    "height_source": "meteohub",
+    "km": 1.9,
+    "dh_m": 7.0,
+    "built500": 0.679,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-puglia",
+    "name": "Barletta",
+    "lat": 41.33417,
+    "lon": 16.208,
+    "height_m": 19.0,
+    "height_source": "meteohub",
+    "km": 6.5,
+    "dh_m": 4.0,
+    "built500": 0.029,
+    "rule": null
+   }
+  },
+  "belluno": {
+   "fuori": {
+    "net": "dpcn-veneto",
+    "name": "La Secca",
+    "lat": 46.12987,
+    "lon": 12.3183,
+    "height_m": 395.0,
+    "height_source": "meteohub",
+    "km": 8.0,
+    "dh_m": 12.0,
+    "built500": 0.195,
+    "rule": null
+   }
+  },
+  "benevento": {
+   "citta": {
+    "net": "dpcn-campania",
+    "name": "Benevento",
+    "lat": 41.13399,
+    "lon": 14.77341,
+    "height_m": 125.0,
+    "height_source": "meteohub",
+    "km": 0.5,
+    "dh_m": -10.0,
+    "built500": 0.795,
+    "rule": null
+   }
+  },
+  "bergamo": {
+   "citta": {
+    "net": "dpcn-lombardia",
+    "name": "Torre Boldone",
+    "lat": 45.71898,
+    "lon": 9.71019,
+    "height_m": 311.0,
+    "height_source": "meteohub",
+    "km": 4.2,
+    "dh_m": 62.0,
+    "built500": 0.665,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Osio Sotto v.per Levate",
+    "lat": 45.62056,
+    "lon": 9.61174,
+    "height_m": 182.0,
+    "height_source": "registro",
+    "km": 9.4,
+    "dh_m": -67.0,
+    "built500": 0.094,
+    "rule": null
+   }
+  },
+  "biella": {
+   "citta": {
+    "net": "dpcn-piemonte",
+    "name": "Biella",
+    "lat": 45.5625,
+    "lon": 8.05833,
+    "height_m": 399.0,
+    "height_source": "meteohub",
+    "km": 0.1,
+    "dh_m": -21.0,
+    "built500": 0.783,
+    "rule": null
+   }
+  },
+  "bologna": {
+   "citta": {
+    "net": "simnbo",
+    "name": "Bologna idrografico",
+    "lat": 44.49972,
+    "lon": 11.34611,
+    "height_m": 84.0,
+    "height_source": "meteohub",
+    "km": 0.9,
+    "dh_m": 30.0,
+    "built500": 0.871,
+    "rule": null
+   },
+   "fuori": {
+    "net": "simnbo",
+    "name": "Serpieri",
+    "lat": 44.54841,
+    "lon": 11.36743,
+    "height_m": 28.0,
+    "height_source": "meteohub",
+    "km": 6.5,
+    "dh_m": -26.0,
+    "built500": 0.137,
+    "rule": null
+   }
+  },
+  "bolzano": {
+   "fuori": {
+    "net": "dpcn-bolzanoboze",
+    "name": "Bronzolo Meteo",
+    "lat": 46.40556,
+    "lon": 11.31083,
+    "height_m": 228.0,
+    "height_source": "meteohub",
+    "km": 9.7,
+    "dh_m": -34.0,
+    "built500": 0.079,
+    "rule": null
+   }
+  },
+  "brescia": {
+   "citta": {
+    "net": "dpcn-lombardia",
+    "name": "Brescia v.Ziziola",
+    "lat": 45.51456,
+    "lon": 10.21846,
+    "height_m": 125.0,
+    "height_source": "registro",
+    "km": 2.4,
+    "dh_m": -24.0,
+    "built500": 0.631,
+    "rule": null
+   }
+  },
+  "brindisi": {
+   "citta": {
+    "net": "dpcn-puglia",
+    "name": "Brindisi",
+    "lat": 40.62867,
+    "lon": 17.92667,
+    "height_m": 9.0,
+    "height_source": "meteohub",
+    "km": 0.9,
+    "dh_m": -4.0,
+    "built500": 0.804,
+    "rule": null
+   }
+  },
+  "cagliari": {
+   "citta": {
+    "net": "dpcn-sardegna",
+    "name": "Cagliari",
+    "lat": 39.22389,
+    "lon": 9.11639,
+    "height_m": 101.0,
+    "height_source": "meteohub",
+    "km": 0.8,
+    "dh_m": 95.0,
+    "built500": 0.776,
+    "rule": null
+   }
+  },
+  "caltanissetta": {
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Favarella",
+    "lat": 37.45766,
+    "lon": 13.98225,
+    "height_m": 514.0,
+    "height_source": "meteohub",
+    "km": 7.9,
+    "dh_m": -54.0,
+    "built500": 0.141,
+    "rule": null
+   }
+  },
+  "campobasso": {},
+  "carbonia": {
+   "fuori": {
+    "net": "dpcn-sardegna",
+    "name": "Flumentepido",
+    "lat": 39.18861,
+    "lon": 8.48167,
+    "height_m": 73.0,
+    "height_source": "meteohub",
+    "km": 4.3,
+    "dh_m": -38.0,
+    "built500": 0.068,
+    "rule": null
+   }
+  },
+  "caserta": {
+   "citta": {
+    "net": "mnw",
+    "name": "cmp308",
+    "lat": 41.0742,
+    "lon": 14.33066,
+    "height_m": 65.0,
+    "height_source": "meteohub",
+    "km": 0.2,
+    "dh_m": -3.0,
+    "built500": 0.617,
+    "rule": null
+   }
+  },
+  "catania": {
+   "citta": {
+    "net": "mnw",
+    "name": "scl085",
+    "lat": 37.47058,
+    "lon": 15.07274,
+    "height_m": 10.0,
+    "height_source": "meteohub",
+    "km": 2.4,
+    "dh_m": 3.0,
+    "built500": 0.684,
+    "rule": null
+   }
+  },
+  "catanzaro": {},
+  "chieti": {
+   "fuori": {
+    "net": "mnw",
+    "name": "abr070",
+    "lat": 42.36938,
+    "lon": 14.17166,
+    "height_m": 280.0,
+    "height_source": "meteohub",
+    "km": 2.4,
+    "dh_m": -50.0,
+    "built500": 0.142,
+    "rule": null
+   }
+  },
+  "como": {
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Como viale Geno",
+    "lat": 45.82025,
+    "lon": 9.0799,
+    "height_m": 200.0,
+    "height_source": "meteohub",
+    "km": 1.4,
+    "dh_m": -1.0,
+    "built500": 0.168,
+    "rule": null
+   }
+  },
+  "cosenza": {
+   "fuori": {
+    "net": "mnw",
+    "name": "clb311",
+    "lat": 39.30843,
+    "lon": 16.27159,
+    "height_m": 224.0,
+    "height_source": "meteohub",
+    "km": 1.9,
+    "dh_m": -14.0,
+    "built500": 0.026,
+    "rule": null
+   }
+  },
+  "cremona": {
+   "citta": {
+    "net": "dpcn-lombardia",
+    "name": "Cremona Via Fatebenefratelli",
+    "lat": 45.14254,
+    "lon": 10.04384,
+    "height_m": 43.0,
+    "height_source": "registro",
+    "km": 2.1,
+    "dh_m": -2.0,
+    "built500": 0.54,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Persico Dosimo",
+    "lat": 45.16363,
+    "lon": 10.05882,
+    "height_m": 44.0,
+    "height_source": "meteohub",
+    "km": 4.5,
+    "dh_m": -1.0,
+    "built500": 0.045,
+    "rule": null
+   }
+  },
+  "crotone": {
+   "citta": {
+    "net": "dpcn-calabria",
+    "name": "Crotone Molo Giunti",
+    "lat": 39.08221,
+    "lon": 17.13555,
+    "height_m": 2.0,
+    "height_source": "meteohub",
+    "km": 0.7,
+    "dh_m": -6.0,
+    "built500": 0.716,
+    "rule": null
+   }
+  },
+  "cuneo": {
+   "citta": {
+    "net": "dpcn-piemonte",
+    "name": "Cuneo Cascina Vecchia",
+    "lat": 44.37056,
+    "lon": 7.5275,
+    "height_m": 575.0,
+    "height_source": "meteohub",
+    "km": 2.8,
+    "dh_m": 41.0,
+    "built500": 0.537,
+    "rule": null
+   }
+  },
+  "enna": {},
+  "fermo": {},
+  "ferrara": {
+   "citta": {
+    "net": "urbane",
+    "name": "Ferrara urbana",
+    "lat": 44.8325,
+    "lon": 11.62114,
+    "height_m": 26.0,
+    "height_source": "meteohub",
+    "km": 0.6,
+    "dh_m": 17.0,
+    "built500": 0.899,
+    "rule": null
+   },
+   "fuori": {
+    "net": "simnbo",
+    "name": "Malborghetto di Boara",
+    "lat": 44.85892,
+    "lon": 11.65625,
+    "height_m": 2.0,
+    "height_source": "meteohub",
+    "km": 3.6,
+    "dh_m": -7.0,
+    "built500": 0.103,
+    "rule": null
+   }
+  },
+  "firenze": {
+   "citta": {
+    "net": "sir-toscana",
+    "name": "Firenze Orto Botanico /  G.C.",
+    "lat": 43.7795,
+    "lon": 11.2608,
+    "height_m": 58.0,
+    "height_source": "meteohub",
+    "km": 1.2,
+    "dh_m": 8.0,
+    "built500": 0.847,
+    "rule": null
+   },
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Case Passerini",
+    "lat": 43.81931,
+    "lon": 11.16817,
+    "height_m": 35.0,
+    "height_source": "meteohub",
+    "km": 7.7,
+    "dh_m": -15.0,
+    "built500": 0.182,
+    "rule": null
+   }
+  },
+  "foggia": {
+   "fuori": {
+    "net": "dpcn-puglia",
+    "name": "Foggia Istituto Agrario",
+    "lat": 41.469,
+    "lon": 15.48317,
+    "height_m": 85.0,
+    "height_source": "meteohub",
+    "km": 5.8,
+    "dh_m": 9.0,
+    "built500": 0.001,
+    "rule": null
+   }
+  },
+  "forli": {
+   "citta": {
+    "net": "simnbo",
+    "name": "Forlì Urbana",
+    "lat": 44.22039,
+    "lon": 12.04182,
+    "height_m": 51.0,
+    "height_source": "meteohub",
+    "km": 0.2,
+    "dh_m": 17.0,
+    "built500": 0.778,
+    "rule": null
+   }
+  },
+  "frosinone": {
+   "citta": {
+    "net": "dpcn-lazio",
+    "name": "Frosinone",
+    "lat": 41.64389,
+    "lon": 13.305,
+    "height_m": 154.0,
+    "height_source": "meteohub",
+    "km": 3.0,
+    "dh_m": -137.0,
+    "built500": 0.6,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lazio",
+    "name": "Veroli",
+    "lat": 41.67778,
+    "lon": 13.40667,
+    "height_m": 334.0,
+    "height_source": "meteohub",
+    "km": 6.9,
+    "dh_m": 43.0,
+    "built500": 0.025,
+    "rule": null
+   }
+  },
+  "genova": {
+   "citta": {
+    "net": "dpcn-liguria",
+    "name": "Genova - Centro Funzionale",
+    "lat": 44.40035,
+    "lon": 8.94591,
+    "height_m": 30.0,
+    "height_source": "meteohub",
+    "km": 0.5,
+    "dh_m": 11.0,
+    "built500": 0.869,
+    "rule": null
+   }
+  },
+  "gorizia": {
+   "fuori": {
+    "net": "arpafvg",
+    "name": "Scedina - San Floriano",
+    "lat": 45.97707,
+    "lon": 13.59432,
+    "height_m": 136.0,
+    "height_source": "meteohub",
+    "km": 4.5,
+    "dh_m": 52.0,
+    "built500": 0.026,
+    "rule": null
+   }
+  },
+  "grosseto": {
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Ponte Tura",
+    "lat": 42.76444,
+    "lon": 11.16611,
+    "height_m": 19.0,
+    "height_source": "meteohub",
+    "km": 4.6,
+    "dh_m": 9.0,
+    "built500": 0.022,
+    "rule": null
+   }
+  },
+  "imperia": {
+   "citta": {
+    "net": "dpcn-liguria",
+    "name": "Imperia - Oss. Meteosismico",
+    "lat": 43.87957,
+    "lon": 8.01652,
+    "height_m": 71.0,
+    "height_source": "meteohub",
+    "km": 2.1,
+    "dh_m": 61.0,
+    "built500": 0.647,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-liguria",
+    "name": "Dolcedo",
+    "lat": 43.9059,
+    "lon": 7.9515,
+    "height_m": 77.0,
+    "height_source": "meteohub",
+    "km": 7.3,
+    "dh_m": 67.0,
+    "built500": 0.188,
+    "rule": null
+   }
+  },
+  "isernia": {
+   "fuori": {
+    "net": "dpcn-molise",
+    "name": "Isernia",
+    "lat": 41.60944,
+    "lon": 14.25056,
+    "height_m": 468.0,
+    "height_source": "meteohub",
+    "km": 2.0,
+    "dh_m": 45.0,
+    "built500": 0.067,
+    "rule": null
+   }
+  },
+  "l-aquila": {},
+  "la-spezia": {
+   "citta": {
+    "net": "dpcn-liguria",
+    "name": "La Spezia",
+    "lat": 44.10703,
+    "lon": 9.82819,
+    "height_m": 35.0,
+    "height_source": "meteohub",
+    "km": 0.6,
+    "dh_m": 32.0,
+    "built500": 0.762,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-liguria",
+    "name": "Padivarma",
+    "lat": 44.19514,
+    "lon": 9.77099,
+    "height_m": 75.0,
+    "height_source": "meteohub",
+    "km": 11.1,
+    "dh_m": 72.0,
+    "built500": 0.069,
+    "rule": null
+   }
+  },
+  "latina": {
+   "fuori": {
+    "net": "dpcn-lazio",
+    "name": "Borgo Montello",
+    "lat": 41.50833,
+    "lon": 12.77944,
+    "height_m": 25.0,
+    "height_source": "meteohub",
+    "km": 11.4,
+    "dh_m": 4.0,
+    "built500": 0.163,
+    "rule": null
+   }
+  },
+  "lecce": {
+   "citta": {
+    "net": "dpcn-puglia",
+    "name": "Lecce",
+    "lat": 40.35433,
+    "lon": 18.178,
+    "height_m": 46.0,
+    "height_source": "meteohub",
+    "km": 0.5,
+    "dh_m": -3.0,
+    "built500": 0.896,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-puglia",
+    "name": "Novoli",
+    "lat": 40.372,
+    "lon": 18.05817,
+    "height_m": 33.0,
+    "height_source": "meteohub",
+    "km": 9.9,
+    "dh_m": -16.0,
+    "built500": 0.134,
+    "rule": null
+   }
+  },
+  "lecco": {
+   "citta": {
+    "net": "dpcn-lombardia",
+    "name": "Lecco v.Sora",
+    "lat": 45.86375,
+    "lon": 9.39995,
+    "height_m": 272.0,
+    "height_source": "registro",
+    "km": 0.9,
+    "dh_m": 58.0,
+    "built500": 0.632,
+    "rule": null
+   }
+  },
+  "livorno": {
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Coltano",
+    "lat": 43.63839,
+    "lon": 10.39042,
+    "height_m": 1.0,
+    "height_source": "meteohub",
+    "km": 11.7,
+    "dh_m": -2.0,
+    "built500": 0.029,
+    "rule": null
+   }
+  },
+  "lodi": {
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Cavenago d'Adda",
+    "lat": 45.26927,
+    "lon": 9.56266,
+    "height_m": 67.0,
+    "height_source": "meteohub",
+    "km": 6.6,
+    "dh_m": -20.0,
+    "built500": 0.036,
+    "rule": null
+   }
+  },
+  "lucca": {
+   "citta": {
+    "net": "sir-toscana",
+    "name": "Lucca",
+    "lat": 43.84186,
+    "lon": 10.51083,
+    "height_m": 20.0,
+    "height_source": "meteohub",
+    "km": 0.5,
+    "dh_m": 1.0,
+    "built500": 0.665,
+    "rule": null
+   },
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Ripafratta",
+    "lat": 43.81872,
+    "lon": 10.41428,
+    "height_m": 8.0,
+    "height_source": "meteohub",
+    "km": 7.8,
+    "dh_m": -11.0,
+    "built500": 0.101,
+    "rule": null
+   }
+  },
+  "macerata": {},
+  "mantova": {
+   "citta": {
+    "net": "dpcn-lombardia",
+    "name": "Mantova S.Agnese",
+    "lat": 45.16057,
+    "lon": 10.79556,
+    "height_m": 0.0,
+    "height_source": "meteohub",
+    "km": 0.2,
+    "dh_m": -19.0,
+    "built500": 0.832,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Bigarello",
+    "lat": 45.18849,
+    "lon": 10.88713,
+    "height_m": 15.0,
+    "height_source": "meteohub",
+    "km": 7.7,
+    "dh_m": -4.0,
+    "built500": 0.0,
+    "rule": null
+   }
+  },
+  "massa": {
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Seravezza",
+    "lat": 43.99322,
+    "lon": 10.22364,
+    "height_m": 72.0,
+    "height_source": "meteohub",
+    "km": 8.2,
+    "dh_m": 7.0,
+    "built500": 0.16,
+    "rule": null
+   }
+  },
+  "matera": {
+   "citta": {
+    "net": "dpcn-basilicata",
+    "name": "Matera",
+    "lat": 40.66944,
+    "lon": 16.60167,
+    "height_m": 410.0,
+    "height_source": "meteohub",
+    "km": 0.5,
+    "dh_m": 9.0,
+    "built500": 0.788,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-puglia",
+    "name": "Altamura",
+    "lat": 40.7635,
+    "lon": 16.59967,
+    "height_m": 400.0,
+    "height_source": "meteohub",
+    "km": 10.8,
+    "dh_m": -1.0,
+    "built500": 0.001,
+    "rule": null
+   }
+  },
+  "messina": {
+   "citta": {
+    "net": "dpcn-sicilia",
+    "name": "Messina Istituto Geofisico",
+    "lat": 38.2025,
+    "lon": 15.5533,
+    "height_m": 49.0,
+    "height_source": "meteohub",
+    "km": 1.0,
+    "dh_m": 46.0,
+    "built500": 0.834,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Messina SIAS",
+    "lat": 38.25851,
+    "lon": 15.5613,
+    "height_m": 0.0,
+    "height_source": "meteohub",
+    "km": 7.2,
+    "dh_m": -3.0,
+    "built500": 0.029,
+    "rule": null
+   }
+  },
+  "milano": {
+   "citta": {
+    "net": "dpcn-lombardia",
+    "name": "Milano v.Brera",
+    "lat": 45.47166,
+    "lon": 9.18911,
+    "height_m": 122.0,
+    "height_source": "registro",
+    "km": 0.8,
+    "dh_m": 0.0,
+    "built500": 0.873,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Milano Lambrate",
+    "lat": 45.49678,
+    "lon": 9.25752,
+    "height_m": 120.0,
+    "height_source": "meteohub",
+    "km": 6.4,
+    "dh_m": -2.0,
+    "built500": 0.094,
+    "rule": null
+   }
+  },
+  "modena": {
+   "citta": {
+    "net": "simnpr",
+    "name": "Modena urbana",
+    "lat": 44.65639,
+    "lon": 10.91699,
+    "height_m": 73.0,
+    "height_source": "meteohub",
+    "km": 1.2,
+    "dh_m": 39.0,
+    "built500": 0.794,
+    "rule": null
+   },
+   "fuori": {
+    "net": "agrmet",
+    "name": "Castelfranco Emilia",
+    "lat": 44.63005,
+    "lon": 11.02747,
+    "height_m": 32.0,
+    "height_source": "meteohub",
+    "km": 8.3,
+    "dh_m": -2.0,
+    "built500": 0.008,
+    "rule": null
+   }
+  },
+  "monza": {
+   "citta": {
+    "net": "mnw",
+    "name": "lmb259",
+    "lat": 45.5679,
+    "lon": 9.26895,
+    "height_m": 159.0,
+    "height_source": "meteohub",
+    "km": 1.4,
+    "dh_m": -3.0,
+    "built500": 0.606,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Cinisello Balsamo Parco Nord",
+    "lat": 45.54266,
+    "lon": 9.2056,
+    "height_m": 142.0,
+    "height_source": "meteohub",
+    "km": 6.7,
+    "dh_m": -20.0,
+    "built500": 0.044,
+    "rule": null
+   }
+  },
+  "napoli": {
+   "fuori": {
+    "net": "dpcn-campania",
+    "name": "Nisida METEO",
+    "lat": 40.79361,
+    "lon": 14.16389,
+    "height_m": 88.0,
+    "height_source": "meteohub",
+    "km": 10.9,
+    "dh_m": 71.0,
+    "built500": 0.151,
+    "rule": null
+   }
+  },
+  "novara": {
+   "citta": {
+    "net": "dpcn-piemonte",
+    "name": "Novara",
+    "lat": 45.44139,
+    "lon": 8.63333,
+    "height_m": 153.0,
+    "height_source": "meteohub",
+    "km": 1.1,
+    "dh_m": -12.0,
+    "built500": 0.522,
+    "rule": null
+   }
+  },
+  "nuoro": {},
+  "olbia": {},
+  "oristano": {
+   "citta": {
+    "net": "mnw",
+    "name": "srd175",
+    "lat": 39.91212,
+    "lon": 8.59295,
+    "height_m": 10.0,
+    "height_source": "meteohub",
+    "km": 0.9,
+    "dh_m": 1.0,
+    "built500": 0.636,
+    "rule": null
+   },
+   "fuori": {
+    "net": "mnw",
+    "name": "srd176",
+    "lat": 39.95153,
+    "lon": 8.57562,
+    "height_m": 8.0,
+    "height_source": "meteohub",
+    "km": 5.5,
+    "dh_m": -1.0,
+    "built500": 0.001,
+    "rule": null
+   }
+  },
+  "padova": {
+   "citta": {
+    "net": "mnw",
+    "name": "vnt470",
+    "lat": 45.41008,
+    "lon": 11.88894,
+    "height_m": 31.0,
+    "height_source": "meteohub",
+    "km": 0.3,
+    "dh_m": 19.0,
+    "built500": 0.773,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-veneto",
+    "name": "Legnaro CMT",
+    "lat": 45.34735,
+    "lon": 11.95217,
+    "height_m": 7.0,
+    "height_source": "meteohub",
+    "km": 8.5,
+    "dh_m": -5.0,
+    "built500": 0.165,
+    "rule": null
+   }
+  },
+  "palermo": {
+   "citta": {
+    "net": "dpcn-sicilia",
+    "name": "Palermo Abela",
+    "lat": 38.12194,
+    "lon": 13.35389,
+    "height_m": 23.0,
+    "height_source": "meteohub",
+    "km": 1.0,
+    "dh_m": 9.0,
+    "built500": 0.909,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Misilmeri SIAS",
+    "lat": 38.02679,
+    "lon": 13.43892,
+    "height_m": 0.0,
+    "height_source": "meteohub",
+    "km": 12.0,
+    "dh_m": -14.0,
+    "built500": 0.182,
+    "rule": null
+   }
+  },
+  "parma": {
+   "citta": {
+    "net": "urbane",
+    "name": "Parma urbana",
+    "lat": 44.808,
+    "lon": 10.33049,
+    "height_m": 79.0,
+    "height_source": "meteohub",
+    "km": 1.0,
+    "dh_m": 22.0,
+    "built500": 0.848,
+    "rule": null
+   },
+   "fuori": {
+    "net": "simnpr",
+    "name": "S. Pancrazio",
+    "lat": 44.80806,
+    "lon": 10.27245,
+    "height_m": 56.0,
+    "height_source": "meteohub",
+    "km": 4.4,
+    "dh_m": -1.0,
+    "built500": 0.172,
+    "rule": null
+   }
+  },
+  "pavia": {},
+  "perugia": {},
+  "pesaro": {
+   "citta": {
+    "net": "mnw",
+    "name": "mrc065",
+    "lat": 43.89087,
+    "lon": 12.90974,
+    "height_m": 25.0,
+    "height_source": "meteohub",
+    "km": 2.1,
+    "dh_m": 14.0,
+    "built500": 0.533,
+    "rule": null
+   }
+  },
+  "pescara": {
+   "citta": {
+    "net": "mnw",
+    "name": "abr142",
+    "lat": 42.46494,
+    "lon": 14.19318,
+    "height_m": 20.0,
+    "height_source": "meteohub",
+    "km": 1.1,
+    "dh_m": 16.0,
+    "built500": 0.873,
+    "rule": null
+   }
+  },
+  "piacenza": {
+   "citta": {
+    "net": "urbane",
+    "name": "Piacenza urbana",
+    "lat": 45.05492,
+    "lon": 9.67965,
+    "height_m": 71.0,
+    "height_source": "meteohub",
+    "km": 1.1,
+    "dh_m": 10.0,
+    "built500": 0.81,
+    "rule": null
+   },
+   "fuori": {
+    "net": "agrmet",
+    "name": "S. Nicolo'",
+    "lat": 45.04139,
+    "lon": 9.58959,
+    "height_m": 68.0,
+    "height_source": "meteohub",
+    "km": 8.2,
+    "dh_m": 7.0,
+    "built500": 0.009,
+    "rule": null
+   }
+  },
+  "pisa": {
+   "citta": {
+    "net": "sir-toscana",
+    "name": "Pisa (Fac. Agraria)",
+    "lat": 43.71117,
+    "lon": 10.41161,
+    "height_m": 9.0,
+    "height_source": "meteohub",
+    "km": 0.7,
+    "dh_m": 5.0,
+    "built500": 0.687,
+    "rule": null
+   },
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "S. Rossore",
+    "lat": 43.69289,
+    "lon": 10.3445,
+    "height_m": 4.0,
+    "height_source": "meteohub",
+    "km": 5.1,
+    "dh_m": 0.0,
+    "built500": 0.035,
+    "rule": null
+   }
+  },
+  "pistoia": {
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Pontelungo",
+    "lat": 43.91955,
+    "lon": 10.89607,
+    "height_m": 64.0,
+    "height_source": "meteohub",
+    "km": 2.5,
+    "dh_m": -3.0,
+    "built500": 0.143,
+    "rule": null
+   }
+  },
+  "pordenone": {
+   "citta": {
+    "net": "mnw",
+    "name": "fvg061",
+    "lat": 45.94422,
+    "lon": 12.65894,
+    "height_m": 18.0,
+    "height_source": "meteohub",
+    "km": 1.4,
+    "dh_m": -6.0,
+    "built500": 0.509,
+    "rule": null
+   },
+   "fuori": {
+    "net": "arpafvg",
+    "name": "Forcate",
+    "lat": 45.99844,
+    "lon": 12.5886,
+    "height_m": 40.0,
+    "height_source": "meteohub",
+    "km": 7.2,
+    "dh_m": 16.0,
+    "built500": 0.022,
+    "rule": null
+   }
+  },
+  "potenza": {
+   "citta": {
+    "net": "dpcn-basilicata",
+    "name": "Potenza Q.A.",
+    "lat": 40.6261,
+    "lon": 15.79684,
+    "height_m": 680.0,
+    "height_source": "meteohub",
+    "km": 2.0,
+    "dh_m": -139.0,
+    "built500": 0.63,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-basilicata",
+    "name": "S.Nicola",
+    "lat": 40.72972,
+    "lon": 15.80222,
+    "height_m": 818.0,
+    "height_source": "meteohub",
+    "km": 9.8,
+    "dh_m": -1.0,
+    "built500": 0.11,
+    "rule": null
+   }
+  },
+  "prato": {
+   "citta": {
+    "net": "sir-toscana",
+    "name": "Prato Meteo",
+    "lat": 43.88569,
+    "lon": 11.09947,
+    "height_m": 70.0,
+    "height_source": "meteohub",
+    "km": 0.6,
+    "dh_m": 9.0,
+    "built500": 0.776,
+    "rule": null
+   },
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "La Rugea II",
+    "lat": 43.82958,
+    "lon": 11.07776,
+    "height_m": 36.0,
+    "height_source": "meteohub",
+    "km": 5.9,
+    "dh_m": -25.0,
+    "built500": 0.028,
+    "rule": null
+   }
+  },
+  "ragusa": {
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Modica",
+    "lat": 36.89111,
+    "lon": 14.77333,
+    "height_m": 560.0,
+    "height_source": "meteohub",
+    "km": 5.8,
+    "dh_m": 58.0,
+    "built500": 0.068,
+    "rule": null
+   }
+  },
+  "ravenna": {
+   "citta": {
+    "net": "simnbo",
+    "name": "Ravenna urbana",
+    "lat": 44.415,
+    "lon": 12.20003,
+    "height_m": 27.0,
+    "height_source": "meteohub",
+    "km": 0.2,
+    "dh_m": 23.0,
+    "built500": 0.839,
+    "rule": null
+   },
+   "fuori": {
+    "net": "simnbo",
+    "name": "Idrovora Fosso Ghiaia",
+    "lat": 44.35313,
+    "lon": 12.26505,
+    "height_m": -2.0,
+    "height_source": "meteohub",
+    "km": 8.4,
+    "dh_m": -6.0,
+    "built500": 0.079,
+    "rule": null
+   }
+  },
+  "reggio-calabria": {
+   "citta": {
+    "net": "dpcn-calabria",
+    "name": "Reggio Calabria",
+    "lat": 38.10278,
+    "lon": 15.63889,
+    "height_m": 15.0,
+    "height_source": "meteohub",
+    "km": 2.1,
+    "dh_m": -16.0,
+    "built500": 0.895,
+    "rule": null
+   }
+  },
+  "reggio-emilia": {
+   "citta": {
+    "net": "urbane",
+    "name": "Reggio nell'Emilia urbana",
+    "lat": 44.69781,
+    "lon": 10.6337,
+    "height_m": 72.0,
+    "height_source": "meteohub",
+    "km": 0.2,
+    "dh_m": 14.0,
+    "built500": 0.833,
+    "rule": null
+   },
+   "fuori": {
+    "net": "simnpr",
+    "name": "Rivalta RE",
+    "lat": 44.65546,
+    "lon": 10.59917,
+    "height_m": 94.0,
+    "height_source": "meteohub",
+    "km": 5.4,
+    "dh_m": 36.0,
+    "built500": 0.028,
+    "rule": null
+   }
+  },
+  "rieti": {
+   "fuori": {
+    "net": "dpcn-lazio",
+    "name": "Colli sul Velino",
+    "lat": 42.49139,
+    "lon": 12.79639,
+    "height_m": 475.0,
+    "height_source": "meteohub",
+    "km": 10.9,
+    "dh_m": 70.0,
+    "built500": 0.002,
+    "rule": null
+   }
+  },
+  "rimini": {
+   "citta": {
+    "net": "urbane",
+    "name": "Rimini urbana",
+    "lat": 44.05919,
+    "lon": 12.57354,
+    "height_m": 16.0,
+    "height_source": "meteohub",
+    "km": 0.7,
+    "dh_m": 11.0,
+    "built500": 0.79,
+    "rule": null
+   },
+   "fuori": {
+    "net": "agrmet",
+    "name": "Vergiano",
+    "lat": 44.03456,
+    "lon": 12.5005,
+    "height_m": 36.0,
+    "height_source": "meteohub",
+    "km": 5.8,
+    "dh_m": 31.0,
+    "built500": 0.037,
+    "rule": null
+   }
+  },
+  "roma": {
+   "citta": {
+    "net": "dpcn-lazio",
+    "name": "Collegio Romano",
+    "lat": 41.89806,
+    "lon": 12.47444,
+    "height_m": 49.0,
+    "height_source": "meteohub",
+    "km": 3.1,
+    "dh_m": 29.0,
+    "built500": 0.981,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lazio",
+    "name": "Salone",
+    "lat": 41.915,
+    "lon": 12.62694,
+    "height_m": 32.0,
+    "height_source": "meteohub",
+    "km": 9.9,
+    "dh_m": 12.0,
+    "built500": 0.116,
+    "rule": null
+   }
+  },
+  "rovigo": {
+   "fuori": {
+    "net": "dpcn-veneto",
+    "name": "Sant'Apollinare CMT",
+    "lat": 45.0334,
+    "lon": 11.82597,
+    "height_m": 5.0,
+    "height_source": "meteohub",
+    "km": 4.9,
+    "dh_m": -2.0,
+    "built500": 0.051,
+    "rule": null
+   }
+  },
+  "salerno": {},
+  "sanluri": {},
+  "sassari": {},
+  "savona": {
+   "citta": {
+    "net": "dpcn-liguria",
+    "name": "Savona - Istituto Nautico",
+    "lat": 44.3062,
+    "lon": 8.48305,
+    "height_m": 24.0,
+    "height_source": "meteohub",
+    "km": 0.6,
+    "dh_m": 20.0,
+    "built500": 0.879,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-liguria",
+    "name": "Bolsine",
+    "lat": 44.37234,
+    "lon": 8.57322,
+    "height_m": 26.0,
+    "height_source": "meteohub",
+    "km": 10.4,
+    "dh_m": 22.0,
+    "built500": 0.166,
+    "rule": null
+   }
+  },
+  "siena": {
+   "citta": {
+    "net": "mnw",
+    "name": "tsc207",
+    "lat": 43.32414,
+    "lon": 11.32198,
+    "height_m": 290.0,
+    "height_source": "meteohub",
+    "km": 1.0,
+    "dh_m": -32.0,
+    "built500": 0.556,
+    "rule": null
+   },
+   "fuori": {
+    "net": "sir-toscana",
+    "name": "Siena Poggio al Vento",
+    "lat": 43.32038,
+    "lon": 11.31249,
+    "height_m": 331.0,
+    "height_source": "meteohub",
+    "km": 1.5,
+    "dh_m": 9.0,
+    "built500": 0.147,
+    "rule": null
+   }
+  },
+  "siracusa": {
+   "citta": {
+    "net": "dpcn-sicilia",
+    "name": "Siracusa",
+    "lat": 37.06278,
+    "lon": 15.29194,
+    "height_m": 1.0,
+    "height_source": "meteohub",
+    "km": 1.5,
+    "dh_m": -16.0,
+    "built500": 0.971,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Siracusa SIAS",
+    "lat": 37.05998,
+    "lon": 15.15759,
+    "height_m": 0.0,
+    "height_source": "meteohub",
+    "km": 11.6,
+    "dh_m": -17.0,
+    "built500": 0.024,
+    "rule": null
+   }
+  },
+  "sondrio": {
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Sondrio Fond.Fojanini",
+    "lat": 46.16755,
+    "lon": 9.85094,
+    "height_m": 307.0,
+    "height_source": "meteohub",
+    "km": 1.6,
+    "dh_m": 0.0,
+    "built500": 0.193,
+    "rule": null
+   }
+  },
+  "taranto": {
+   "citta": {
+    "net": "dpcn-puglia",
+    "name": "Taranto",
+    "lat": 40.44283,
+    "lon": 17.26317,
+    "height_m": 19.0,
+    "height_source": "meteohub",
+    "km": 2.8,
+    "dh_m": 4.0,
+    "built500": 0.516,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-puglia",
+    "name": "Talsano",
+    "lat": 40.4065,
+    "lon": 17.31917,
+    "height_m": 20.0,
+    "height_source": "meteohub",
+    "km": 8.9,
+    "dh_m": 5.0,
+    "built500": 0.045,
+    "rule": null
+   }
+  },
+  "teramo": {},
+  "terni": {
+   "citta": {
+    "net": "dpcn-umbria",
+    "name": "Terni",
+    "lat": 42.55967,
+    "lon": 12.65037,
+    "height_m": 125.0,
+    "height_source": "meteohub",
+    "km": 0.7,
+    "dh_m": -5.0,
+    "built500": 0.82,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-umbria",
+    "name": "Narni Scalo",
+    "lat": 42.55111,
+    "lon": 12.54278,
+    "height_m": 100.0,
+    "height_source": "meteohub",
+    "km": 8.3,
+    "dh_m": -30.0,
+    "built500": 0.077,
+    "rule": null
+   }
+  },
+  "torino": {
+   "citta": {
+    "net": "dpcn-piemonte",
+    "name": "Torino Giardini Reali",
+    "lat": 45.07167,
+    "lon": 7.68972,
+    "height_m": 227.0,
+    "height_source": "meteohub",
+    "km": 0.3,
+    "dh_m": -12.0,
+    "built500": 0.728,
+    "rule": null
+   }
+  },
+  "tortoli": {},
+  "trani": {},
+  "trapani": {
+   "fuori": {
+    "net": "dpcn-sicilia",
+    "name": "Erice SIAS",
+    "lat": 38.03297,
+    "lon": 12.58555,
+    "height_m": 0.0,
+    "height_source": "meteohub",
+    "km": 4.6,
+    "dh_m": -3.0,
+    "built500": 0.135,
+    "rule": null
+   }
+  },
+  "trento": {
+   "citta": {
+    "net": "mnw",
+    "name": "trn196",
+    "lat": 46.06192,
+    "lon": 11.12041,
+    "height_m": 195.0,
+    "height_source": "meteohub",
+    "km": 0.7,
+    "dh_m": 1.0,
+    "built500": 0.895,
+    "rule": null
+   },
+   "fuori": {
+    "net": "open-trentino",
+    "name": "T0101 - SM Zambana",
+    "lat": 46.1568,
+    "lon": 11.07905,
+    "height_m": 205.0,
+    "height_source": "meteohub",
+    "km": 10.4,
+    "dh_m": 11.0,
+    "built500": 0.053,
+    "rule": null
+   }
+  },
+  "treviso": {
+   "fuori": {
+    "net": "dpcn-veneto",
+    "name": "Mogliano Veneto CMT",
+    "lat": 45.58074,
+    "lon": 12.30779,
+    "height_m": 5.0,
+    "height_source": "meteohub",
+    "km": 10.9,
+    "dh_m": -10.0,
+    "built500": 0.139,
+    "rule": null
+   }
+  },
+  "trieste": {
+   "citta": {
+    "net": "arpafvg",
+    "name": "Trieste Ist. Nautico",
+    "lat": 45.64739,
+    "lon": 13.76454,
+    "height_m": 30.0,
+    "height_source": "meteohub",
+    "km": 1.0,
+    "dh_m": 28.0,
+    "built500": 0.885,
+    "rule": null
+   }
+  },
+  "udine": {
+   "citta": {
+    "net": "mnw",
+    "name": "fvg010",
+    "lat": 46.04491,
+    "lon": 13.25054,
+    "height_m": 98.0,
+    "height_source": "meteohub",
+    "km": 2.9,
+    "dh_m": -15.0,
+    "built500": 0.531,
+    "rule": null
+   },
+   "fuori": {
+    "net": "arpafvg",
+    "name": "Udine S.O.",
+    "lat": 46.03521,
+    "lon": 13.22667,
+    "height_m": 91.0,
+    "height_source": "meteohub",
+    "km": 3.9,
+    "dh_m": -22.0,
+    "built500": 0.083,
+    "rule": null
+   }
+  },
+  "varese": {
+   "citta": {
+    "net": "mnw",
+    "name": "lmb412",
+    "lat": 45.81462,
+    "lon": 8.83785,
+    "height_m": 412.0,
+    "height_source": "meteohub",
+    "km": 1.2,
+    "dh_m": 30.0,
+    "built500": 0.682,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lombardia",
+    "name": "Arcisate",
+    "lat": 45.84611,
+    "lon": 8.89054,
+    "height_m": 383.0,
+    "height_source": "meteohub",
+    "km": 5.8,
+    "dh_m": 1.0,
+    "built500": 0.072,
+    "rule": null
+   }
+  },
+  "venezia": {
+   "citta": {
+    "net": "mnw",
+    "name": "vnt375",
+    "lat": 45.4301,
+    "lon": 12.32804,
+    "height_m": 14.0,
+    "height_source": "meteohub",
+    "km": 0.9,
+    "dh_m": 12.0,
+    "built500": 0.968,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-veneto",
+    "name": "Zuccarello CMT",
+    "lat": 45.53739,
+    "lon": 12.37831,
+    "height_m": 0.0,
+    "height_source": "meteohub",
+    "km": 11.7,
+    "dh_m": -2.0,
+    "built500": 0.003,
+    "rule": null
+   }
+  },
+  "verbania": {
+   "fuori": {
+    "net": "dpcn-piemonte",
+    "name": "Candoglia",
+    "lat": 45.97305,
+    "lon": 8.42298,
+    "height_m": 219.0,
+    "height_source": "meteohub",
+    "km": 11.5,
+    "dh_m": 14.0,
+    "built500": 0.186,
+    "rule": null
+   }
+  },
+  "vercelli": {
+   "citta": {
+    "net": "dpcn-piemonte",
+    "name": "Vercelli",
+    "lat": 45.32306,
+    "lon": 8.39778,
+    "height_m": 131.0,
+    "height_source": "meteohub",
+    "km": 1.7,
+    "dh_m": 1.0,
+    "built500": 0.761,
+    "rule": null
+   }
+  },
+  "verona": {
+   "citta": {
+    "net": "mnw",
+    "name": "vnt651",
+    "lat": 45.4377,
+    "lon": 10.99305,
+    "height_m": 59.0,
+    "height_source": "meteohub",
+    "km": 0.1,
+    "dh_m": 0.0,
+    "built500": 0.947,
+    "rule": null
+   }
+  },
+  "vibo-valentia": {
+   "citta": {
+    "net": "dpcn-calabria",
+    "name": "Vibo Valentia",
+    "lat": 38.67361,
+    "lon": 16.10278,
+    "height_m": 485.0,
+    "height_source": "meteohub",
+    "km": 0.3,
+    "dh_m": 9.0,
+    "built500": 0.74,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-calabria",
+    "name": "Zungri",
+    "lat": 38.65056,
+    "lon": 15.98222,
+    "height_m": 437.0,
+    "height_source": "meteohub",
+    "km": 10.7,
+    "dh_m": -39.0,
+    "built500": 0.184,
+    "rule": null
+   }
+  },
+  "vicenza": {
+   "citta": {
+    "net": "mnw",
+    "name": "vnt672",
+    "lat": 45.54431,
+    "lon": 11.55097,
+    "height_m": 39.0,
+    "height_source": "meteohub",
+    "km": 0.4,
+    "dh_m": 0.0,
+    "built500": 0.676,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-veneto",
+    "name": "S.Agostino",
+    "lat": 45.52549,
+    "lon": 11.52144,
+    "height_m": 35.0,
+    "height_source": "meteohub",
+    "km": 3.1,
+    "dh_m": -4.0,
+    "built500": 0.197,
+    "rule": null
+   }
+  },
+  "viterbo": {
+   "citta": {
+    "net": "dpcn-lazio",
+    "name": "Viterbo",
+    "lat": 42.42361,
+    "lon": 12.10167,
+    "height_m": 340.0,
+    "height_source": "meteohub",
+    "km": 0.6,
+    "dh_m": 14.0,
+    "built500": 0.842,
+    "rule": null
+   },
+   "fuori": {
+    "net": "dpcn-lazio",
+    "name": "Vetralla Rlazio",
+    "lat": 42.32194,
+    "lon": 12.08472,
+    "height_m": 399.0,
+    "height_source": "meteohub",
+    "km": 11.0,
+    "dh_m": 73.0,
+    "built500": 0.125,
+    "rule": null
+   }
+  }
+ }
+}

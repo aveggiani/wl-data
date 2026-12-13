@@ -68,8 +68,10 @@
   "lapse_rate_c_per_km": 6.5,
   "wide_correction_m": 300
  },
- "model": null,
- "comment_enabled": false,
+ "model": "claude-sonnet-5-5",
+ "comment_enabled": true,
  "horizon_note": "Giorni UTC interi coperti da tutte le run entro +120 h (una run delle 12 ne copre 4).",
- "grids_store": "r2"
+ "grids_store": "r2",
+ "comment_public": false,
+ "comment_note": "comment_enabled: il workflow comment genera e controlla il commento di ogni nuova edizione. comment_public: false = periodo nascosto (deciso il 13 dicembre 2026, 5-7 giorni): i commenti restano in data/comments e publish non li porta nel sito."
 }

@@ -1,0 +1,314 @@
+{
+ "edition": "20261213_00",
+ "days": [
+  {
+   "day": "2026-12-13",
+   "sintesi": {
+    "testo": "Giornata asciutta in tutta Italia, con cielo nuvoloso. Massime tra 5 °C a Belluno e 16 °C; per le massime i modelli concordano.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C",
+     "D0.italia.A"
+    ]
+   },
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "testo": "Asciutto e cielo nuvoloso. Minime intorno a 1 °C, massime fino a 14 °C a Imperia.",
+     "fatti": [
+      "D0.nord-ovest.T",
+      "D0.nord-ovest.P",
+      "D0.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "testo": "Asciutto e cielo nuvoloso. Minime fino a -2 °C a Vicenza; per le minime ICON-EU indica -3 °C, GFS 3 °C.",
+     "fatti": [
+      "D0.nord-est.T",
+      "D0.nord-est.P",
+      "D0.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "testo": "Asciutto e cielo nuvoloso, massime tra 8 °C a Perugia e 14 °C a Latina.",
+     "fatti": [
+      "D0.centro.T",
+      "D0.centro.P",
+      "D0.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "testo": "Asciutto con cielo parzialmente nuvoloso. Massime fino a 15 °C a Reggio Calabria; i modelli concordano su tutte le variabili.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C",
+      "D0.sud.A"
+     ]
+    },
+    {
+     "area": "isole",
+     "testo": null,
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: lo scarto più ampio è a Cuneo, 44 punti.",
+    "fatti": [
+     "D0.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-14",
+   "sintesi": {
+    "testo": "Giornata in prevalenza asciutta, con cielo parzialmente nuvoloso. Massime tra 6 °C a Verona e 18 °C; minime in media 3 °C per ECMWF e ICON-EU, 6 °C per GFS.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "testo": "Asciutto, cielo parzialmente nuvoloso. Massime tra 7 °C a Brescia e 15 °C a Imperia: su questo valore i modelli concordano solo in parte.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.C",
+      "D1.nord-ovest.A"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "testo": "Asciutto e cielo parzialmente nuvoloso. Minime tra -1 °C a Vicenza e 4 °C a Trieste.",
+     "fatti": [
+      "D1.nord-est.T",
+      "D1.nord-est.P",
+      "D1.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "testo": "Asciutto con cielo parzialmente nuvoloso, massime fino a 15 °C a Roma.",
+     "fatti": [
+      "D1.centro.T",
+      "D1.centro.P",
+      "D1.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "testo": "Piogge deboli, previste da 2 modelli su 3, con un massimo di 4 mm a Caserta; sulla pioggia i modelli concordano solo in parte.",
+     "fatti": [
+      "D1.sud.P",
+      "D1.sud.A"
+     ]
+    },
+    {
+     "area": "isole",
+     "testo": null,
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte, con lo scarto più ampio a Varese.",
+    "fatti": [
+     "D1.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "sintesi": {
+    "testo": "Giornata asciutta e cielo parzialmente nuvoloso. Massime tra 7 °C ad Alessandria e 17 °C a Catania.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "testo": "Asciutto, cielo parzialmente nuvoloso. Massime fino a 16 °C ad Aosta; i modelli concordano solo in parte sulle massime.",
+     "fatti": [
+      "D2.nord-ovest.T",
+      "D2.nord-ovest.P",
+      "D2.nord-ovest.C",
+      "D2.nord-ovest.A"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "testo": "Asciutto e cielo parzialmente nuvoloso, vento debole. Minime tra 0 °C a Modena e 4 °C a Trieste.",
+     "fatti": [
+      "D2.nord-est.T",
+      "D2.nord-est.P",
+      "D2.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "testo": "Asciutto con cielo parzialmente nuvoloso; i modelli concordano su tutte le variabili. Massime fino a 15 °C a Latina.",
+     "fatti": [
+      "D2.centro.T",
+      "D2.centro.P",
+      "D2.centro.C",
+      "D2.centro.A"
+     ]
+    },
+    {
+     "area": "sud",
+     "testo": null,
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "testo": "Asciutto con cielo parzialmente nuvoloso, massime fino a 17 °C a Catania.",
+     "fatti": [
+      "D2.isole.T",
+      "D2.isole.P",
+      "D2.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: 61 punti di scarto a Cremona.",
+    "fatti": [
+     "D2.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-16",
+   "sintesi": {
+    "testo": "Giornata asciutta, con cielo parzialmente nuvoloso. Massime tra 7 °C a Mantova e 17 °C a Palermo.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "testo": "Asciutto e cielo nuvoloso, massime tra 7 °C e 15 °C.",
+     "fatti": [
+      "D3.nord-ovest.T",
+      "D3.nord-ovest.P",
+      "D3.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "testo": "Asciutto e cielo nuvoloso. Massime tra 7 °C a Verona e 11 °C a Bolzano; qui i modelli concordano solo in parte.",
+     "fatti": [
+      "D3.nord-est.T",
+      "D3.nord-est.P",
+      "D3.nord-est.C",
+      "D3.nord-est.A"
+     ]
+    },
+    {
+     "area": "centro",
+     "testo": "Asciutto con cielo parzialmente nuvoloso, minime tra 1 °C a Siena e 7 °C a Massa.",
+     "fatti": [
+      "D3.centro.T",
+      "D3.centro.P",
+      "D3.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "testo": "Asciutto con cielo sereno o poco nuvoloso. Massime fino a 15 °C a Reggio Calabria.",
+     "fatti": [
+      "D3.sud.T",
+      "D3.sud.P",
+      "D3.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "testo": "Asciutto con cielo parzialmente nuvoloso, massime fino a 17 °C a Palermo.",
+     "fatti": [
+      "D3.isole.T",
+      "D3.isole.P",
+      "D3.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte, con 53 punti di scarto a Sondrio.",
+    "fatti": [
+     "D3.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-17",
+   "sintesi": {
+    "testo": "Cielo coperto su gran parte dell'Italia e piogge deboli, previste da tutti e 3 i modelli. Massime tra 6 °C e 18 °C a Palermo.",
+    "fatti": [
+     "D4.italia.T",
+     "D4.italia.P",
+     "D4.italia.C"
+    ]
+   },
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "testo": null,
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "testo": "Cielo coperto con piogge deboli, fino a 4 mm a Bolzano. Massime intorno a 8 °C.",
+     "fatti": [
+      "D4.nord-est.T",
+      "D4.nord-est.P",
+      "D4.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "testo": "Cielo coperto e piogge deboli, fino a 8 mm a Massa. Massime tra 9 °C e 15 °C a Latina.",
+     "fatti": [
+      "D4.centro.T",
+      "D4.centro.P",
+      "D4.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "testo": "Asciutto con cielo coperto, massime fino a 16 °C a Reggio Calabria.",
+     "fatti": [
+      "D4.sud.T",
+      "D4.sud.P",
+      "D4.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "testo": "Asciutto con cielo coperto, massime fino a 18 °C a Palermo.",
+     "fatti": [
+      "D4.isole.T",
+      "D4.isole.P",
+      "D4.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Sud i modelli concordano solo in parte: lo scarto più ampio è ad Andria, 42 punti.",
+    "fatti": [
+     "D4.sud.U"
+    ]
+   }
+  }
+ ]
+}

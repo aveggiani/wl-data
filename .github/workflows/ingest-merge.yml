@@ -49,6 +49,7 @@ jobs:
         run: |
           python scripts/validate.py
           python scripts/test_stats.py
+          python scripts/test_comment.py
 
       - name: Merge into main and delete the branch
         run: |

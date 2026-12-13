@@ -12,7 +12,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = {"sources": "config/sources.json", "punti": "config/punti.json", "aree": "config/aree.json", "pipeline": "config/pipeline.json",
-           "accordo": "config/accordo.json"}
+           "accordo": "config/accordo.json", "soglie": "config/soglie.json", "lessico": "config/lessico.json",
+           "stazioni": "config/stazioni.json"}
 errors, warnings = [], []
 
 
@@ -28,7 +29,7 @@ def layer1():
         data[name] = load(rel)
         for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data[name]):
             errors.append(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}")
-    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points"):  # contracts: check the schemas themselves
+    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "observations"):  # contracts: check the schemas themselves
         Draft202012Validator.check_schema(load(f"schemas/{extra}.schema.json"))
     return data
 
@@ -62,9 +63,11 @@ def layer2(d):
     for a in areas:
         if not any(p["area"] == a["id"] for p in pts):
             errors.append(f"area {a['id']}: no points")
-    no_station = sum(1 for p in pts if p["station"] is None)
+    # stations live in config/stazioni.json since 13 Dec 2026 (two per capital); the "station" field of punti.json stays empty
+    st = d["stazioni"]["points"]
+    no_station = sum(1 for p in pts if not st.get(p["id"]))
     if no_station:
-        warnings.append(f"{no_station} of {len(pts)} points have no paired station (needed for verification, phase 2)")
+        warnings.append(f"{no_station} of {len(pts)} points have no paired station in config/stazioni.json (verification, phase 2)")
 
     srcs = d["sources"]["sources"]
     dup([s["id"] for s in srcs], "source id")
@@ -103,6 +106,12 @@ def layer2(d):
         errors.append("accordo: prec needs one class name more than its bounds")
     if not 0 < acc["area_index"]["medium"] < acc["area_index"]["high"] <= 1:
         errors.append("accordo: area_index must be 0 < medium < high <= 1")
+    if set(d["stazioni"]["points"]) != {p["id"] for p in d["punti"]["points"]}:
+        errors.append("stazioni: the capitals must be exactly those of punti.json")
+    for pid, e in d["stazioni"]["points"].items():
+        for slot, st in e.items():
+            if st["net"] not in d["stazioni"]["networks"]:
+                errors.append(f"stazioni: {pid}/{slot}: network {st['net']} not listed with its licence")
     if set(acc["spread"]) | {"prec"} != {k for k, v in d["pipeline"]["variables"].items() if v.get("compared", True)}:
         errors.append("accordo: thresholds must cover exactly the compared variables")
 
@@ -164,6 +173,13 @@ def layer3(d):
                     errors.append(f"{info['path']}: areas differ from config/aree.json")
                 if any([x["day"] for x in a["days"]] != man["days"] for a in doc["areas"].values()):
                     errors.append(f"{info['path']}: days differ from the manifest")
+    comment_v = Draft202012Validator(load("schemas/comment.schema.json"), format_checker=FormatChecker())
+    for f in sorted((data / "comments").glob("*.json")) if (data / "comments").is_dir() else []:
+        rel = f"data/comments/{f.name}"
+        c = load(rel)
+        errors.extend(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}" for e in comment_v.iter_errors(c))
+        if f.stem not in editions or c.get("edition") != f.stem:
+            errors.append(f"{rel}: no edition with this id")
     return len(editions)
 
 
