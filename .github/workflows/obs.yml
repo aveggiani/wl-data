@@ -2,15 +2,19 @@
 # settled UTC day in wl-raw/observations/<day>.json.gz (scripts/fetch_obs.py). Started on 13 Dec 2026, decided by the
 # owner, so that phase 2 begins with its own history.
 #
-# GitHub's cron only, twice a day: unlike fetch, a late or skipped run loses nothing, because MeteoHub keeps the
-# public data for 10 days and each run takes every settled day still missing (the first run fills the window, about
-# 25 minutes; then about 3 minutes a day). If cron-job.org is wanted here too, add a job like the fetch one.
+# Started after every fetch run (fetch is triggered on time by cron-job.org, six times a day), plus GitHub's cron
+# as a safety net. GitHub's cron alone did not fire on 14 Dec 2026 (first scheduled run, 06:41 UTC): on this account
+# it is late or missing, as measured for fetch. Each run takes every settled day still missing and stops at once when
+# there is none (no request is made), so the extra runs cost seconds. The first run fills the window (about 25 min).
 # Days already archived are never rewritten. A day with too few stations waits for the next run, except the last day
 # still in the window, which is written with what there is.
 # The job ends red only when the raw store cannot be pushed; a MeteoHub outage only delays the archive.
 name: obs
 
 on:
+  workflow_run:
+    workflows: [fetch]
+    types: [completed]
   schedule:
     - cron: '41 6,18 * * *'   # UTC
   workflow_dispatch:

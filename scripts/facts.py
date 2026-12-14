@@ -102,11 +102,13 @@ def build(edition):
             prec = block["prec"]
             wet = sorted(MODEL_NAMES[m] for m, s in prec.get("wet_share", {}).items() if s >= WET_SHARE)
             n, tot = len(wet), len(prec["models"])
+            # models giving rain (>= 1 mm) on at least WET_SHARE of the area's capitals: rain over the area, not at one place
             wet_text = ("nessun modello" if n == 0 else f"tutti e {tot} i modelli" if n == tot else
                         f"1 modello su {tot}" if n == 1 else f"{n} modelli su {tot}")
             add("P", pioggia=label(lex["rain"], prec["mean"]), pioggia_media_mm=round(prec["mean"], 1),
                 pioggia_massima_mm=r0(prec["max"]["value"]), pioggia_massima_dove=names[prec["max"]["point"]],
-                modelli_con_pioggia=wet, numero_modelli_con_pioggia=n, modelli_totali=tot, modelli_con_pioggia_testo=wet_text)
+                modelli_con_pioggia=wet, numero_modelli_con_pioggia=n, modelli_totali=tot, modelli_con_pioggia_testo=wet_text,
+                modelli_con_pioggia_significato="modelli che prevedono pioggia su almeno un quinto dei capoluoghi dell'area")
             wind = block["wind"]
             add("W", vento_medio_kmh=r0(wind["mean"]), vento_massimo_kmh=r0(wind["max"]["value"]), vento_massimo_dove=names[wind["max"]["point"]],
                 vento_da_citare=wind["max"]["value"] >= WIND_NOTABLE)
