@@ -15,9 +15,13 @@ private: only the grid of the edition being published is copied into the site.
   src/data/archive.json     every edition up to the published one: header and a summary of Italy and the areas
   src/data/evolution.json   the values of each model on the coming days in the last editions, point by point
                             (how the forecast for a day changed from one edition to the next)
+  src/data/comment.json     the automatic comment of the edition, only when config/pipeline.json has comment_public
+                            true and data/comments/<edition>.json exists with status "ok" for exactly these days;
+                            otherwise {"edition", "available": false, "reason"}: the site then shows the data alone
 
-The output depends only on the edition and the configuration (no timestamps), so publishing the same edition twice
-changes nothing in wl-site and the workflow pushes nothing.
+The output depends only on the edition, its comment and the configuration (no timestamps of its own), so publishing
+the same edition twice changes nothing in wl-site and the workflow pushes nothing. A new edition is published first
+without a comment; when the comment stage has merged its file, publish runs again and adds it.
 
 Usage: python scripts/publish.py --site <wl-site checkout> [--edition AAAAMMGG_HH] [--grid <local grids.i16.gz>]
 Exit code 1 when the projection cannot be built: then nothing is written and the site keeps the previous edition.
@@ -30,7 +34,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION_VERSION = 2  # 2: archive.json and evolution.json (2026-12-10)
+PROJECTION_VERSION = 3  # 2: archive.json and evolution.json (2026-12-10); 3: comment.json (2026-12-15)
 EVOLUTION_DAYS_BACK = 6  # editions of the last N days before the published one go into evolution.json
 CLASS = {"high": "H", "medium": "M", "low": "L"}
 PLACE_FIELDS = ("id", "name", "province", "region", "area", "lat", "lon", "elevation_m", "population")
@@ -102,8 +106,40 @@ def projection(edition, grid_blob):
 
     files["src/data/archive.json"] = dump(archive(edition))
     files["src/data/evolution.json"] = dump(evolution(edition))
+    files["src/data/comment.json"] = dump(comment(m, pipe))
     check(m, files)
     return files
+
+
+def comment(m, pipe):
+    """Public part of the automatic comment of the edition, or the reason why there is none. Never an error: a
+    missing, rejected or inconsistent comment must not stop the data (the site shows them without a comment).
+    The fact ids stay in wl-data: the site does not have the facts they point to."""
+    ed = m["edition"]
+
+    def none(reason):
+        return {"edition": ed, "available": False, "reason": reason}
+
+    if not pipe.get("comment_public"):
+        return none("hidden")
+    path = ROOT / "data" / "comments" / f"{ed}.json"
+    if not path.exists():
+        return none("missing")
+    try:
+        c = json.loads(path.read_text(encoding="utf-8"))
+        if c["status"] != "ok" or c["errors"]:
+            return none("rejected")
+        if c["edition"] != ed or [d["day"] for d in c["days"]] != m["days"]:
+            return none("inconsistent")
+        text = lambda x: x["testo"] if x else None  # noqa: E731
+        days = [{"day": d["day"], "label": d["label"], "sintesi": text(d["sintesi"]), "nota_fissa": d.get("nota_fissa"),
+                 "aree": [{"area": a["area"], "name": a["name"], "fixed": bool(a["fixed"]), "testo": a["testo"]}
+                          for a in d["aree"]],
+                 "incertezza": text(d.get("incertezza"))} for d in c["days"]]
+        return {"edition": ed, "available": True, "generated_at": c["generated_at"], "model": c["model"],
+                "links": [{"label": x["label"], "url": x["url"]} for x in c["links"]], "days": days}
+    except (KeyError, TypeError, ValueError):
+        return none("inconsistent")
 
 
 def editions_up_to(edition):
@@ -230,6 +266,8 @@ def main():
     except Exception as e:  # noqa: BLE001  (store errors, network)
         sys.exit(f"ERROR: {type(e).__name__}: {e}")
     changed = write(a.site, files)
+    com = json.loads(files["src/data/comment.json"])
+    print("comment: " + ("published" if com["available"] else f"none ({com['reason']})"))
     print(f"edition {edition} ({m['status']}, {len(m['models'])} models): "
           + (f"{len(changed)} file(s) changed: {', '.join(changed)}" if changed else "no change"))
 

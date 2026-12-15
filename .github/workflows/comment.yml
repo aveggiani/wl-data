@@ -8,8 +8,9 @@
 # with status "ok" or "rejected" -> validate -> push on an ingest/comment-* branch.
 # A rejected comment is stored with its errors and never published; the site then shows the data without a comment.
 # It is not an error to act on, so the job stays green (warning only): no function waits for the owner.
-# Hidden period (decided on 13 Dec 2026): config/pipeline.json has comment_public false, and publish does not read
-# data/comments yet. Only the newest edition is commented: older ones are no longer on the site.
+# Public since 15 Dec 2026 (comment_public true in config/pipeline.json; hidden 13-15 Dec): after ingest-merge has
+# merged the comment branch, publish runs again and carries the comment (status ok only) to the site.
+# Only the newest edition is commented: older ones are no longer on the site.
 # Needs the secret CLAUDE_CODE_OAUTH_TOKEN (claude setup-token); without it the job only warns.
 name: comment
 

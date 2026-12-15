@@ -72,6 +72,6 @@
  "comment_enabled": true,
  "horizon_note": "Giorni UTC interi coperti da tutte le run entro +120 h (una run delle 12 ne copre 4).",
  "grids_store": "r2",
- "comment_public": false,
- "comment_note": "comment_enabled: il workflow comment genera e controlla il commento di ogni nuova edizione. comment_public: false = periodo nascosto (deciso il 13 dicembre 2026, 5-7 giorni): i commenti restano in data/comments e publish non li porta nel sito."
+ "comment_public": true,
+ "comment_note": "comment_enabled: il workflow comment genera e controlla il commento di ogni nuova edizione. comment_public: true dal 15 dicembre 2026 (decisione del proprietario, periodo nascosto chiuso in anticipo: il sito è ancora un'anteprima non indicizzata): publish porta nel sito il commento dell'edizione, solo se status ok, marcato con l'icona europea AI generated. false = i commenti restano in data/comments."
 }

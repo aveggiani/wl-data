@@ -40,7 +40,7 @@ def main():
     files = publish.projection(ed, FAKE_GRID)
     want = {"src/data/edition.json", "src/data/stats.json", "src/data/points.json", "src/data/places.json",
             "src/data/accordo.json", "src/data/sources.json", "src/data/areas.json", "src/data/pipeline.json",
-            "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json"}
+            "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json", "src/data/comment.json"}
     assert set(files) == want, set(files) ^ want
     head = json.loads(files["src/data/edition.json"])
     assert head["edition"] == ed and head["projection_version"] == publish.PROJECTION_VERSION
@@ -60,6 +60,38 @@ def main():
     assert len(tor) == len(evo["editions"]) and all(len(r) == len(evo["days"]) for r in tor)
     pts = json.loads(files["src/data/points.json"])["points"]["torino"]["tmax"]["m"][m["models"][0]]
     assert tor[-1][:len(m["days"])] == pts  # the last row is the published edition itself
+
+    # the comment: public fields only, and only when it is switched on, accepted and about exactly this edition
+    pipe = real_load("config/pipeline.json")
+    days = [{"day": d, "label": d, "sintesi": {"testo": "Sintesi.", "fatti": ["D0.italia.T"]}, "nota_fissa": None,
+             "aree": [{"area": "sud", "name": "Sud", "fixed": False, "testo": "Asciutto.", "fatti": ["D0.sud.P"]}],
+             "incertezza": None} for d in m["days"]]
+    good = {"schema_version": 1, "edition": ed, "status": "ok", "generated_at": "2026-01-01T00:00:00Z", "model": "x",
+            "facts_sha256": "0" * 64, "links": [{"label": "L", "url": "https://example.org/"}], "errors": [], "days": days}
+
+    def comment_of(c, public=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, publish.ROOT = publish.ROOT, Path(tmp)
+            try:
+                if c is not None:
+                    (Path(tmp) / "data" / "comments").mkdir(parents=True)
+                    (Path(tmp) / "data" / "comments" / f"{ed}.json").write_text(json.dumps(c), encoding="utf-8")
+                return publish.comment(m, {**pipe, "comment_public": public})
+            finally:
+                publish.ROOT = root
+
+    out = comment_of(good)
+    assert out["available"] and [d["day"] for d in out["days"]] == m["days"], out
+    assert out["days"][0]["sintesi"] == "Sintesi." and out["days"][0]["incertezza"] is None
+    assert "fatti" not in json.dumps(out) and "facts_sha256" not in out and "errors" not in out
+    assert comment_of(good, public=False) == {"edition": ed, "available": False, "reason": "hidden"}
+    assert comment_of(None)["reason"] == "missing"
+    assert comment_of({**good, "status": "rejected", "errors": ["x"]})["reason"] == "rejected"
+    assert comment_of({**good, "edition": "19990101_00"})["reason"] == "inconsistent"
+    assert comment_of({**good, "days": days[:-1]})["reason"] == "inconsistent"
+    assert comment_of({"status": "ok", "errors": []})["reason"] == "inconsistent"
+    com = json.loads(files["src/data/comment.json"])
+    assert com["edition"] == ed and isinstance(com["available"], bool)
 
     # same input, same bytes: a second publish changes nothing
     assert publish.projection(ed, FAKE_GRID) == files

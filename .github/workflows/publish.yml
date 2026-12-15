@@ -6,7 +6,9 @@
 # The projection holds no timestamp: publishing the same edition again changes nothing and pushes nothing.
 # When the projection cannot be built (grid missing in R2, fingerprints that do not match) the job ends red, GitHub
 # alerts the owner and the site keeps the previous edition: nothing partial is pushed.
-# The comment stage will sit between ingest-merge and publish (week 6-7); until then the site has no comment.
+# The comment (since 15 Dec 2026, comment_public in config/pipeline.json): a new edition is published at once without
+# a comment; the comment stage then merges data/comments/<edition>.json through ingest-merge, which starts this
+# workflow again and the comment reaches the site. A rejected or missing comment never stops the data.
 name: publish
 
 on:
