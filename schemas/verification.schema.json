@@ -1,0 +1,157 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Verifica di un giorno osservato (data/verification/<giorno>.json)",
+ "description": "Somme degli errori previsione meno osservazione delle temperature minima e massima, per serie di stazioni (fuori città, in città), distanza in giorni dalla run e fonte (modello o media dei modelli); e somme degli errori assoluti della media per classe di accordo. Scritto una volta da scripts/verify.py, mai riscritto.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "method_version",
+  "day",
+  "stations_version",
+  "stations",
+  "editions",
+  "scores",
+  "agreement"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "method_version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "day": {
+   "type": "string",
+   "format": "date"
+  },
+  "stations_version": {
+   "type": "integer"
+  },
+  "stations": {
+   "type": "object",
+   "required": [
+    "fuori",
+    "citta"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "fuori": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "citta": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "editions": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "pattern": "^\\d{8}_(00|12)$"
+   }
+  },
+  "scores": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "series",
+     "var",
+     "lead",
+     "source",
+     "n",
+     "sum",
+     "abs"
+    ],
+    "properties": {
+     "series": {
+      "enum": [
+       "fuori",
+       "citta"
+      ]
+     },
+     "var": {
+      "enum": [
+       "tmin",
+       "tmax"
+      ]
+     },
+     "lead": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "source": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "sum": {
+      "type": "number"
+     },
+     "abs": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "agreement": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "series",
+     "var",
+     "lead",
+     "class",
+     "n",
+     "abs"
+    ],
+    "properties": {
+     "series": {
+      "enum": [
+       "fuori",
+       "citta"
+      ]
+     },
+     "var": {
+      "enum": [
+       "tmin",
+       "tmax"
+      ]
+     },
+     "lead": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "class": {
+      "enum": [
+       "H",
+       "M",
+       "L"
+      ]
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "abs": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+"""Tests of verify.py on a hand-made day: errors, leads, the two series kept apart, agreement classes.
+Usage: python scripts/test_verify.py"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import verify  # noqa: E402
+
+
+def table(days, tmin, tmax, acc="HL"):
+    var = lambda vals: {"m": {"a": vals, "b": [x + 2 if x is not None else None for x in vals]},  # noqa: E731
+                        "mean": [x + 1 if x is not None else None for x in vals], "acc": acc}
+    return {"days": days, "points": {"x": {"tmin": var(tmin), "tmax": var(tmax)}, "y": {"tmin": var(tmin), "tmax": var(tmax)}}}
+
+
+def test_scores():
+    obs = {"x|fuori": {"tmin": 1.0, "tmax": 10.0}, "x|citta": {"tmin": 3.0, "tmax": 10.0}, "y|fuori": {"tmin": None, "tmax": 9.0}}
+    eds = [("20260102_00", table(["2026-01-02", "2026-01-03"], [5.0, 2.0], [9.0, 12.0])),   # day is index 1: lead 1
+           ("20260102_12", table(["2026-01-03", "2026-01-04"], [0.0, 9.0], [10.0, 9.0])),   # index 0, 12 UTC run: lead 1
+           ("20260103_00", table(["2026-01-03"], [1.0], [None], acc="M")),                  # lead 0, no tmax
+           ("20260104_00", table(["2026-01-04"], [1.0], [1.0])),                            # does not cover the day
+           ("20251220_00", table(["2026-01-03"], [1.0], [1.0]))]                            # too old: lead above the maximum
+    out = verify.score_day("2026-01-03", obs, eds)
+    assert out["editions"] == ["20260102_00", "20260102_12", "20260103_00"], out["editions"]
+    row = lambda s, v, lead, src: next(r for r in out["scores"] if (r["series"], r["var"], r["lead"], r["source"]) == (s, v, lead, src))  # noqa: E731
+    r = row("fuori", "tmin", 1, "a")          # x only (y has no tmin): errors 2-1=+1 and 0-1=-1
+    assert (r["n"], r["sum"], r["abs"]) == (2, 0.0, 2.0), r
+    r = row("citta", "tmin", 1, "mean")       # mean 3 and 1 against 3: errors 0 and -2
+    assert (r["n"], r["sum"], r["abs"]) == (2, -2.0, 2.0), r
+    r = row("fuori", "tmax", 1, "b")          # x: 14-10, 12-10; y: 14-9, 12-9
+    assert (r["n"], r["sum"], r["abs"]) == (4, 14.0, 14.0), r
+    assert row("fuori", "tmin", 0, "a")["n"] == 1
+    assert not any(r["var"] == "tmax" and r["lead"] == 0 for r in out["scores"])
+    assert not any(r["series"] == "citta" and r["var"] == "tmax" and r["source"] == "a" and r["n"] != 2 for r in out["scores"])
+    ag = {(a["series"], a["var"], a["lead"], a["class"]): a for a in out["agreement"]}
+    assert ag[("fuori", "tmin", 1, "L")]["n"] == 1 and ag[("fuori", "tmin", 1, "H")]["n"] == 1   # index 1 of "HL", index 0 of "HL"
+    assert ag[("fuori", "tmin", 0, "M")] == {"series": "fuori", "var": "tmin", "lead": 0, "class": "M", "n": 1, "abs": 1.0}
+    assert verify.score_day("2026-01-03", obs, eds) == out   # same input, same output
+
+
+if __name__ == "__main__":
+    test_scores()
+    print("ok test_verify")

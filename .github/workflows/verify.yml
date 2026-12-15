@@ -1,0 +1,69 @@
+# Verification stage (phase 2, started early on 15 Dec 2026 by decision of the owner): for every observed day in
+# wl-raw/observations that has no data/verification/<day>.json yet, compare the forecasts of every edition with the
+# observations (scripts/verify.py) and push the new days on an ingest branch; ingest-merge validates and merges them,
+# then publish carries the aggregate to the site. Deterministic, no model, a few seconds.
+# Chained to obs (which archives the observations after every fetch): most runs find nothing new and stop.
+name: verify
+
+on:
+  workflow_run:
+    workflows: [obs]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: verify
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check out the raw store (read only here)
+        uses: actions/checkout@v7
+        with:
+          repository: aveggiani/wl-raw
+          ref: main
+          path: _raw
+          token: ${{ secrets.WL_PIPELINE_TOKEN }}
+          sparse-checkout: observations
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checks need
+        run: pip install -q jsonschema
+
+      - name: Tests
+        run: python scripts/test_verify.py
+
+      - name: Score the observed days still missing
+        run: python scripts/verify.py --raw _raw --write | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate
+        run: python scripts/validate.py
+
+      - name: Push on an ingest branch
+        env:
+          PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
+        run: |
+          git add -A data/verification
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          days=$(git diff --cached --name-only | sed 's#data/verification/##; s#\.json##' | tr '\n' ' ')
+          b="ingest/verify-$(date -u +%Y%m%d-%H%M%S)"
+          git checkout -q -b "$b"
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" commit -q -m "verification: ${days}"
+          git push -q "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$b"
+          echo "pushed $b (${days})"
