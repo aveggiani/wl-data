@@ -20,6 +20,7 @@ private: only the grid of the edition being published is copied into the site.
                             true and data/comments/<edition>.json exists with status "ok" for exactly these days;
                             otherwise {"edition", "available": false, "reason"}: the site then shows the data alone
 
+  src/data/verification.json  forecasts against observations, aggregated from data/verification (scripts/verify.py)
   src/data/city_comments.json  the automatic texts of the capitals (data/city_comments/<edition>.json): per capital
                             and day {"testo", "fixed"}; same conditions and same fallback as comment.json, with
                             city_comment_public
@@ -118,6 +119,7 @@ def projection(edition, grid_blob):
 
     files["src/data/archive.json"] = dump(archive(edition))
     files["src/data/evolution.json"] = dump(evolution(edition))
+    files["src/data/verification.json"] = dump(verification(m["models"]))
     files["src/data/comment.json"] = dump(comment(m, pipe))
     files["src/data/city_comments.json"] = dump(city_comments(m, pipe, load("config/soglie.json")))
     check(m, files)
@@ -180,6 +182,64 @@ def city_comments(m, pipe, soglie):
                 "cities": cities}
     except (KeyError, TypeError, ValueError, AttributeError):
         return none("inconsistent")
+
+
+def networks():
+    """The networks of the paired stations, for the attribution each one asks for (CC BY 4.0): name and site."""
+    st = load("config/stazioni.json")
+    used = {x["net"] for p in st["points"].values() for x in p.values() if x}
+    out = {}  # two network codes can belong to the same body: one line each
+    for k, n in st["networks"].items():
+        if k in used:
+            out.setdefault(n["attribution"], {"name": n.get("attribution_description") or n["attribution"], "short": n["attribution"], "url": n.get("url")})
+    return sorted(out.values(), key=lambda x: x["name"].lower())
+
+
+VERIFY_LEADS = (1, 2, 3, 4)  # leads pooled in the headline numbers: the same-day forecast and the fifth day are shown apart
+
+
+def verification(models):
+    """Aggregate of data/verification/*.json (sums written by scripts/verify.py) for the page "Chi ci ha preso".
+    bias = mean error (forecast minus observation), mae = mean absolute error, both in deg C; n = comparisons
+    (capital, day, edition). overall and agreement pool the leads of VERIFY_LEADS; by_lead keeps them apart;
+    by_day is the same headline day by day. Sources: the models of the published edition, then "mean"."""
+    files = sorted((ROOT / "data" / "verification").glob("*.json")) if (ROOT / "data" / "verification").is_dir() else []
+    if not files:
+        return {"available": False}
+    days = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    sources = [*models, "mean"]
+
+    def cell(n, s, a):
+        return {"n": n, "bias": round(s / n, 2), "mae": round(a / n, 2)} if n else None
+
+    def table(rows, keep):
+        acc = {}
+        for r in rows:
+            if keep(r) and r["source"] in sources:
+                x = acc.setdefault((r["series"], r["var"], r["source"]), [0, 0.0, 0.0])
+                x[0] += r["n"]; x[1] += r["sum"]; x[2] += r["abs"]
+        return {s: {v: {src: cell(*acc.get((s, v, src), (0, 0, 0))) for src in sources} for v in ("tmin", "tmax")} for s in ("fuori", "citta")}
+
+    every = [r for d in days for r in d["scores"]]
+    pooled = lambda r: r["lead"] in VERIFY_LEADS  # noqa: E731
+    leads = sorted({r["lead"] for r in every})
+    agree = {}
+    for d in days:
+        for r in d["agreement"]:
+            if r["lead"] in VERIFY_LEADS:
+                x = agree.setdefault((r["series"], r["var"], r["class"]), [0, 0.0])
+                x[0] += r["n"]; x[1] += r["abs"]
+    return {
+        "available": True, "method_version": max(d["method_version"] for d in days), "first_day": days[0]["day"], "last_day": days[-1]["day"],
+        "days": len(days), "pooled_leads": list(VERIFY_LEADS), "sources": sources,
+        "stations": {s: round(sum(d["stations"][s] for d in days) / len(days)) for s in ("fuori", "citta")},
+        "networks": networks(),
+        "overall": table(every, pooled),
+        "by_lead": [{"lead": k, **table(every, lambda r, k=k: r["lead"] == k)} for k in leads],
+        "by_day": [{"day": d["day"], **table(d["scores"], pooled)} for d in days],
+        "agreement": {s: {v: {c: ({"n": agree[(s, v, c)][0], "mae": round(agree[(s, v, c)][1] / agree[(s, v, c)][0], 2)} if (s, v, c) in agree else None)
+                              for c in ("H", "M", "L")} for v in ("tmin", "tmax")} for s in ("fuori", "citta")},
+    }
 
 
 def editions_up_to(edition):
@@ -246,7 +306,23 @@ def evolution(edition):
                 pm[mod] = rows
             pv[v] = pm
         pts[pid] = pv
-    return {"editions": eds, "days": days, "variables": variables, "models": models, "points": pts}
+    # the same history for Italy and the macro-areas (means over the capitals, from the stats of each edition):
+    # the last edition alone is the forecast of the coming days model by model, the whole list is how it changed
+    stats = [load(em["files"]["stats"]["path"])["areas"] for em in metas]
+    areas = {}
+    for aid in stats[-1]:
+        av = {}
+        for v in variables:
+            am = {}
+            for mod in models:
+                rows = []
+                for em, st in zip(metas, stats):
+                    by_day = {d["day"]: d for d in st.get(aid, {}).get("days", [])}
+                    rows.append([by_day.get(d, {}).get(v, {}).get("models", {}).get(mod) for d in days])
+                am[mod] = rows
+            av[v] = am
+        areas[aid] = av
+    return {"editions": eds, "days": days, "variables": variables, "models": models, "points": pts, "areas": areas}
 
 
 def check(m, files):

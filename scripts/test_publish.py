@@ -41,7 +41,7 @@ def main():
     want = {"src/data/edition.json", "src/data/stats.json", "src/data/points.json", "src/data/places.json",
             "src/data/accordo.json", "src/data/sources.json", "src/data/areas.json", "src/data/pipeline.json",
             "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json", "src/data/comment.json",
-            "src/data/city_comments.json"}
+            "src/data/city_comments.json", "src/data/verification.json"}
     assert set(files) == want, set(files) ^ want
     head = json.loads(files["src/data/edition.json"])
     assert head["edition"] == ed and head["projection_version"] == publish.PROJECTION_VERSION
@@ -119,6 +119,21 @@ def main():
     assert city_of({**cgood, "status": "rejected"})["reason"] == "rejected"
     assert city_of({**cgood, "days": m["days"][:-1]})["reason"] == "inconsistent"
     assert city_of({**cgood, "cities": {"torino": row[:-1]}})["reason"] == "inconsistent"
+
+    # areas in the evolution: the last edition holds the values of the stats of the published edition
+    evo = json.loads(files["src/data/evolution.json"])
+    st = real_load(m["files"]["stats"]["path"])["areas"]
+    assert set(evo["areas"]) == set(st)
+    mod = m["models"][0]
+    assert evo["areas"]["italia"]["tmax"][mod][-1][evo["days"].index(m["days"][0])] == st["italia"]["days"][0]["tmax"]["models"][mod]
+    # verification: counts add up across the tables
+    ver = json.loads(files["src/data/verification.json"])
+    if ver["available"]:
+        o = ver["overall"]["fuori"]["tmin"]["mean"]
+        assert o["n"] == sum(d["fuori"]["tmin"]["mean"]["n"] for d in ver["by_day"] if d["fuori"]["tmin"]["mean"])
+        assert o["n"] == sum(x["fuori"]["tmin"]["mean"]["n"] for x in ver["by_lead"] if x["lead"] in ver["pooled_leads"])
+        assert o["n"] == sum(c["n"] for c in ver["agreement"]["fuori"]["tmin"].values() if c)
+        assert ver["sources"][-1] == "mean" and o["mae"] >= abs(o["bias"])
 
     # same input, same bytes: a second publish changes nothing
     assert publish.projection(ed, FAKE_GRID) == files
