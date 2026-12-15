@@ -29,7 +29,7 @@ def layer1():
         data[name] = load(rel)
         for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data[name]):
             errors.append(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}")
-    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "observations"):  # contracts: check the schemas themselves
+    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "observations"):  # contracts: check the schemas themselves
         Draft202012Validator.check_schema(load(f"schemas/{extra}.schema.json"))
     return data
 
@@ -180,6 +180,16 @@ def layer3(d):
         errors.extend(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}" for e in comment_v.iter_errors(c))
         if f.stem not in editions or c.get("edition") != f.stem:
             errors.append(f"{rel}: no edition with this id")
+    city_v = Draft202012Validator(load("schemas/city-comment.schema.json"), format_checker=FormatChecker())
+    for f in sorted((data / "city_comments").glob("*.json")) if (data / "city_comments").is_dir() else []:
+        rel = f"data/city_comments/{f.name}"
+        c = load(rel)
+        errs = [f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}" for e in city_v.iter_errors(c)]
+        errors.extend(errs[:20])
+        if f.stem not in editions or c.get("edition") != f.stem:
+            errors.append(f"{rel}: no edition with this id")
+        elif not errs and any(len(days) != len(c["days"]) for days in c["cities"].values()):
+            errors.append(f"{rel}: a capital without one entry per day")
     return len(editions)
 
 

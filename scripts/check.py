@@ -166,7 +166,7 @@ def check(facts, draft):
     return errors
 
 
-def assemble(facts, draft, errors, model):
+def assemble(facts, draft, errors, model, usage=None):
     soglie = load("config/soglie.json")
     ok = not errors
     days = []
@@ -190,7 +190,7 @@ def assemble(facts, draft, errors, model):
             "lexicon_version": facts["lexicon_version"], "thresholds_version": facts["thresholds_version"],
             "facts_sha256": hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
             "prompt_sha256": hashlib.sha256((ROOT / "prompts/comment.md").read_bytes()).hexdigest(),
-            "links": soglie["links"], "errors": errors, "days": days}
+            "links": soglie["links"], "errors": errors, "days": days, **({"usage": usage} if usage else {})}
 
 
 def main():
@@ -208,7 +208,11 @@ def main():
         draft, errors = {}, ["il modello non ha scritto comment.json"]
     except json.JSONDecodeError as e:
         draft, errors = {}, [f"comment.json non è JSON valido: {e}"]
-    out = assemble(facts, draft, errors, a.model)
+    try:  # token use of the run (scripts/usage.py), when the workflow measured it
+        usage = json.loads((w / "usage.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        usage = None
+    out = assemble(facts, draft, errors, a.model, usage)
     if a.write:
         p = ROOT / "data/comments" / f"{facts['edition']}.json"
         p.parent.mkdir(parents=True, exist_ok=True)

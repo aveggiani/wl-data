@@ -40,7 +40,8 @@ def main():
     files = publish.projection(ed, FAKE_GRID)
     want = {"src/data/edition.json", "src/data/stats.json", "src/data/points.json", "src/data/places.json",
             "src/data/accordo.json", "src/data/sources.json", "src/data/areas.json", "src/data/pipeline.json",
-            "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json", "src/data/comment.json"}
+            "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json", "src/data/comment.json",
+            "src/data/city_comments.json"}
     assert set(files) == want, set(files) ^ want
     head = json.loads(files["src/data/edition.json"])
     assert head["edition"] == ed and head["projection_version"] == publish.PROJECTION_VERSION
@@ -92,6 +93,32 @@ def main():
     assert comment_of({"status": "ok", "errors": []})["reason"] == "inconsistent"
     com = json.loads(files["src/data/comment.json"])
     assert com["edition"] == ed and isinstance(com["available"], bool)
+
+    # the texts of the capitals: same conditions
+    row = [{"testo": "Asciutto.", "fixed": False}] * len(m["days"])
+    cgood = {"edition": ed, "status": "ok", "generated_at": "2026-01-01T00:00:00Z", "model": "x", "days": m["days"],
+             "usage": [{"available": False}], "errors": ["x"], "cities": {"torino": row}}
+
+    soglie = real_load("config/soglie.json")
+
+    def city_of(c, public=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, publish.ROOT = publish.ROOT, Path(tmp)
+            try:
+                if c is not None:
+                    (Path(tmp) / "data" / "city_comments").mkdir(parents=True)
+                    (Path(tmp) / "data" / "city_comments" / f"{ed}.json").write_text(json.dumps(c), encoding="utf-8")
+                return publish.city_comments(m, {**pipe, "city_comment_public": public}, soglie)
+            finally:
+                publish.ROOT = root
+
+    out = city_of(cgood)
+    assert out["available"] and out["cities"]["torino"] == row and "usage" not in out and "errors" not in out
+    assert out["fixed_text"] and out["links"]
+    assert city_of(cgood, public=False)["reason"] == "hidden" and city_of(None)["reason"] == "missing"
+    assert city_of({**cgood, "status": "rejected"})["reason"] == "rejected"
+    assert city_of({**cgood, "days": m["days"][:-1]})["reason"] == "inconsistent"
+    assert city_of({**cgood, "cities": {"torino": row[:-1]}})["reason"] == "inconsistent"
 
     # same input, same bytes: a second publish changes nothing
     assert publish.projection(ed, FAKE_GRID) == files

@@ -19,7 +19,11 @@ private: only the grid of the edition being published is copied into the site.
                             true and data/comments/<edition>.json exists with status "ok" for exactly these days;
                             otherwise {"edition", "available": false, "reason"}: the site then shows the data alone
 
-The output depends only on the edition, its comment and the configuration (no timestamps of its own), so publishing
+  src/data/city_comments.json  the automatic texts of the capitals (data/city_comments/<edition>.json): per capital
+                            and day {"testo", "fixed"}; same conditions and same fallback as comment.json, with
+                            city_comment_public
+
+The output depends only on the edition, its comments and the configuration (no timestamps of its own), so publishing
 the same edition twice changes nothing in wl-site and the workflow pushes nothing. A new edition is published first
 without a comment; when the comment stage has merged its file, publish runs again and adds it.
 
@@ -34,7 +38,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION_VERSION = 3  # 2: archive.json and evolution.json (2026-12-10); 3: comment.json (2026-12-15)
+PROJECTION_VERSION = 4  # 2: archive.json, evolution.json (2026-12-10); 3: comment.json, 4: city_comments.json (2026-12-15)
 EVOLUTION_DAYS_BACK = 6  # editions of the last N days before the published one go into evolution.json
 CLASS = {"high": "H", "medium": "M", "low": "L"}
 PLACE_FIELDS = ("id", "name", "province", "region", "area", "lat", "lon", "elevation_m", "population")
@@ -107,6 +111,7 @@ def projection(edition, grid_blob):
     files["src/data/archive.json"] = dump(archive(edition))
     files["src/data/evolution.json"] = dump(evolution(edition))
     files["src/data/comment.json"] = dump(comment(m, pipe))
+    files["src/data/city_comments.json"] = dump(city_comments(m, pipe, load("config/soglie.json")))
     check(m, files)
     return files
 
@@ -139,6 +144,33 @@ def comment(m, pipe):
         return {"edition": ed, "available": True, "generated_at": c["generated_at"], "model": c["model"],
                 "links": [{"label": x["label"], "url": x["url"]} for x in c["links"]], "days": days}
     except (KeyError, TypeError, ValueError):
+        return none("inconsistent")
+
+
+def city_comments(m, pipe, soglie):
+    """Public part of the texts of the capitals, or the reason why there are none. Never an error (see comment)."""
+    ed = m["edition"]
+
+    def none(reason):
+        return {"edition": ed, "available": False, "reason": reason}
+
+    if not pipe.get("city_comment_public"):
+        return none("hidden")
+    path = ROOT / "data" / "city_comments" / f"{ed}.json"
+    if not path.exists():
+        return none("missing")
+    try:
+        c = json.loads(path.read_text(encoding="utf-8"))
+        if c["status"] != "ok":
+            return none("rejected")
+        if c["edition"] != ed or c["days"] != m["days"] or any(len(v) != len(m["days"]) for v in c["cities"].values()):
+            return none("inconsistent")
+        cities = {pid: [{"testo": d["testo"], "fixed": bool(d["fixed"])} for d in days] for pid, days in sorted(c["cities"].items())}
+        return {"edition": ed, "available": True, "generated_at": c["generated_at"], "model": c["model"],
+                "fixed_text": soglie["fixed_text"],  # shown on the days the model does not comment
+                "links": [{"label": x["label"], "url": x["url"]} for x in soglie["links"]],
+                "cities": cities}
+    except (KeyError, TypeError, ValueError, AttributeError):
         return none("inconsistent")
 
 
@@ -268,6 +300,8 @@ def main():
     changed = write(a.site, files)
     com = json.loads(files["src/data/comment.json"])
     print("comment: " + ("published" if com["available"] else f"none ({com['reason']})"))
+    com = json.loads(files["src/data/city_comments.json"])
+    print("city comments: " + ("published" if com["available"] else f"none ({com['reason']})"))
     print(f"edition {edition} ({m['status']}, {len(m['models'])} models): "
           + (f"{len(changed)} file(s) changed: {', '.join(changed)}" if changed else "no change"))
 

@@ -1,0 +1,173 @@
+# City comment stage: one short automatic text per capital and day of the newest edition (trial started on 15 Dec 2026
+# by decision of the owner, to measure the token use at regime). Same contract as the comment stage (comment.yml):
+# facts computed in code (scripts/facts_city.py), the model writes only from them, a program checks every text
+# (scripts/check_city.py). Differences: one run of the model per macro-area, so a failed run loses one area only;
+# a text that fails the check is dropped alone; the token use of each run is stored with the texts (scripts/usage.py).
+#
+# Chained to ingest-merge when it merged an ingest/process-* branch (a new edition), like comment: the two run side by
+# side and each pushes its own ingest branch; after each merge publish runs again and the site gets what is ready.
+# Also on a push that changes the prompt or the scripts (the newest edition is written again: that is how a new
+# prompt is tried), and by hand. Nothing waits for the owner: without texts the city pages show the data alone.
+# Switches in config/pipeline.json: city_comment_enabled (this workflow), city_comment_public (publish).
+name: comment-city
+
+on:
+  workflow_run:
+    workflows: [ingest-merge]
+    types: [completed]
+    branches: ['ingest/process-**']
+  push:
+    branches: [main]
+    paths: ['prompts/comment-city.md', 'scripts/facts_city.py', 'scripts/check_city.py', '.github/workflows/comment-city.yml']
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'Edition id AAAAMMGG_HH (empty = newest edition)'
+        required: false
+        default: ''
+
+concurrency:
+  group: comment-city
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  comment-city:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checks need
+        run: pip install -q jsonschema
+
+      - name: Tests of facts, check and usage
+        run: python scripts/test_city.py
+
+      - name: Facts of the edition
+        id: facts
+        env:
+          ONLY: ${{ inputs.edition }}
+          EVENT: ${{ github.event_name }}
+          HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          enabled=$(python -c 'import json; print(str(json.load(open("config/pipeline.json")).get("city_comment_enabled", False)).lower())')
+          if [ "$enabled" != "true" ]; then echo "city comment disabled in config/pipeline.json"; echo "edition=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$ONLY" ]; then out=$(python scripts/facts_city.py --edition "$ONLY" --out _work/city)
+          elif [ "$EVENT" = "workflow_run" ]; then out=$(python scripts/facts_city.py --out _work/city)
+          else out=$(python scripts/facts_city.py --force --out _work/city); fi
+          echo "$out" | tee -a "$GITHUB_OUTPUT"
+          model=$(python -c 'import json; m=json.load(open("config/pipeline.json"))["model"].strip(); assert m; print(m)')
+          echo "model=$model" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_TOKEN" = "true" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "::warning::secret CLAUDE_CODE_OAUTH_TOKEN not set, no city comment"; fi
+
+      - name: Claude writes nord-ovest
+        id: c_nord_ovest
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        continue-on-error: true   # a failed run leaves no file: check_city.py then drops this area only
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/city/task-nord-ovest.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of nord-ovest
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.c_nord_ovest.outputs.execution_file }}" --out _work/city/usage-nord-ovest.json --label nord-ovest
+
+      - name: Claude writes nord-est
+        id: c_nord_est
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        continue-on-error: true   # a failed run leaves no file: check_city.py then drops this area only
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/city/task-nord-est.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of nord-est
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.c_nord_est.outputs.execution_file }}" --out _work/city/usage-nord-est.json --label nord-est
+
+      - name: Claude writes centro
+        id: c_centro
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        continue-on-error: true   # a failed run leaves no file: check_city.py then drops this area only
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/city/task-centro.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of centro
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.c_centro.outputs.execution_file }}" --out _work/city/usage-centro.json --label centro
+
+      - name: Claude writes sud
+        id: c_sud
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        continue-on-error: true   # a failed run leaves no file: check_city.py then drops this area only
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/city/task-sud.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of sud
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.c_sud.outputs.execution_file }}" --out _work/city/usage-sud.json --label sud
+
+      - name: Claude writes isole
+        id: c_isole
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        continue-on-error: true   # a failed run leaves no file: check_city.py then drops this area only
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/city/task-isole.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of isole
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.c_isole.outputs.execution_file }}" --out _work/city/usage-isole.json --label isole
+
+      - name: Check every text and assemble
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/check_city.py --work _work/city --model "${{ steps.facts.outputs.model }}" --write | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/validate.py
+
+      - name: Push on an ingest branch
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        env:
+          PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
+          ED: ${{ steps.facts.outputs.edition }}
+        run: |
+          git add -A data/city_comments
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          status=$(python -c "import json; c=json.load(open('data/city_comments/${ED}.json')); n=c['counts']; print(f\"{c['status']}, {n['ok']} of {n['texts']}\")")
+          b="ingest/city-${ED}-$(date -u +%Y%m%d-%H%M%S)"
+          git checkout -q -b "$b"
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" commit -q -m "city comment: ${ED} (${status})"
+          git push -q "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$b"
+          echo "pushed $b (${status})"

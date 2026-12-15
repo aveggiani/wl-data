@@ -148,6 +148,15 @@
   },
   "comment_note": {
    "type": "string"
+  },
+  "city_comment_enabled": {
+   "type": "boolean"
+  },
+  "city_comment_public": {
+   "type": "boolean"
+  },
+  "city_comment_note": {
+   "type": "string"
   }
  }
 }

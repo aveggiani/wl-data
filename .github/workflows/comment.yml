@@ -77,6 +77,7 @@ jobs:
           echo "::warning::secret CLAUDE_CODE_OAUTH_TOKEN not set, no comment for ${{ steps.facts.outputs.edition }}"
 
       - name: Claude writes the comment
+        id: claude
         if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
         continue-on-error: true   # a failed run leaves no comment.json: check.py then stores a rejected comment
         uses: anthropics/claude-code-action@v1
@@ -85,6 +86,10 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: "Follow the instructions in _work/task.md exactly."
           claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of the run
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.claude.outputs.execution_file }}" --out _work/usage.json
 
       - name: Check and assemble
         id: check
