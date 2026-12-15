@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Pioggia e vento osservati in un giorno UTC (wl-raw/observations_pw/<AAAA-MM-GG>.json.gz, compresso con gzip)",
+ "description": "Scritto da scripts/fetch_obs.py dal 15 dicembre 2026, accanto al file delle temperature dello stesso giorno. Per ogni stazione abbinata: pioggia del giorno in mm (null se la copertura degli intervalli è sotto la soglia), periodo di accumulo usato in secondi, copertura, totale di ogni ora; vento a 10 m in km/h come massimo delle letture agli otto istanti delle previsioni (null se ne mancano più di uno), le otto letture, e il massimo di tutte le letture del giorno.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "day",
+  "fetched_at",
+  "source",
+  "stations_version",
+  "rule",
+  "stations"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "day": {
+   "type": "string",
+   "format": "date"
+  },
+  "fetched_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "source": {
+   "type": "string"
+  },
+  "stations_version": {
+   "type": "integer"
+  },
+  "rule": {
+   "type": "string"
+  },
+  "stations": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "net",
+     "lat",
+     "lon",
+     "prec",
+     "prec_period_s",
+     "prec_cover",
+     "prec_hours",
+     "prec_dropped",
+     "wind",
+     "wind_instants",
+     "wind_max_all"
+    ],
+    "properties": {
+     "net": {
+      "type": "string"
+     },
+     "lat": {
+      "type": "number"
+     },
+     "lon": {
+      "type": "number"
+     },
+     "prec": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "prec_period_s": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "prec_cover": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     },
+     "prec_hours": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "minItems": 24,
+      "maxItems": 24,
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "prec_dropped": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "wind": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "wind_instants": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "wind_max_all": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -36,7 +36,9 @@ jobs:
           ref: main
           path: _raw
           token: ${{ secrets.WL_PIPELINE_TOKEN }}
-          sparse-checkout: observations
+          sparse-checkout: |
+            observations
+            observations_pw
           persist-credentials: false
 
       - uses: actions/setup-python@v7
@@ -59,9 +61,9 @@ jobs:
         env:
           PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
         run: |
-          git add -A data/verification
+          git add -A data/verification data/verification_pw
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          days=$(git diff --cached --name-only | sed 's#data/verification/##; s#\.json##' | tr '\n' ' ')
+          days=$(git diff --cached --name-only | sed 's#data/verification##; s#^_pw/#pw:#; s#^/##; s#\.json##' | tr '\n' ' ')
           b="ingest/verify-$(date -u +%Y%m%d-%H%M%S)"
           git checkout -q -b "$b"
           git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" commit -q -m "verification: ${days}"

@@ -38,6 +38,20 @@ def test_scores():
     assert verify.score_day("2026-01-03", obs, eds) == out   # same input, same output
 
 
+def test_rain():
+    var = lambda vals: {"m": {"a": vals}, "mean": vals, "acc": "H" * len(vals)}  # noqa: E731
+    tab = {"days": ["2026-01-03"], "points": {"x": {"prec": var([5.0]), "wind": var([20.0])}, "y": {"prec": var([0.2]), "wind": var([10.0])},
+                                              "z": {"prec": var([3.0])}, "w": {"prec": var([0.0])}}}
+    obs = {"x|fuori": {"prec": 2.0, "wind": 15.0}, "y|fuori": {"prec": 4.0, "wind": None}, "z|fuori": {"prec": 0.0}, "w|fuori": {"prec": 0.4}}
+    out = verify.score_day("2026-01-03", obs, [("20260103_00", tab)], verify.VARS_PW)
+    r = next(x for x in out["scores"] if x["var"] == "prec" and x["source"] == "a")
+    assert (r["n"], r["hit"], r["miss"], r["fa"], r["cn"]) == (4, 1, 1, 1, 1), r   # x hit, y miss, z false alarm, w dry
+    assert r["sum"] == round(3.0 - 3.8 + 3.0 - 0.4, 2) and r["abs"] == 10.2
+    w = next(x for x in out["scores"] if x["var"] == "wind" and x["source"] == "mean")
+    assert (w["n"], w["sum"]) == (1, 5.0) and "hit" not in w
+
+
 if __name__ == "__main__":
     test_scores()
+    test_rain()
     print("ok test_verify")

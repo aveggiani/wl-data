@@ -12,6 +12,8 @@ The file keeps sums, not means, so that any period can be aggregated exactly lat
   agreement  one row per series, variable, lead and agreement class of that capital and day (H, M, L): n and sum of
              absolute errors of the mean of the models. It is what tells whether the agreement index separates good
              days from bad ones (gate G2).
+Rain and wind (since 15 Dec 2026) are scored the same way from wl-raw/observations_pw into data/verification_pw/<day>.json:
+rain as the total of the day in mm, wind as the daily maximum of the readings at the eight instants of the forecasts.
 A day is written once and never rewritten (the observations are immutable; so are the editions). No timestamps:
 the same inputs give the same bytes.
 Usage: python scripts/verify.py --raw _raw [--day AAAA-MM-GG] [--write]
@@ -26,11 +28,15 @@ ROOT = Path(__file__).resolve().parents[1]
 METHOD_VERSION = 1
 SERIES = ("fuori", "citta")
 VARS = ("tmin", "tmax")
+VARS_PW = ("prec", "wind")   # since 15 Dec 2026, from wl-raw/observations_pw, in data/verification_pw
+WET_MM = 1.0                 # a day counts as wet from 1 mm, the same limit as the "asciutto" class of the site
 MAX_LEAD = 5
 
 
-def score_day(day, obs, editions):
-    """obs: {"<point>|<series>": {"tmin", "tmax"}}; editions: [(edition id, points table {"days", "points"})]."""
+def score_day(day, obs, editions, variables=VARS):
+    """obs: {"<point>|<series>": {variable: value}}; editions: [(edition id, points table {"days", "points"})].
+    For rain each score row also counts wet/dry outcomes at WET_MM: hit (forecast and observed), miss (observed
+    only), fa (forecast only, false alarm), cn (neither)."""
     scores, agree, used = {}, {}, []
     d = date.fromisoformat(day)
     for ed, tab in editions:
@@ -46,45 +52,53 @@ def score_day(day, obs, editions):
                 o = obs.get(f"{pid}|{s}")
                 if not o:
                     continue
-                for v in VARS:
+                for v in variables:
                     if o.get(v) is None or v not in e:
                         continue
                     vals = {m: x[k] for m, x in e[v]["m"].items() if x[k] is not None}
                     if e[v]["mean"][k] is not None:
                         vals["mean"] = e[v]["mean"][k]
                     for src, val in vals.items():
-                        r = scores.setdefault((s, v, lead, src), [0, 0.0, 0.0])
+                        r = scores.setdefault((s, v, lead, src), [0, 0.0, 0.0, 0, 0, 0, 0])
                         err = val - o[v]
                         r[0] += 1; r[1] += err; r[2] += abs(err)
+                        if v == "prec":
+                            r[3 + (0 if val >= WET_MM and o[v] >= WET_MM else 1 if o[v] >= WET_MM else 2 if val >= WET_MM else 3)] += 1
                     c = e[v].get("acc", "")[k:k + 1]
                     if c in ("H", "M", "L") and "mean" in vals:
                         a = agree.setdefault((s, v, lead, c), [0, 0.0])
                         a[0] += 1; a[1] += abs(vals["mean"] - o[v])
     return {
         "editions": sorted(used),
-        "scores": [{"series": s, "var": v, "lead": lead, "source": src, "n": r[0], "sum": round(r[1], 2), "abs": round(r[2], 2)}
+        "scores": [{"series": s, "var": v, "lead": lead, "source": src, "n": r[0], "sum": round(r[1], 2), "abs": round(r[2], 2),
+                    **({"hit": r[3], "miss": r[4], "fa": r[5], "cn": r[6]} if v == "prec" else {})}
                    for (s, v, lead, src), r in sorted(scores.items())],
         "agreement": [{"series": s, "var": v, "lead": lead, "class": c, "n": a[0], "abs": round(a[1], 2)}
                       for (s, v, lead, c), a in sorted(agree.items())],
     }
 
 
-def load_obs(path):
+def load_obs(path, variables):
     o = json.loads(gzip.open(path).read())
-    return o, {k: x for k, x in o["stations"].items() if x.get("tmin") is not None and x.get("tmax") is not None}
+    return o, {k: x for k, x in o["stations"].items() if any(x.get(v) is not None for v in variables)}
 
 
-def build(day, raw):
-    meta, obs = load_obs(Path(raw) / "observations" / f"{day}.json.gz")
+def build(day, raw, kind="t"):
+    """kind "t": temperatures from observations/; "pw": rain and wind from observations_pw/."""
+    variables, folder = (VARS, "observations") if kind == "t" else (VARS_PW, "observations_pw")
+    meta, obs = load_obs(Path(raw) / folder / f"{day}.json.gz", variables)
     eds = []
     for p in sorted((ROOT / "data/points").glob("*.json")):
         if p.stem[:8] <= day.replace("-", ""):  # a run of a later date cannot have forecast this day
             tab = json.loads(p.read_text(encoding="utf-8"))
             if day in tab["days"]:
                 eds.append((p.stem, tab))
-    out = score_day(day, obs, eds)
+    out = score_day(day, obs, eds, variables)
+    count = lambda s, vs: sum(1 for k, x in obs.items() if k.endswith("|" + s) and all(x.get(v) is not None for v in vs))  # noqa: E731
+    stations = ({s: count(s, VARS) for s in SERIES} if kind == "t"
+                else {s: {v: count(s, (v,)) for v in VARS_PW} for s in SERIES})
     return {"schema_version": 1, "method_version": METHOD_VERSION, "day": day, "stations_version": meta["stations_version"],
-            "stations": {s: sum(1 for k in obs if k.endswith("|" + s)) for s in SERIES}, **out}
+            "stations": stations, **out}
 
 
 def main():
@@ -93,23 +107,24 @@ def main():
     ap.add_argument("--day")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    out_dir = ROOT / "data/verification"
-    days = [a.day] if a.day else sorted(p.name[:10] for p in (Path(a.raw) / "observations").glob("*.json.gz"))
     new = 0
-    for day in days:
-        target = out_dir / f"{day}.json"
-        if target.exists() and not a.day:
-            continue
-        v = build(day, a.raw)
-        if not v["editions"]:
-            print(f"{day}: no edition forecast this day, skipped")
-            continue
-        n = sum(r["n"] for r in v["scores"] if r["source"] == "mean")
-        print(f"{day}: {len(v['editions'])} editions, {v['stations']['fuori']} stations out of town, {v['stations']['citta']} in town, {n} comparisons")
-        if a.write and not target.exists():
-            out_dir.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-            new += 1
+    for kind, folder, out_name in (("t", "observations", "verification"), ("pw", "observations_pw", "verification_pw")):
+        out_dir, src = ROOT / "data" / out_name, Path(a.raw) / folder
+        days = [a.day] if a.day else sorted(p.name[:10] for p in src.glob("*.json.gz")) if src.is_dir() else []
+        for day in days:
+            target = out_dir / f"{day}.json"
+            if (target.exists() and not a.day) or not (src / f"{day}.json.gz").exists():
+                continue
+            v = build(day, a.raw, kind)
+            if not v["editions"]:
+                print(f"{day} ({out_name}): no edition forecast this day, skipped")
+                continue
+            n = sum(r["n"] for r in v["scores"] if r["source"] == "mean")
+            print(f"{day} ({out_name}): {len(v['editions'])} editions, stations {json.dumps(v['stations'])}, {n} comparisons")
+            if a.write and not target.exists():
+                out_dir.mkdir(parents=True, exist_ok=True)
+                target.write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+                new += 1
     print(f"new={new}")
 
 

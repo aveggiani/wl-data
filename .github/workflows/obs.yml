@@ -54,9 +54,9 @@ jobs:
       - name: Push the raw store
         working-directory: _raw
         run: |
-          git add -A observations
+          git add -A observations observations_pw
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          days=$(git diff --cached --name-only | sed 's#observations/##; s#\.json\.gz##' | tr '\n' ' ')
+          days=$(git diff --cached --name-only | sed 's#^observations##; s#^_pw/#pw:#; s#^/##; s#\.json\.gz##' | tr '\n' ' ')
           git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
             commit -q -m "observations: ${days}($(date -u +%Y-%m-%dT%H:%MZ))"
           for i in 1 2 3; do

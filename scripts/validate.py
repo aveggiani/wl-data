@@ -29,7 +29,7 @@ def layer1():
         data[name] = load(rel)
         for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data[name]):
             errors.append(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}")
-    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "verification", "observations"):  # contracts: check the schemas themselves
+    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "verification", "observations", "observations-pw"):  # contracts: check the schemas themselves
         Draft202012Validator.check_schema(load(f"schemas/{extra}.schema.json"))
     return data
 
@@ -181,8 +181,8 @@ def layer3(d):
         if f.stem not in editions or c.get("edition") != f.stem:
             errors.append(f"{rel}: no edition with this id")
     ver_v = Draft202012Validator(load("schemas/verification.schema.json"), format_checker=FormatChecker())
-    for f in sorted((data / "verification").glob("*.json")) if (data / "verification").is_dir() else []:
-        rel = f"data/verification/{f.name}"
+    for f in sorted(x for d in ("verification", "verification_pw") if (data / d).is_dir() for x in (data / d).glob("*.json")):
+        rel = f"data/{f.parent.name}/{f.name}"
         c = load(rel)
         errs = [f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}" for e in ver_v.iter_errors(c)]
         errors.extend(errs[:20])
