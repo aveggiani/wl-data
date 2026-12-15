@@ -6,8 +6,9 @@
 #
 # Chained to ingest-merge when it merged an ingest/process-* branch (a new edition), like comment: the two run side by
 # side and each pushes its own ingest branch; after each merge publish runs again and the site gets what is ready.
-# Also on a push that changes the prompt or the scripts (the newest edition is written again: that is how a new
-# prompt is tried), and by hand. Nothing waits for the owner: without texts the city pages show the data alone.
+# Also by hand: then the newest edition (or the one given) is written again, which is how a new prompt is tried.
+# Not on push: claude-code-action refuses the push event (tried on 15 Dec 2026, "Unsupported event type: push").
+# Nothing waits for the owner: without texts the city pages show the data alone.
 # Switches in config/pipeline.json: city_comment_enabled (this workflow), city_comment_public (publish).
 name: comment-city
 
@@ -16,9 +17,6 @@ on:
     workflows: [ingest-merge]
     types: [completed]
     branches: ['ingest/process-**']
-  push:
-    branches: [main]
-    paths: ['prompts/comment-city.md', 'scripts/facts_city.py', 'scripts/check_city.py', '.github/workflows/comment-city.yml']
   workflow_dispatch:
     inputs:
       edition:
