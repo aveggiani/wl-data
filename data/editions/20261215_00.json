@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "edition": "20261215_00",
+ "status": "complete",
+ "models": [
+  "ecmwf-ifs",
+  "noaa-gfs",
+  "dwd-icon-eu"
+ ],
+ "missing_models": [],
+ "days": [
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-19"
+ ],
+ "value_kind": "corrected",
+ "point_method_version": 1,
+ "agreement_version": 2,
+ "created_at": "2026-12-15T11:26:33Z",
+ "runs": {
+  "ecmwf-ifs": {
+   "run": "20261215_00",
+   "fetched_at": "2026-12-15T11:25:56Z",
+   "points_sha256": "10961b7b3313fbd2db962d93aae48aebe3b6a7916176773a763882b9d0b1c1ee",
+   "grids_sha256": "4922741a6663e07841705624c23818b2ead2a808a00eb0dc579fd90c67e80ee3",
+   "grid_step_deg": 0.25
+  },
+  "noaa-gfs": {
+   "run": "20261215_00",
+   "fetched_at": "2026-12-15T05:23:55Z",
+   "points_sha256": "b22d734c0e998ea6b520af678d97d0b212c13dced8603237593e4773e233ca08",
+   "grids_sha256": "a37a2849ae95b731ea621356d34ba89327a3f99e04a1b7e83e8bc310db532bbb",
+   "grid_step_deg": 0.25
+  },
+  "dwd-icon-eu": {
+   "run": "20261215_00",
+   "fetched_at": "2026-12-15T05:24:46Z",
+   "points_sha256": "cbb73455e377df829271a391c48d0413e47572a2f79b894012100ab7df3d7e3c",
+   "grids_sha256": "f472e7636dad6ff5fcb2112ebdab5094469b4ce38c3fa17ae1f0148c2bbcf1d4",
+   "grid_step_deg": 0.0625
+  }
+ },
+ "points": 112,
+ "missing_points": [],
+ "grids": {
+  "store": "r2",
+  "key": "editions/20261215_00/grids.i16.gz",
+  "grid": {
+   "lat0": 36.0,
+   "lon0": 6.0,
+   "step_deg": 0.25,
+   "nlat": 47,
+   "nlon": 53
+  },
+  "layers": [
+   "mean",
+   "spread",
+   "acc"
+  ],
+  "variables": [
+   "tmin",
+   "tmax",
+   "prec",
+   "wind",
+   "cloud",
+   "wdir"
+  ],
+  "layout": "little-endian int16, gzip, value = stored / scale, -32768 = missing; shape [day][variable][layer][lat south to north][lon west to east]",
+  "scale": 10,
+  "method": "same step: model nodes; finer step: area mean of the model nodes in each common cell",
+  "bytes": 186699,
+  "sha256": "7cb0df630fc2b1bd2115193ebc4bcbdff1975a4e206a5054695ea2d20b269117"
+ },
+ "files": {
+  "points": {
+   "path": "data/points/20261215_00.json",
+   "bytes": 143118,
+   "sha256": "2f4c62d7318dafa4a0681d72e7a323a1f1599f985b77820d613a4d9cf6696d58"
+  },
+  "stats": {
+   "path": "data/stats/20261215_00.json",
+   "bytes": 48921,
+   "sha256": "46be42fd408bc9e96d584abd965ad731d1b226bfcd124db7b0db0c9296da9149"
+  }
+ }
+}
