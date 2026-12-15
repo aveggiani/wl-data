@@ -8,7 +8,8 @@ private: only the grid of the edition being published is copied into the site.
   src/data/points.json      data/points/<edition>.json, byte for byte
   src/data/places.json      config/punti.json: public fields of the 112 points
   src/data/accordo.json     config/accordo.json
-  src/data/sources.json     config/sources.json: the sources of the edition and the active ones, with licence
+  src/data/sources.json     config/sources.json: the sources of the edition and the active ones, with licence,
+                            steps, host and GRIB fields read (never the full URLs)
   src/data/areas.json       config/aree.json
   src/data/pipeline.json    config/pipeline.json: the parameters the method page explains
   public/data/grid.i16.gz   R2 editions/<edition>/grids.i16.gz, checked against the manifest
@@ -33,12 +34,13 @@ Exit code 1 when the projection cannot be built: then nothing is written and the
 import argparse
 import hashlib
 import json
+from urllib.parse import urlsplit
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION_VERSION = 4  # 2: archive.json, evolution.json (2026-12-10); 3: comment.json, 4: city_comments.json (2026-12-15)
+PROJECTION_VERSION = 5  # 2: archive, evolution (2026-12-10); 3: comment, 4: city_comments, 5: fields in sources (2026-12-15)
 EVOLUTION_DAYS_BACK = 6  # editions of the last N days before the published one go into evolution.json
 CLASS = {"high": "H", "medium": "M", "low": "L"}
 PLACE_FIELDS = ("id", "name", "province", "region", "area", "lat", "lon", "elevation_m", "population")
@@ -101,6 +103,12 @@ def projection(edition, grid_blob):
         "verified": s["license"]["verified"], "attribution": s["license"]["attribution"],
         "terms_url": s["license"]["terms_url"], "runs_utc": s["runs_utc"], "grid_step_deg": s["grid"]["step_deg"],
         "grid_type": s["grid"]["type"],
+        # what is read from each source, for the page of the model (projection 5): steps, where from, GRIB fields
+        "steps_h": s["steps_h"], "access": {"method": s["access"]["method"], "account": s["access"]["account"],
+                                            "host": urlsplit(s["access"]["url"]).netloc},
+        "fields": {k: {"name": f.get("file_var") or f["short_name"], "units": f["units"], "window": f["window"].split(" (")[0],
+                       **({"every_h": f["every_h"]} if "every_h" in f else {})} for k, f in s["fields"].items()},
+        "static": {k: f.get("file_var") or f["short_name"] for k, f in s.get("static", {}).items()},
     } for s in srcs])
 
     files["src/data/accordo.json"] = dump(load("config/accordo.json"))
