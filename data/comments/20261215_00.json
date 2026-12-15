@@ -1,0 +1,378 @@
+{
+ "schema_version": 1,
+ "edition": "20261215_00",
+ "status": "rejected",
+ "generated_at": "2026-12-15T11:28:43Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 1,
+ "thresholds_version": 1,
+ "facts_sha256": "c3be820173473c17c7cef75f626220dbd9a90856bd585a613c72eca8bc2dd1a2",
+ "prompt_sha256": "e8560f39bd7d105e2432d1fe303dd36245d277fb03276d576c65fcbf685e2371",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/en/risks-maps/criticality-bulletin/"
+  },
+  {
+   "label": "Protezione Civile - Rischio meteo-idro, allerte",
+   "url": "https://rischi.protezionecivile.gov.it/en/meteo-hydro/alert"
+  }
+ ],
+ "errors": [
+  "2026-12-18 incertezza: formula 'i modelli concordano' senza un fatto citato di classe high"
+ ],
+ "days": [
+  {
+   "day": "2026-12-15",
+   "label": "martedì 15 dicembre",
+   "sintesi": {
+    "testo": "Giornata asciutta con cielo parzialmente nuvoloso. Massime fino a 18 °C a Olbia, vento fino a 36 km/h a Crotone.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.W",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Asciutto con cielo parzialmente nuvoloso. Massime fino a 16 °C ad Aosta; minime fino a 0 °C a Cremona, con ECMWF a 2 °C, GFS a 5 °C e ICON-EU a 2 °C.",
+     "fatti": [
+      "D0.nord-ovest.T",
+      "D0.nord-ovest.P",
+      "D0.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo parzialmente nuvoloso e nessuna pioggia. Massime fino a 12 °C a Bolzano, minime fino a 0 °C a Verona.",
+     "fatti": [
+      "D0.nord-est.T",
+      "D0.nord-est.P",
+      "D0.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Tempo asciutto, cielo parzialmente nuvoloso. Massime fino a 15 °C a Latina; minime per modello: ECMWF 2 °C, GFS 6 °C, ICON-EU 2 °C.",
+     "fatti": [
+      "D0.centro.T",
+      "D0.centro.P",
+      "D0.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Cielo sereno o poco nuvoloso, asciutto. Vento fino a 36 km/h a Crotone; massime fino a 16 °C a Salerno.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.W",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Asciutto con cielo sereno o poco nuvoloso. Massime fino a 18 °C a Olbia.",
+     "fatti": [
+      "D0.isole.T",
+      "D0.isole.P",
+      "D0.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: lo scarto più ampio è ad Asti, 60 punti.",
+    "fatti": [
+     "D0.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-16",
+   "label": "mercoledì 16 dicembre",
+   "sintesi": {
+    "testo": "Asciutto quasi ovunque, con cielo parzialmente nuvoloso. Massime fino a 18 °C a Olbia, minime fino a 0 °C a Verona.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Cielo nuvoloso, in prevalenza asciutto; fino a 4 mm a Genova, pioggia prevista da 2 modelli su 3. Massime fino a 14 °C a Sondrio.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Asciutto, cielo parzialmente nuvoloso. Massime fino a 12 °C a Bolzano, minime fino a 0 °C a Verona.",
+     "fatti": [
+      "D1.nord-est.T",
+      "D1.nord-est.P",
+      "D1.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo parzialmente nuvoloso e tempo asciutto. Massime fino a 15 °C a Latina, minime fino a 1 °C ad Arezzo.",
+     "fatti": [
+      "D1.centro.T",
+      "D1.centro.P",
+      "D1.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Giornata asciutta con cielo sereno o poco nuvoloso. Massime fino a 16 °C a Reggio Calabria.",
+     "fatti": [
+      "D1.sud.T",
+      "D1.sud.P",
+      "D1.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Asciutto con cielo parzialmente nuvoloso. Massime fino a 18 °C a Olbia.",
+     "fatti": [
+      "D1.isole.T",
+      "D1.isole.P",
+      "D1.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: lo scarto più ampio è a Milano, 41 punti.",
+    "fatti": [
+     "D1.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-17",
+   "label": "giovedì 17 dicembre",
+   "sintesi": {
+    "testo": "Cielo coperto e piogge deboli, previste da tutti e 3 i modelli. Massime in media a 11 °C.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Piogge deboli sotto un cielo coperto, fino a 7 mm a Verona. Massime fino a 12 °C a Rimini.",
+     "fatti": [
+      "D2.nord-est.T",
+      "D2.nord-est.P",
+      "D2.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo coperto con piogge deboli, previste da tutti e 3 i modelli: fino a 14 mm a Massa. Massime fino a 15 °C a Roma.",
+     "fatti": [
+      "D2.centro.T",
+      "D2.centro.P",
+      "D2.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Asciutto ma coperto. Massime fino a 16 °C a Crotone.",
+     "fatti": [
+      "D2.sud.T",
+      "D2.sud.P",
+      "D2.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia del Centro i modelli concordano solo in parte: lo scarto più ampio è a Massa, 10 mm.",
+    "fatti": [
+     "D2.centro.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-18",
+   "label": "venerdì 18 dicembre",
+   "sintesi": {
+    "testo": "Cielo coperto e piogge moderate, previste da tutti e 3 i modelli. Massime in media a 13 °C.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Cielo coperto con piogge deboli, previste da tutti e 3 i modelli, fino a 19 mm a Isernia. Massime fino a 18 °C a Barletta.",
+     "fatti": [
+      "D3.sud.T",
+      "D3.sud.P",
+      "D3.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Quel giorno i modelli concordano su tutte le variabili.",
+    "fatti": [
+     "D3.italia.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-19",
+   "label": "sabato 19 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge moderate, previste da tutti e 3 i modelli. Massime fino a 19 °C a Palermo.",
+    "fatti": [
+     "D4.italia.T",
+     "D4.italia.P",
+     "D4.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Sud: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Piogge deboli, previste da tutti e 3 i modelli, fino a 13 mm a Carbonia. Cielo nuvoloso, massime fino a 19 °C a Palermo.",
+     "fatti": [
+      "D4.isole.T",
+      "D4.isole.P",
+      "D4.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità delle Isole i modelli divergono: lo scarto più ampio è ad Agrigento, 56 punti.",
+    "fatti": [
+     "D4.isole.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 32104,
+  "cache_read_input_tokens": 221844,
+  "output_tokens": 7686,
+  "total_cost_usd": 0.22762200000000002,
+  "duration_ms": 52966,
+  "num_turns": 8
+ }
+}
