@@ -199,47 +199,64 @@ VERIFY_LEADS = (1, 2, 3, 4)  # leads pooled in the headline numbers: the same-da
 
 
 def verification(models):
-    """Aggregate of data/verification/*.json (sums written by scripts/verify.py) for the page "Chi ci ha preso".
-    bias = mean error (forecast minus observation), mae = mean absolute error, both in deg C; n = comparisons
-    (capital, day, edition). overall and agreement pool the leads of VERIFY_LEADS; by_lead keeps them apart;
-    by_day is the same headline day by day. Sources: the models of the published edition, then "mean"."""
-    files = sorted((ROOT / "data" / "verification").glob("*.json")) if (ROOT / "data" / "verification").is_dir() else []
-    if not files:
-        return {"available": False}
-    days = [json.loads(f.read_text(encoding="utf-8")) for f in files]
+    """Aggregate of data/verification/*.json and data/verification_pw/*.json (sums written by scripts/verify.py) for
+    the page "Chi ci ha preso". bias = mean error (forecast minus observation), mae = mean absolute error; n =
+    comparisons (capital, day, edition). overall and agreement pool the leads of VERIFY_LEADS; by_lead keeps them
+    apart; by_day is the same headline day by day. Sources: the models of the published edition, then "mean".
+    Temperatures (deg C) are at the top level; rain (mm, with the wet/dry outcomes at 1 mm) and wind (km/h) under
+    "pw", with their own period: their observations start later and come from fewer stations."""
     sources = [*models, "mean"]
 
-    def cell(n, s, a):
-        return {"n": n, "bias": round(s / n, 2), "mae": round(a / n, 2)} if n else None
+    def read(folder):
+        d = ROOT / "data" / folder
+        return [json.loads(f.read_text(encoding="utf-8")) for f in sorted(d.glob("*.json"))] if d.is_dir() else []
 
-    def table(rows, keep):
-        acc = {}
-        for r in rows:
-            if keep(r) and r["source"] in sources:
-                x = acc.setdefault((r["series"], r["var"], r["source"]), [0, 0.0, 0.0])
-                x[0] += r["n"]; x[1] += r["sum"]; x[2] += r["abs"]
-        return {s: {v: {src: cell(*acc.get((s, v, src), (0, 0, 0))) for src in sources} for v in ("tmin", "tmax")} for s in ("fuori", "citta")}
+    def cell(x):
+        if not x or not x[0]:
+            return None
+        out = {"n": x[0], "bias": round(x[1] / x[0], 2), "mae": round(x[2] / x[0], 2)}
+        if any(x[3:]):
+            out.update(hit=x[3], miss=x[4], fa=x[5], cn=x[6])
+        return out
 
-    every = [r for d in days for r in d["scores"]]
-    pooled = lambda r: r["lead"] in VERIFY_LEADS  # noqa: E731
-    leads = sorted({r["lead"] for r in every})
-    agree = {}
-    for d in days:
-        for r in d["agreement"]:
-            if r["lead"] in VERIFY_LEADS:
-                x = agree.setdefault((r["series"], r["var"], r["class"]), [0, 0.0])
-                x[0] += r["n"]; x[1] += r["abs"]
-    return {
-        "available": True, "method_version": max(d["method_version"] for d in days), "first_day": days[0]["day"], "last_day": days[-1]["day"],
-        "days": len(days), "pooled_leads": list(VERIFY_LEADS), "sources": sources,
-        "stations": {s: round(sum(d["stations"][s] for d in days) / len(days)) for s in ("fuori", "citta")},
-        "networks": networks(),
-        "overall": table(every, pooled),
-        "by_lead": [{"lead": k, **table(every, lambda r, k=k: r["lead"] == k)} for k in leads],
-        "by_day": [{"day": d["day"], **table(d["scores"], pooled)} for d in days],
-        "agreement": {s: {v: {c: ({"n": agree[(s, v, c)][0], "mae": round(agree[(s, v, c)][1] / agree[(s, v, c)][0], 2)} if (s, v, c) in agree else None)
-                              for c in ("H", "M", "L")} for v in ("tmin", "tmax")} for s in ("fuori", "citta")},
-    }
+    def aggregate(days, variables):
+        def table(rows, keep):
+            acc = {}
+            for r in rows:
+                if keep(r) and r["source"] in sources and r["var"] in variables:
+                    x = acc.setdefault((r["series"], r["var"], r["source"]), [0, 0.0, 0.0, 0, 0, 0, 0])
+                    x[0] += r["n"]; x[1] += r["sum"]; x[2] += r["abs"]
+                    for i, k in enumerate(("hit", "miss", "fa", "cn")):
+                        x[3 + i] += r.get(k, 0)
+            return {s: {v: {src: cell(acc.get((s, v, src))) for src in sources} for v in variables} for s in ("fuori", "citta")}
+
+        every = [r for d in days for r in d["scores"]]
+        pooled = lambda r: r["lead"] in VERIFY_LEADS  # noqa: E731
+        agree = {}
+        for d in days:
+            for r in d["agreement"]:
+                if r["lead"] in VERIFY_LEADS:
+                    x = agree.setdefault((r["series"], r["var"], r["class"]), [0, 0.0])
+                    x[0] += r["n"]; x[1] += r["abs"]
+        return {
+            "first_day": days[0]["day"], "last_day": days[-1]["day"], "days": len(days),
+            "overall": table(every, pooled),
+            "by_lead": [{"lead": k, **table(every, lambda r, k=k: r["lead"] == k)} for k in sorted({r["lead"] for r in every})],
+            "by_day": [{"day": d["day"], **table(d["scores"], pooled)} for d in days],
+            "agreement": {s: {v: {c: ({"n": agree[(s, v, c)][0], "mae": round(agree[(s, v, c)][1] / agree[(s, v, c)][0], 2)} if (s, v, c) in agree else None)
+                                  for c in ("H", "M", "L")} for v in variables} for s in ("fuori", "citta")},
+        }
+
+    temp, pw = read("verification"), read("verification_pw")
+    if not temp:
+        return {"available": False}
+    mean = lambda xs: round(sum(xs) / len(xs)) if xs else 0  # noqa: E731
+    out = {"available": True, "method_version": max(d["method_version"] for d in temp), "pooled_leads": list(VERIFY_LEADS), "sources": sources,
+           "wet_mm": 1.0, "stations": {s: mean([d["stations"][s] for d in temp]) for s in ("fuori", "citta")},
+           "networks": networks(), **aggregate(temp, ("tmin", "tmax"))}
+    out["pw"] = ({"available": True, "stations": {s: {v: mean([d["stations"][s][v] for d in pw]) for v in ("prec", "wind")} for s in ("fuori", "citta")},
+                  **aggregate(pw, ("prec", "wind"))} if pw else {"available": False})
+    return out
 
 
 def editions_up_to(edition):
