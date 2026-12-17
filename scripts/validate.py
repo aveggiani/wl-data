@@ -29,7 +29,7 @@ def layer1():
         data[name] = load(rel)
         for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data[name]):
             errors.append(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}")
-    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "verification", "observations", "observations-pw"):  # contracts: check the schemas themselves
+    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "verification", "observations", "observations-pw", "observations-map"):  # contracts: check the schemas themselves
         Draft202012Validator.check_schema(load(f"schemas/{extra}.schema.json"))
     return data
 

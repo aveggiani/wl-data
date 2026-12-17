@@ -50,7 +50,7 @@ def remote_sha(c, bucket, key):
         raise
 
 
-def upload(path, source, run, replace_orphan=False, key=None):
+def upload(path, source, run, replace_orphan=False, key=None, content_type="application/gzip"):
     """Upload one grid file. Returns 'uploaded', 'already there' or 'replaced'. `key` replaces the run path
     (used for the grids of an edition: editions/<edition>/grids.i16.gz).
     An object that already exists with a different content is never replaced, unless replace_orphan is set:
@@ -64,7 +64,7 @@ def upload(path, source, run, replace_orphan=False, key=None):
         return "already there"
     if existing is not None and not replace_orphan:
         raise StoreError(f"{key}: the bucket holds a different file; refusing to overwrite an archived run")
-    c.put_object(Bucket=bucket, Key=key, Body=blob, ContentType="application/gzip", Metadata={"sha256": sha})
+    c.put_object(Bucket=bucket, Key=key, Body=blob, ContentType=content_type, Metadata={"sha256": sha})
     if remote_sha(c, bucket, key) != sha:
         raise StoreError(f"{key}: upload not confirmed by the bucket")
     return "replaced" if existing else "uploaded"

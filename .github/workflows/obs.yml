@@ -64,3 +64,43 @@ jobs:
             git pull --rebase origin main
           done
           echo "::error::could not push the raw store"; exit 1
+
+      # Daily rain map of the Civil Protection Department (since 17 Dec 2026, scripts/fetch_rainmap.py): after the
+      # stations, so that nothing here can stop their archive. The first step makes no request: most runs end there.
+      # A failure only raises a warning: the day is taken at the next run (the provider keeps the files for months).
+      - name: Rain map, days still missing
+        id: rainmap
+        run: echo "days=$(python scripts/fetch_rainmap.py --raw _raw --missing)" >> "$GITHUB_OUTPUT"
+
+      - name: Rain map, archive the missing days
+        id: rainmap_fetch
+        if: steps.rainmap.outputs.days != ''
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          pip install -q numpy boto3
+          python scripts/test_rainmap.py
+          python scripts/fetch_rainmap.py --raw _raw | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Rain map, warn when the step failed
+        if: steps.rainmap_fetch.outcome == 'failure'
+        run: echo "::warning::the rain map of some day could not be archived or read; see the step above"
+
+      - name: Push the rain map days
+        if: steps.rainmap.outputs.days != ''
+        working-directory: _raw
+        run: |
+          git add -A observations_map
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          days=$(git diff --cached --name-only | sed 's#^observations_map/##; s#\.json\.gz##' | tr '\n' ' ')
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
+            commit -q -m "rain map: ${days}($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          echo "::error::could not push the raw store"; exit 1

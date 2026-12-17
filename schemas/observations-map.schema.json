@@ -1,0 +1,210 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Mappa della pioggia osservata in un giorno UTC (wl-raw/observations_map/<AAAA-MM-GG>.json.gz, compresso con gzip)",
+ "description": "Scritto da scripts/fetch_rainmap.py dal 17 dicembre 2026. Dal prodotto CUM24 della piattaforma Radar-DPC (pioggia delle 24 ore dai pluviometri delle reti regionali, interpolata dal Dipartimento della Protezione Civile su griglia a 0,01°; licenza CC BY-SA 4.0, attribuzione Radar-DPC): per ogni capoluogo il valore della sua cella e la media entro mezzo passo della griglia comune; la stessa media su ogni nodo della griglia comune delle edizioni (righe da sud a nord). Il file originale resta nel bucket R2 alla chiave indicata, con la sua impronta. mm al decimo; null = nessun dato.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "day",
+  "fetched_at",
+  "source",
+  "license",
+  "attribution",
+  "product",
+  "product_time",
+  "provider_key",
+  "file",
+  "grid",
+  "rule",
+  "valid_share",
+  "max_mm",
+  "points",
+  "common"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "day": {
+   "type": "string",
+   "format": "date"
+  },
+  "fetched_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "source": {
+   "type": "string"
+  },
+  "license": {
+   "const": "CC BY-SA 4.0"
+  },
+  "attribution": {
+   "const": "Radar-DPC"
+  },
+  "product": {
+   "const": "CUM24"
+  },
+  "product_time": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "provider_key": {
+   "type": "string"
+  },
+  "file": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "key",
+    "bytes",
+    "sha256"
+   ],
+   "properties": {
+    "key": {
+     "type": "string",
+     "pattern": "^observations/rainmap/\\d{4}-\\d{2}-\\d{2}\\.tif$"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   }
+  },
+  "grid": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "lon0",
+    "lat0",
+    "dx",
+    "dy",
+    "nx",
+    "ny"
+   ],
+   "properties": {
+    "lon0": {
+     "type": "number"
+    },
+    "lat0": {
+     "type": "number"
+    },
+    "dx": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "dy": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "nx": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "ny": {
+     "type": "integer",
+     "minimum": 1
+    }
+   }
+  },
+  "rule": {
+   "type": "string"
+  },
+  "valid_share": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "max_mm": {
+   "type": "number",
+   "minimum": 0
+  },
+  "points": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "cell",
+     "box",
+     "box_cover"
+    ],
+    "properties": {
+     "cell": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "box": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "box_cover": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   }
+  },
+  "common": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "lat0",
+    "lon0",
+    "step_deg",
+    "nlat",
+    "nlon",
+    "min_cover",
+    "values"
+   ],
+   "properties": {
+    "lat0": {
+     "type": "number"
+    },
+    "lon0": {
+     "type": "number"
+    },
+    "step_deg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "nlat": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "nlon": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "min_cover": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   }
+  }
+ }
+}
