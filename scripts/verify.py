@@ -14,6 +14,13 @@ The file keeps sums, not means, so that any period can be aggregated exactly lat
              days from bad ones (gate G2).
 Rain and wind (since 15 Dec 2026) are scored the same way from wl-raw/observations_pw into data/verification_pw/<day>.json:
 rain as the total of the day in mm, wind as the daily maximum of the readings at the eight instants of the forecasts.
+Rain against the daily rain map of the Civil Protection Department (since 17 Dec 2026, wl-raw/observations_map,
+scripts/fetch_rainmap.py) is scored into data/verification_map/<day>.json for all the 112 capitals, with two series
+that are never mixed: "area" = mean of the map within half a step of the common grid around the capital (what a
+0.25 degree model cell stands for) and "cella" = the 0.01 degree cell of the capital. The map is an interpolation of
+the rain gauges of the regional networks: it is not independent of the stations, it covers the places without one.
+The same run copies what the site shows of the map into data/observed_rain/<day>.json (values of the capitals and
+of the common grid). Both files derive from Radar-DPC data and carry its licence, CC BY-SA 4.0.
 A day is written once and never rewritten (the observations are immutable; so are the editions). No timestamps:
 the same inputs give the same bytes.
 Usage: python scripts/verify.py --raw _raw [--day AAAA-MM-GG] [--write]
@@ -31,9 +38,11 @@ VARS = ("tmin", "tmax")
 VARS_PW = ("prec", "wind")   # since 15 Dec 2026, from wl-raw/observations_pw, in data/verification_pw
 WET_MM = 1.0                 # a day counts as wet from 1 mm, the same limit as the "asciutto" class of the site
 MAX_LEAD = 5
+SERIES_MAP = ("area", "cella")   # rain map: mean around the capital, cell of the capital
+MAP_LICENSE = {"source": "Radar-DPC, prodotto CUM24 (Dipartimento della Protezione Civile)", "license": "CC BY-SA 4.0", "attribution": "Radar-DPC"}
 
 
-def score_day(day, obs, editions, variables=VARS):
+def score_day(day, obs, editions, variables=VARS, series=SERIES):
     """obs: {"<point>|<series>": {variable: value}}; editions: [(edition id, points table {"days", "points"})].
     For rain each score row also counts wet/dry outcomes at WET_MM: hit (forecast and observed), miss (observed
     only), fa (forecast only, false alarm), cn (neither)."""
@@ -48,7 +57,7 @@ def score_day(day, obs, editions, variables=VARS):
             continue
         used.append(ed)
         for pid, e in tab["points"].items():
-            for s in SERIES:
+            for s in series:
                 o = obs.get(f"{pid}|{s}")
                 if not o:
                     continue
@@ -83,17 +92,39 @@ def load_obs(path, variables):
     return o, {k: x for k, x in o["stations"].items() if any(x.get(v) is not None for v in variables)}
 
 
-def build(day, raw, kind="t"):
-    """kind "t": temperatures from observations/; "pw": rain and wind from observations_pw/."""
-    variables, folder = (VARS, "observations") if kind == "t" else (VARS_PW, "observations_pw")
-    meta, obs = load_obs(Path(raw) / folder / f"{day}.json.gz", variables)
+def editions_for(day):
     eds = []
     for p in sorted((ROOT / "data/points").glob("*.json")):
         if p.stem[:8] <= day.replace("-", ""):  # a run of a later date cannot have forecast this day
             tab = json.loads(p.read_text(encoding="utf-8"))
             if day in tab["days"]:
                 eds.append((p.stem, tab))
-    out = score_day(day, obs, eds, variables)
+    return eds
+
+
+def build_map(day, raw):
+    """Rain of the editions against the rain map of the day. Returns (verification file, public copy of the map)."""
+    m = json.loads(gzip.open(Path(raw) / "observations_map" / f"{day}.json.gz").read())
+    obs = {}
+    for pid, x in m["points"].items():
+        if x["box"] is not None:
+            obs[f"{pid}|area"] = {"prec": x["box"]}
+        if x["cell"] is not None:
+            obs[f"{pid}|cella"] = {"prec": x["cell"]}
+    out = score_day(day, obs, editions_for(day), ("prec",), SERIES_MAP)
+    head = {"schema_version": 1, "day": day, **MAP_LICENSE, "product_time": m["product_time"]}
+    ver = {**head, "method_version": METHOD_VERSION, "wet_mm": WET_MM,
+           "points": {s: sum(1 for k in obs if k.endswith("|" + s)) for s in SERIES_MAP}, **out}
+    pub = {**head, "file_sha256": m["file"]["sha256"], "max_mm": m["max_mm"],
+           "points": {pid: [x["cell"], x["box"]] for pid, x in sorted(m["points"].items())}, "common": m["common"]}
+    return ver, pub
+
+
+def build(day, raw, kind="t"):
+    """kind "t": temperatures from observations/; "pw": rain and wind from observations_pw/."""
+    variables, folder = (VARS, "observations") if kind == "t" else (VARS_PW, "observations_pw")
+    meta, obs = load_obs(Path(raw) / folder / f"{day}.json.gz", variables)
+    out = score_day(day, obs, editions_for(day), variables)
     count = lambda s, vs: sum(1 for k, x in obs.items() if k.endswith("|" + s) and all(x.get(v) is not None for v in vs))  # noqa: E731
     stations = ({s: count(s, VARS) for s in SERIES} if kind == "t"
                 else {s: {v: count(s, (v,)) for v in VARS_PW} for s in SERIES})
@@ -125,6 +156,21 @@ def main():
                 out_dir.mkdir(parents=True, exist_ok=True)
                 target.write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
                 new += 1
+    # rain map: the public copy is written for every day of the map, the scores only when an edition forecast the day
+    src, dump = Path(a.raw) / "observations_map", lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n"  # noqa: E731
+    for day in ([a.day] if a.day else sorted(p.name[:10] for p in src.glob("*.json.gz")) if src.is_dir() else []):
+        tv, tp = ROOT / "data/verification_map" / f"{day}.json", ROOT / "data/observed_rain" / f"{day}.json"
+        if (tv.exists() and tp.exists() and not a.day) or not (src / f"{day}.json.gz").exists():
+            continue
+        ver, pub = build_map(day, a.raw)
+        n = sum(r["n"] for r in ver["scores"] if r["source"] == "mean")
+        print(f"{day} (verification_map): {len(ver['editions'])} editions, points {json.dumps(ver['points'])}, {n} comparisons")
+        if a.write:
+            for target, doc in ((tp, pub), (tv, ver if ver["editions"] else None)):
+                if doc is not None and not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(dump(doc), encoding="utf-8")
+                    new += 1
     print(f"new={new}")
 
 

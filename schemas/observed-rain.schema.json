@@ -1,0 +1,113 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Pioggia osservata di un giorno, copia pubblica (data/observed_rain/<giorno>.json)",
+ "description": "Ciò che il sito mostra della mappa della pioggia osservata (wl-raw/observations_map, prodotto CUM24 della piattaforma Radar-DPC): per ogni capoluogo [valore della cella, media entro mezzo passo della griglia comune] in mm, e la media su ogni nodo della griglia comune delle edizioni (righe da sud a nord, null = dati insufficienti). Giorno 00-24 UTC. Dati derivati da Radar-DPC: CC BY-SA 4.0. Scritto una volta da scripts/verify.py, mai riscritto.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "day",
+  "source",
+  "license",
+  "attribution",
+  "product_time",
+  "file_sha256",
+  "max_mm",
+  "points",
+  "common"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "day": {
+   "type": "string",
+   "format": "date"
+  },
+  "source": {
+   "type": "string"
+  },
+  "license": {
+   "const": "CC BY-SA 4.0"
+  },
+  "attribution": {
+   "const": "Radar-DPC"
+  },
+  "product_time": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "file_sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "max_mm": {
+   "type": "number",
+   "minimum": 0
+  },
+  "points": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0
+    }
+   }
+  },
+  "common": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "lat0",
+    "lon0",
+    "step_deg",
+    "nlat",
+    "nlon",
+    "min_cover",
+    "values"
+   ],
+   "properties": {
+    "lat0": {
+     "type": "number"
+    },
+    "lon0": {
+     "type": "number"
+    },
+    "step_deg": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "nlat": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "nlon": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "min_cover": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "minimum": 0
+     }
+    }
+   }
+  }
+ }
+}

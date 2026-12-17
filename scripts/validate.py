@@ -29,7 +29,7 @@ def layer1():
         data[name] = load(rel)
         for e in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data[name]):
             errors.append(f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}")
-    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "verification", "observations", "observations-pw", "observations-map"):  # contracts: check the schemas themselves
+    for extra in ("run", "points-file", "static", "state", "edition", "stats", "edition-points", "comment", "city-comment", "verification", "observations", "observations-pw", "observations-map", "verification-map", "observed-rain"):  # contracts: check the schemas themselves
         Draft202012Validator.check_schema(load(f"schemas/{extra}.schema.json"))
     return data
 
@@ -188,6 +188,23 @@ def layer3(d):
         errors.extend(errs[:20])
         if not errs and (c["day"] != f.stem or not set(c["editions"]) <= set(editions)):
             errors.append(f"{rel}: day different from the file name, or an edition that does not exist")
+    # rain map (since 17 Dec 2026): scores against the map and the public copy of the map; the points are ours
+    for folder, name in (("verification_map", "verification-map"), ("observed_rain", "observed-rain")):
+        map_v = Draft202012Validator(load(f"schemas/{name}.schema.json"), format_checker=FormatChecker())
+        for f in sorted((data / folder).glob("*.json")) if (data / folder).is_dir() else []:
+            rel = f"data/{folder}/{f.name}"
+            c = load(rel)
+            errs = [f"{rel}: {'/'.join(str(p) for p in e.absolute_path)}: {e.message[:160]}" for e in map_v.iter_errors(c)]
+            errors.extend(errs[:20])
+            if errs:
+                continue
+            if c["day"] != f.stem:
+                errors.append(f"{rel}: day different from the file name")
+            elif folder == "verification_map" and not set(c["editions"]) <= set(editions):
+                errors.append(f"{rel}: an edition that does not exist")
+            elif folder == "observed_rain" and (set(c["points"]) != {p["id"] for p in d["punti"]["points"]}
+                                                or len(c["common"]["values"]) != c["common"]["nlat"] * c["common"]["nlon"]):
+                errors.append(f"{rel}: points different from config/punti.json, or a grid of the wrong size")
     city_v = Draft202012Validator(load("schemas/city-comment.schema.json"), format_checker=FormatChecker())
     for f in sorted((data / "city_comments").glob("*.json")) if (data / "city_comments").is_dir() else []:
         rel = f"data/city_comments/{f.name}"
