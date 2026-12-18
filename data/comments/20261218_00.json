@@ -1,0 +1,348 @@
+{
+ "schema_version": 1,
+ "edition": "20261218_00",
+ "status": "ok",
+ "generated_at": "2026-12-18T11:29:46Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 1,
+ "thresholds_version": 1,
+ "facts_sha256": "ce8d09b0d9bff66a3c45d6051e6e5a2e3bbc3a08969fdbe4eecb02ec2227f135",
+ "prompt_sha256": "e8560f39bd7d105e2432d1fe303dd36245d277fb03276d576c65fcbf685e2371",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/en/risks-maps/criticality-bulletin/"
+  },
+  {
+   "label": "Protezione Civile - Rischio meteo-idro, allerte",
+   "url": "https://rischi.protezionecivile.gov.it/en/meteo-hydro/alert"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2026-12-18",
+   "label": "venerdì 18 dicembre",
+   "sintesi": {
+    "testo": "Cielo coperto e piogge moderate, previste da tutti e 3 i modelli. Massime tra 5 °C e 18 °C.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge deboli, previste da tutti e 3 i modelli, fino a 13 mm a Isernia. Cielo nuvoloso, massime fino a 18 °C a Barletta.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Quel giorno i modelli concordano su tutte le variabili.",
+    "fatti": [
+     "D0.italia.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-19",
+   "label": "sabato 19 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge moderate, previste da tutti e 3 i modelli. Massime tra 6 °C e 19 °C.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Quel giorno i modelli concordano su tutte le variabili.",
+    "fatti": [
+     "D1.italia.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-20",
+   "label": "domenica 20 dicembre",
+   "sintesi": {
+    "testo": "Cielo coperto e piogge moderate, previste da tutti e 3 i modelli. Massime tra 7 °C e 20 °C, minime fino a -2 °C.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia i modelli concordano solo in parte: lo scarto più ampio è a Pordenone, 61 mm.",
+    "fatti": [
+     "D2.italia.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-21",
+   "label": "lunedì 21 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge deboli, previste da tutti e 3 i modelli. Massime tra 8 °C e 17 °C.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Asciutto con cielo parzialmente nuvoloso. Minime fino a -4 °C ad Aosta, massime fino a 14 °C a Imperia. Minime per modello: ECMWF 1 °C, GFS 4 °C, ICON-EU 3 °C.",
+     "fatti": [
+      "D3.nord-ovest.T",
+      "D3.nord-ovest.P",
+      "D3.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Piogge deboli sull'area secondo 2 modelli su 3, con punte di 12 mm a Trieste. Cielo nuvoloso, massime fino a 13 °C a Trieste e minime tra 3 °C (ECMWF) e 6 °C (GFS).",
+     "fatti": [
+      "D3.nord-est.T",
+      "D3.nord-est.P",
+      "D3.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo nuvoloso e piogge deboli, previste da tutti e 3 i modelli, fino a 12 mm a Frosinone. Massime tra 10 °C a Perugia e 14 °C a Latina.",
+     "fatti": [
+      "D3.centro.T",
+      "D3.centro.P",
+      "D3.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: lo scarto più ampio è a Brescia, 62 punti.",
+    "fatti": [
+     "D3.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "label": "martedì 22 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge deboli, previste da tutti e 3 i modelli. Massime tra 4 °C e 17 °C; vento fino a 30 km/h a Trapani.",
+    "fatti": [
+     "D4.italia.T",
+     "D4.italia.P",
+     "D4.italia.C",
+     "D4.italia.W"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Sud: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Cielo coperto con piogge deboli, previste da tutti e 3 i modelli, fino a 21 mm a Savona. Minime fino a -3 °C ad Aosta, massime fino a 11 °C a Imperia.",
+     "fatti": [
+      "D4.nord-ovest.T",
+      "D4.nord-ovest.P",
+      "D4.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo nuvoloso, con piogge deboli sull'area secondo 2 modelli su 3 e fino a 4 mm a Reggio Emilia. Minime fino a -2 °C a Bolzano, per modello da 2 °C (ECMWF) a 5 °C (GFS).",
+     "fatti": [
+      "D4.nord-est.T",
+      "D4.nord-est.P",
+      "D4.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Piogge deboli sotto un cielo coperto, previste da tutti e 3 i modelli, fino a 17 mm a Massa. Massime tra 9 °C a Perugia e 13 °C a Latina. Minime: ECMWF 4 °C, GFS 7 °C, ICON-EU 6 °C.",
+     "fatti": [
+      "D4.centro.T",
+      "D4.centro.P",
+      "D4.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Cielo coperto e piogge deboli, previste da tutti e 3 i modelli, fino a 22 mm a Sassari. Vento fino a 30 km/h a Trapani; massime fino a 17 °C a Siracusa.",
+     "fatti": [
+      "D4.isole.T",
+      "D4.isole.P",
+      "D4.isole.C",
+      "D4.isole.W"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia del Nord-Ovest i modelli divergono: lo scarto più ampio è a Genova, 32 mm.",
+    "fatti": [
+     "D4.nord-ovest.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 38412,
+  "cache_read_input_tokens": 232468,
+  "output_tokens": 8960,
+  "total_cost_usd": 0.26665339999999993,
+  "duration_ms": 58599,
+  "num_turns": 7
+ }
+}
