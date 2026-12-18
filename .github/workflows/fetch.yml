@@ -12,6 +12,12 @@
 # Grids go to the R2 bucket before a run appears in the archive, so wl-raw never holds a run without its grid.
 # The job ends red when a source has no run younger than 36 h, on a storage error, or when a run fails the
 # verification: GitHub then emails the owner.
+#
+# Downstream stages (since 18 Dec 2026, to stop paying for empty runs): this job starts them itself with
+# workflow_dispatch, only when they have something to do, instead of every downstream workflow starting after
+# every fetch. process: when a run was archived, or when an edition of the last 36 h is old enough to come out as
+# partial (11 h) and is not in main yet. obs: at the runs that start at 05 and 17 UTC (an observed day settles at
+# 00 UTC two days later, so two chances a day are enough) and at every run started by GitHub's cron (safety net).
 name: fetch
 
 on:
@@ -30,6 +36,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: write   # only to start process and obs (workflow_dispatch with the workflow token)
 
 jobs:
   fetch:
@@ -94,11 +101,13 @@ jobs:
         run: python scripts/fetch.py --raw _raw --state-only
 
       - name: Push the raw store
+        id: push
         working-directory: _raw
         run: |
           git add -A .
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           runs=$(git diff --cached --name-only | grep 'run.json$' | cut -d/ -f2,3 | tr '\n' ' ')
+          echo "runs=${runs}" >> "$GITHUB_OUTPUT"
           git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
             commit -q -m "archive: ${runs:-state only} ($(date -u +%Y-%m-%dT%H:%MZ))"
           for i in 1 2 3; do
@@ -106,6 +115,30 @@ jobs:
             git pull --rebase origin main
           done
           echo "::error::could not push the raw store"; exit 1
+
+      - name: Start the downstream stages that have something to do
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ steps.push.outputs.runs }}
+          STARTED: ${{ steps.fetch.outputs.started }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          start() { gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/workflows/$1/dispatches" -f ref=main && echo "started $1: $2"; }
+          now=$(date -u +%s)
+          why=""
+          if [ -n "${RUNS// /}" ]; then why="archived ${RUNS}"; fi
+          if [ -z "$why" ]; then
+            # the 00 and 12 UTC runs of the last 36 h, newest first: an edition that may come out as partial and is missing
+            for back in 0 12 24; do
+              t=$(( now / 43200 * 43200 - back * 3600 ))
+              ed=$(date -u -d "@$t" +%Y%m%d_%H)
+              if [ $(( (now - t) / 3600 )) -ge 11 ] && [ ! -f "data/editions/${ed}.json" ]; then why="edition ${ed} not in main yet"; break; fi
+            done
+          fi
+          if [ -n "$why" ]; then start process.yml "$why"; else echo "process: nothing to do"; fi
+          h=$(date -u -d "${STARTED:-@$now}" +%H)
+          if [ "$EVENT" = schedule ] || [ "$h" = 05 ] || [ "$h" = 17 ]; then start obs.yml "run of ${h} UTC (${EVENT})"; else echo "obs: not at ${h} UTC"; fi
 
       - name: Fail when a run did not pass the verification
         if: steps.verify.outcome == 'failure'

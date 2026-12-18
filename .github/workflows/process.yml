@@ -1,7 +1,8 @@
 # Statistics stage: builds the editions that can be built from the raw store and are not in data/ yet.
 #
-# Chained to fetch (workflow_run), never on a clock: it runs after every fetch, whatever its outcome, so an edition
-# still comes out when one source is failing. Most runs find nothing to do and end in under a minute.
+# Started by fetch (workflow_dispatch), never on a clock, whatever the outcome of fetch, so an edition still comes out
+# when one source is failing; since 18 Dec 2026 only when fetch archived a run or an edition old enough to be partial
+# is missing (before: after every fetch, through workflow_run, and most runs found nothing to do).
 # An edition = the same run of every active model; rules in config/pipeline.json ("edition") and scripts/process.py.
 #
 # Order: tests -> process (reads wl-raw and the grids in R2, uploads the edition grids to R2) -> validate ->
@@ -12,9 +13,6 @@
 name: process
 
 on:
-  workflow_run:
-    workflows: [fetch]
-    types: [completed]
   workflow_dispatch:
 
 concurrency:

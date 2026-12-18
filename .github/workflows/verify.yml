@@ -2,13 +2,11 @@
 # wl-raw/observations that has no data/verification/<day>.json yet, compare the forecasts of every edition with the
 # observations (scripts/verify.py) and push the new days on an ingest branch; ingest-merge validates and merges them,
 # then publish carries the aggregate to the site. Deterministic, no model, a few seconds.
-# Chained to obs (which archives the observations after every fetch): most runs find nothing new and stop.
+# Since 18 Dec 2026 the same steps run inside obs, right after it archives new days: this workflow is kept by hand
+# only, to score days missed by a failed run (before, it started after every obs and most runs found nothing new).
 name: verify
 
 on:
-  workflow_run:
-    workflows: [obs]
-    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -20,7 +18,6 @@ permissions:
 
 jobs:
   verify:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

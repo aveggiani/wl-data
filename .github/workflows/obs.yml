@@ -2,21 +2,20 @@
 # settled UTC day in wl-raw/observations/<day>.json.gz (scripts/fetch_obs.py). Started on 13 Dec 2026, decided by the
 # owner, so that phase 2 begins with its own history.
 #
-# Started after every fetch run (fetch is triggered on time by cron-job.org, six times a day), plus GitHub's cron
-# as a safety net. GitHub's cron alone did not fire on 14 Dec 2026 (first scheduled run, 06:41 UTC): on this account
-# it is late or missing, as measured for fetch. Each run takes every settled day still missing and stops at once when
-# there is none (no request is made), so the extra runs cost seconds. The first run fills the window (about 25 min).
+# Started by fetch (workflow_dispatch) at its runs of 05 and 17 UTC, which cron-job.org starts on time, and at every
+# fetch started by GitHub's cron (safety net). Since 18 Dec 2026: before, after every fetch and twice more by GitHub's
+# own cron, which did not fire on 14 Dec 2026. A day settles at 00 UTC two days later, so two chances a day are enough.
+# Each run takes every settled day still missing and stops at once when there is none (no request is made).
+#
+# Verification (since 18 Dec 2026, formerly the separate workflow verify, started after every obs): the same job
+# scores the observed days just archived and pushes them on an ingest branch; when no day was archived it does nothing.
+# workflow verify stays, by hand only, to score days missed by a failed run.
 # Days already archived are never rewritten. A day with too few stations waits for the next run, except the last day
 # still in the window, which is written with what there is.
 # The job ends red only when the raw store cannot be pushed; a MeteoHub outage only delays the archive.
 name: obs
 
 on:
-  workflow_run:
-    workflows: [fetch]
-    types: [completed]
-  schedule:
-    - cron: '41 6,18 * * *'   # UTC
   workflow_dispatch:
 
 concurrency:
@@ -52,11 +51,13 @@ jobs:
         run: python scripts/fetch_obs.py --raw _raw --max-minutes 45
 
       - name: Push the raw store
+        id: push
         working-directory: _raw
         run: |
           git add -A observations observations_pw
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
           days=$(git diff --cached --name-only | sed 's#^observations##; s#^_pw/#pw:#; s#^/##; s#\.json\.gz##' | tr '\n' ' ')
+          echo "days=${days}" >> "$GITHUB_OUTPUT"
           git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" \
             commit -q -m "observations: ${days}($(date -u +%Y-%m-%dT%H:%MZ))"
           for i in 1 2 3; do
@@ -104,3 +105,34 @@ jobs:
             git pull --rebase origin main
           done
           echo "::error::could not push the raw store"; exit 1
+
+      # Verification of the days just archived (formerly workflow verify, same steps).
+      - name: Verification, install what the checks need
+        if: steps.push.outputs.days != ''
+        run: pip install -q jsonschema
+
+      - name: Verification, tests
+        if: steps.push.outputs.days != ''
+        run: python scripts/test_verify.py
+
+      - name: Verification, score the observed days still missing
+        if: steps.push.outputs.days != ''
+        run: python scripts/verify.py --raw _raw --write | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Verification, validate
+        if: steps.push.outputs.days != ''
+        run: python scripts/validate.py
+
+      - name: Verification, push on an ingest branch
+        if: steps.push.outputs.days != ''
+        env:
+          PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
+        run: |
+          git add -A data/verification data/verification_pw
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          days=$(git diff --cached --name-only | sed 's#data/verification##; s#^_pw/#pw:#; s#^/##; s#\.json##' | tr '\n' ' ')
+          b="ingest/verify-$(date -u +%Y%m%d-%H%M%S)"
+          git checkout -q -b "$b"
+          git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" commit -q -m "verification: ${days}"
+          git push -q "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$b"
+          echo "pushed $b (${days})"
