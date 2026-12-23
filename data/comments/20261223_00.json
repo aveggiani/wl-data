@@ -2,12 +2,12 @@
  "schema_version": 1,
  "edition": "20261223_00",
  "status": "ok",
- "generated_at": "2026-12-23T08:35:23Z",
+ "generated_at": "2026-12-23T16:35:25Z",
  "model": "claude-sonnet-5-5",
  "lexicon_version": 1,
  "thresholds_version": 1,
- "facts_sha256": "d6b88d66654fbe4329d8274556cf00b749f80b1835771c27e464260100fbe9fa",
- "prompt_sha256": "e8560f39bd7d105e2432d1fe303dd36245d277fb03276d576c65fcbf685e2371",
+ "facts_sha256": "a166852fee0788eb10c7b6063f3ef8f937212a232dcea0da8a4b11ece954cb71",
+ "prompt_sha256": "abe4c1625ddddf39949b199124c09e35de8dbc018d5cdfb0a4da6cf70134d536",
  "links": [
   {
    "label": "Protezione Civile - Bollettino di criticità nazionale",
@@ -24,7 +24,7 @@
    "day": "2026-12-23",
    "label": "mercoledì 23 dicembre",
    "sintesi": {
-    "testo": "Cielo nuvoloso con piogge deboli, previste da 1 modello su 3. Massime tra 6 °C (Alessandria) e 16 °C (Oristano).",
+    "testo": "Cielo nuvoloso e piogge deboli, fino a 23 mm a Crotone. Massime fino a 16 °C a Oristano, minime fino a -1 °C a Bolzano.",
     "fatti": [
      "D0.italia.T",
      "D0.italia.P",
@@ -37,7 +37,7 @@
      "area": "nord-ovest",
      "name": "Nord-Ovest",
      "fixed": false,
-     "testo": "Asciutto, con cielo nuvoloso. Massime fino a 14 °C a Imperia; minime da 1 °C (ECMWF) a 4 °C (GFS).",
+     "testo": "Asciutto con cielo nuvoloso. Massime fino a 14 °C a Imperia, minime tra 0 °C a Cuneo e 7 °C a Genova.",
      "fatti": [
       "D0.nord-ovest.T",
       "D0.nord-ovest.P",
@@ -48,7 +48,7 @@
      "area": "nord-est",
      "name": "Nord-Est",
      "fixed": false,
-     "testo": "Giornata asciutta e cielo nuvoloso. Minime fino a -1 °C a Bolzano, massime fino a 12 °C a Trieste.",
+     "testo": "Cielo nuvoloso, giornata asciutta. Minime fino a -1 °C a Bolzano; massime fino a 12 °C a Trieste.",
      "fatti": [
       "D0.nord-est.T",
       "D0.nord-est.P",
@@ -59,7 +59,7 @@
      "area": "centro",
      "name": "Centro",
      "fixed": false,
-     "testo": "Cielo parzialmente nuvoloso e asciutto. Massime fino a 16 °C a Latina, minime a 2 °C ad Arezzo.",
+     "testo": "Cielo parzialmente nuvoloso, in prevalenza asciutto, fino a 2 mm a Fermo. Massime fino a 16 °C a Latina. Minime per modello: ECMWF 3 °C, GFS 6 °C, ICON-EU 5 °C.",
      "fatti": [
       "D0.centro.T",
       "D0.centro.P",
@@ -70,7 +70,7 @@
      "area": "sud",
      "name": "Sud",
      "fixed": false,
-     "testo": "Cielo nuvoloso e piogge deboli, previste da tutti e 3 i modelli. Fino a 23 mm a Crotone; massime fino a 16 °C a Salerno.",
+     "testo": "Cielo nuvoloso con piogge deboli, fino a 23 mm a Crotone. Massime fino a 16 °C a Salerno.",
      "fatti": [
       "D0.sud.T",
       "D0.sud.P",
@@ -81,7 +81,7 @@
      "area": "isole",
      "name": "Isole",
      "fixed": false,
-     "testo": "Piogge deboli, previste da tutti e 3 i modelli, con cielo parzialmente nuvoloso. Fino a 6 mm a Siracusa; massime fino a 16 °C a Oristano.",
+     "testo": "Piogge deboli, fino a 6 mm a Siracusa, con cielo parzialmente nuvoloso. Massime fino a 16 °C a Oristano.",
      "fatti": [
       "D0.isole.T",
       "D0.isole.P",
@@ -90,7 +90,7 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: lo scarto più ampio è a Monza, 60 punti.",
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: scarto massimo di 60 punti a Monza.",
     "fatti": [
      "D0.nord-ovest.U"
     ]
@@ -100,7 +100,7 @@
    "day": "2026-12-24",
    "label": "giovedì 24 dicembre",
    "sintesi": {
-    "testo": "Cielo nuvoloso e asciutto. Vento fino a 34 km/h a Crotone; massime tra 6 °C (Brescia) e 16 °C (Siracusa).",
+    "testo": "Cielo nuvoloso, in prevalenza asciutto. Vento fino a 34 km/h a Crotone. Massime fino a 16 °C a Siracusa.",
     "fatti": [
      "D1.italia.T",
      "D1.italia.P",
@@ -114,7 +114,7 @@
      "area": "nord-ovest",
      "name": "Nord-Ovest",
      "fixed": false,
-     "testo": "Asciutto con cielo nuvoloso. Massime fino a 15 °C a Imperia; minime da 1 °C (ECMWF) a 4 °C (GFS).",
+     "testo": "In prevalenza asciutto sotto un cielo nuvoloso. Massime fino a 15 °C a Imperia; minime per modello: ECMWF 1 °C, GFS 4 °C, ICON-EU 2 °C.",
      "fatti": [
       "D1.nord-ovest.T",
       "D1.nord-ovest.P",
@@ -125,7 +125,7 @@
      "area": "nord-est",
      "name": "Nord-Est",
      "fixed": false,
-     "testo": "Cielo coperto, ma asciutto. Massime tra 7 °C (Treviso) e 11 °C (Rimini).",
+     "testo": "Cielo coperto, in prevalenza asciutto, fino a 4 mm a Bolzano. Massime fino a 11 °C a Rimini.",
      "fatti": [
       "D1.nord-est.T",
       "D1.nord-est.P",
@@ -136,7 +136,7 @@
      "area": "centro",
      "name": "Centro",
      "fixed": false,
-     "testo": "Cielo nuvoloso, senza piogge. Massime fino a 14 °C a Latina, minime a 0 °C ad Arezzo.",
+     "testo": "Giornata asciutta e cielo nuvoloso. Massime fino a 14 °C a Latina, minime fino a 0 °C ad Arezzo.",
      "fatti": [
       "D1.centro.T",
       "D1.centro.P",
@@ -147,7 +147,7 @@
      "area": "sud",
      "name": "Sud",
      "fixed": false,
-     "testo": "Cielo parzialmente nuvoloso e asciutto. Vento fino a 34 km/h a Crotone; massime fino a 16 °C a Reggio Calabria.",
+     "testo": "Cielo parzialmente nuvoloso, in prevalenza asciutto. Vento fino a 34 km/h a Crotone; massime fino a 16 °C a Reggio Calabria.",
      "fatti": [
       "D1.sud.T",
       "D1.sud.P",
@@ -159,7 +159,7 @@
      "area": "isole",
      "name": "Isole",
      "fixed": false,
-     "testo": "Asciutto, con cielo parzialmente nuvoloso. Massime fino a 16 °C a Siracusa, minime a 4 °C a Nuoro.",
+     "testo": "Cielo parzialmente nuvoloso e in prevalenza asciutto, fino a 2 mm a Siracusa. Massime fino a 16 °C a Siracusa.",
      "fatti": [
       "D1.isole.T",
       "D1.isole.P",
@@ -168,7 +168,7 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla temperatura massima del Nord-Ovest i modelli concordano solo in parte: lo scarto più ampio è a Como, 5 °C.",
+    "testo": "Sulla temperatura massima del Nord-Ovest i modelli concordano solo in parte: scarto di 5 °C a Como.",
     "fatti": [
      "D1.nord-ovest.U"
     ]
@@ -178,7 +178,7 @@
    "day": "2026-12-25",
    "label": "venerdì 25 dicembre",
    "sintesi": {
-    "testo": "Cielo parzialmente nuvoloso e asciutto, con pioggia prevista da 1 modello su 3. Massime tra 7 °C (Potenza) e 18 °C (Imperia).",
+    "testo": "Cielo parzialmente nuvoloso e piogge locali, fino a 7 mm ad Andria. Massime fino a 18 °C a Imperia.",
     "fatti": [
      "D2.italia.T",
      "D2.italia.P",
@@ -191,7 +191,7 @@
      "area": "nord-ovest",
      "name": "Nord-Ovest",
      "fixed": false,
-     "testo": "Asciutto con cielo parzialmente nuvoloso. Massime fino a 18 °C a Imperia, minime a 1 °C ad Alessandria.",
+     "testo": "Asciutto, con cielo parzialmente nuvoloso. Massime fino a 18 °C a Imperia, minime fino a 1 °C ad Alessandria.",
      "fatti": [
       "D2.nord-ovest.T",
       "D2.nord-ovest.P",
@@ -202,7 +202,7 @@
      "area": "nord-est",
      "name": "Nord-Est",
      "fixed": false,
-     "testo": "Cielo nuvoloso e asciutto. Massime tra 10 °C (Ferrara) e 13 °C (Trieste); minime da 2 °C (ECMWF) a 5 °C (GFS).",
+     "testo": "Cielo nuvoloso e in prevalenza asciutto, fino a 3 mm a Bolzano. Minime per modello: ECMWF 2 °C, GFS 5 °C, ICON-EU 3 °C.",
      "fatti": [
       "D2.nord-est.T",
       "D2.nord-est.P",
@@ -213,7 +213,7 @@
      "area": "centro",
      "name": "Centro",
      "fixed": false,
-     "testo": "Senza piogge, con cielo nuvoloso. Massime fino a 15 °C a Massa; minime da 2 °C (ECMWF) a 6 °C (GFS).",
+     "testo": "In prevalenza asciutto, con cielo nuvoloso. Massime fino a 15 °C a Massa; minime per modello: ECMWF 2 °C, GFS 6 °C, ICON-EU 5 °C.",
      "fatti": [
       "D2.centro.T",
       "D2.centro.P",
@@ -224,7 +224,7 @@
      "area": "sud",
      "name": "Sud",
      "fixed": false,
-     "testo": "Piogge deboli, previste da tutti e 3 i modelli, e cielo nuvoloso. Fino a 7 mm ad Andria; massime fino a 15 °C a Crotone.",
+     "testo": "Piogge deboli, fino a 7 mm ad Andria, sotto un cielo nuvoloso. Massime fino a 15 °C a Crotone.",
      "fatti": [
       "D2.sud.T",
       "D2.sud.P",
@@ -235,7 +235,7 @@
      "area": "isole",
      "name": "Isole",
      "fixed": false,
-     "testo": "Cielo parzialmente nuvoloso e asciutto, con pioggia prevista da 2 modelli su 3. Massime fino a 18 °C a Tortolì.",
+     "testo": "Piogge locali, più estese secondo ECMWF e ICON-EU, fino a 6 mm a Messina. Cielo parzialmente nuvoloso, massime fino a 18 °C a Tortolì.",
      "fatti": [
       "D2.isole.T",
       "D2.isole.P",
@@ -244,7 +244,7 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: lo scarto più ampio è a Sondrio, 60 punti.",
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: scarto massimo di 60 punti a Sondrio.",
     "fatti": [
      "D2.nord-ovest.U"
     ]
@@ -254,7 +254,7 @@
    "day": "2026-12-26",
    "label": "sabato 26 dicembre",
    "sintesi": {
-    "testo": "Cielo parzialmente nuvoloso e asciutto. Temperature medie: massime 12 °C, minime 4 °C.",
+    "testo": "Cielo parzialmente nuvoloso e in prevalenza asciutto. Massime intorno a 12 °C.",
     "fatti": [
      "D3.italia.T",
      "D3.italia.P",
@@ -267,7 +267,7 @@
      "area": "nord-ovest",
      "name": "Nord-Ovest",
      "fixed": false,
-     "testo": "Asciutto con cielo parzialmente nuvoloso. Massime fino a 16 °C ad Aosta; minime da 2 °C (ECMWF) a 5 °C (GFS).",
+     "testo": "Giornata asciutta, cielo parzialmente nuvoloso. Massime fino a 16 °C ad Aosta; minime per modello: ECMWF 2 °C, GFS 5 °C, ICON-EU 3 °C.",
      "fatti": [
       "D3.nord-ovest.T",
       "D3.nord-ovest.P",
@@ -278,7 +278,7 @@
      "area": "nord-est",
      "name": "Nord-Est",
      "fixed": false,
-     "testo": "Cielo parzialmente nuvoloso, senza piogge. Massime fino a 12 °C a Bolzano; minime da 2 °C (ECMWF) a 5 °C (GFS).",
+     "testo": "Asciutto e cielo parzialmente nuvoloso. Massime fino a 12 °C a Bolzano, minime fino a 1 °C a Piacenza.",
      "fatti": [
       "D3.nord-est.T",
       "D3.nord-est.P",
@@ -289,7 +289,7 @@
      "area": "centro",
      "name": "Centro",
      "fixed": false,
-     "testo": "Giornata asciutta con cielo sereno o poco nuvoloso. Massime fino a 14 °C a Massa, minime a 0 °C a Rieti.",
+     "testo": "Cielo sereno o poco nuvoloso, in prevalenza asciutto. Massime fino a 14 °C a Massa, minime fino a 0 °C a Rieti.",
      "fatti": [
       "D3.centro.T",
       "D3.centro.P",
@@ -312,7 +312,7 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla nuvolosità del Nord-Est i modelli divergono: lo scarto più ampio è a Modena, 58 punti.",
+    "testo": "Sulla nuvolosità del Nord-Est i modelli divergono: scarto massimo di 58 punti a Modena.",
     "fatti": [
      "D3.nord-est.U"
     ]
@@ -322,7 +322,7 @@
    "day": "2026-12-27",
    "label": "domenica 27 dicembre",
    "sintesi": {
-    "testo": "Cielo nuvoloso e asciutto, con pioggia prevista da 1 modello su 3. Minime fino a 0 °C a Rieti; massime in media a 10 °C.",
+    "testo": "Cielo nuvoloso e piogge locali, fino a 10 mm a Genova. Massime intorno a 10 °C, minime fino a 0 °C a Rieti.",
     "fatti": [
      "D4.italia.T",
      "D4.italia.P",
@@ -335,7 +335,7 @@
      "area": "nord-ovest",
      "name": "Nord-Ovest",
      "fixed": false,
-     "testo": "Cielo nuvoloso con piogge deboli sull'area secondo 2 modelli su 3. Fino a 10 mm a Genova; massime fino a 13 °C a Imperia.",
+     "testo": "Cielo nuvoloso con piogge deboli solo secondo ECMWF e ICON-EU, fino a 10 mm a Genova. Massime fino a 13 °C a Imperia.",
      "fatti": [
       "D4.nord-ovest.T",
       "D4.nord-ovest.P",
@@ -346,7 +346,7 @@
      "area": "nord-est",
      "name": "Nord-Est",
      "fixed": false,
-     "testo": "Cielo nuvoloso e asciutto. Massime fino a 12 °C a Trieste; minime da 1 °C (ECMWF) a 4 °C (GFS).",
+     "testo": "Piogge locali, più estese secondo ICON-EU, fino a 2 mm a Trento; cielo nuvoloso. Minime per modello: ECMWF 1 °C, GFS 4 °C, ICON-EU 2 °C.",
      "fatti": [
       "D4.nord-est.T",
       "D4.nord-est.P",
@@ -357,7 +357,7 @@
      "area": "centro",
      "name": "Centro",
      "fixed": false,
-     "testo": "Asciutto, con cielo nuvoloso. Massime fino a 14 °C a Grosseto, minime a 0 °C a Rieti.",
+     "testo": "Cielo nuvoloso, in prevalenza asciutto, fino a 2 mm a Massa. Massime fino a 14 °C a Grosseto.",
      "fatti": [
       "D4.centro.T",
       "D4.centro.P",
@@ -368,7 +368,7 @@
      "area": "sud",
      "name": "Sud",
      "fixed": false,
-     "testo": "Cielo parzialmente nuvoloso e asciutto. Massime fino a 14 °C a Reggio Calabria, minime a 0 °C a Campobasso.",
+     "testo": "Giornata asciutta con cielo parzialmente nuvoloso. Massime fino a 14 °C a Reggio Calabria.",
      "fatti": [
       "D4.sud.T",
       "D4.sud.P",
@@ -384,21 +384,21 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla nuvolosità del Centro i modelli divergono: lo scarto più ampio è a Roma, 60 punti.",
+    "testo": "Sulla nuvolosità del Sud i modelli divergono: scarto massimo di 95 punti a Foggia, con ECMWF a 9, GFS a 59 e ICON-EU a 22.",
     "fatti": [
-     "D4.centro.U"
+     "D4.sud.U"
     ]
    }
   }
  ],
  "usage": {
   "available": true,
-  "input_tokens": 12,
-  "cache_creation_input_tokens": 38329,
-  "cache_read_input_tokens": 145296,
-  "output_tokens": 9390,
-  "total_cost_usd": 0.2618992,
-  "duration_ms": 59089,
-  "num_turns": 6
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 37888,
+  "cache_read_input_tokens": 200601,
+  "output_tokens": 8242,
+  "total_cost_usd": 0.2541897,
+  "duration_ms": 55015,
+  "num_turns": 7
  }
 }
