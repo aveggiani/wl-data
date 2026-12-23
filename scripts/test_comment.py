@@ -4,11 +4,13 @@ Usage: python scripts/test_comment.py"""
 import copy
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import check  # noqa: E402
 import facts  # noqa: E402
+import retry  # noqa: E402
 
 ED = "20261213_00"
 FACTS = facts.build(ED)
@@ -96,6 +98,55 @@ def test_rain_text():
     assert t(4, (12, 0, 0), (.6, 0, 0)) == "piogge moderate solo secondo A"
     assert t(.8, (1, .9, .5), (.4, .3, .2)) == "piogge deboli"
     assert t(.5, (1, .4, .1), (.4, .1, 0)) == "piogge locali, più estese secondo A"
+
+
+def test_uncertainty_values_belong_to_the_place():
+    ed = "20261223_00"  # it read "scarto massimo di 95 punti a Foggia, con ECMWF a 9, GFS a 59 e ICON-EU a 22": area means
+    u = next(f for f in facts.build(ed)["facts"] if f["id"] == "D4.sud.U")
+    assert u["scarto_massimo_dove"] == "Foggia" and u["per_modello_in_quel_luogo"] == {"ECMWF": 2, "GFS": 98, "ICON-EU": 26}
+    for f in FACTS["facts"]:
+        if f["id"].endswith(".U"):
+            v = f["per_modello_in_quel_luogo"].values()
+            assert abs(max(v) - min(v) - f["scarto_massimo"]) <= 1, f
+    text = "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: ECMWF a {ECMWF}, GFS a {GFS}."
+    f = next(f for f in FACTS["facts"] if f["id"] == "D3.nord-ovest.U")
+    text = text.format(**{k: v for k, v in f["per_modello_in_quel_luogo"].items()})
+    assert errors_after(lambda d: d["days"][3]["incertezza"].update(testo=text))
+    assert not errors_after(lambda d: d["days"][3]["incertezza"].update(testo=text[:-1] + f" a {f['scarto_massimo_dove']}."))
+
+
+def test_second_run():
+    """One refused text is written again and replaced; the others are never touched."""
+    bad = copy.deepcopy(GOOD)
+    good_text = next(a for a in bad["days"][1]["aree"] if a["area"] == "sud")
+    want = dict(good_text)
+    good_text["testo"] = "Piogge deboli secondo 2 modelli su 3."
+    bad["days"][4]["aree"][0]["testo"] = "Piogge abbondanti."  # an area with the fixed text: dropped, not a reason to refuse
+    with tempfile.TemporaryDirectory() as tmp:
+        w = Path(tmp)
+        (w / "facts.json").write_text(json.dumps(FACTS), encoding="utf-8")
+        (w / "task.md").write_text("task", encoding="utf-8")
+        (w / "comment.json").write_text(json.dumps(bad), encoding="utf-8")
+        assert retry.national(w) == 1
+        items = json.loads((w / "retry-facts.json").read_text(encoding="utf-8"))["testi"]
+        assert [i["id"] for i in items] == ["D1.sud"] and all(f["id"].startswith("D1.sud.") for f in items[0]["fatti"])
+        task = (w / "retry.md").read_text(encoding="utf-8")
+        assert "## Regole del testo" in task and "{out}" not in task and "{{" not in task
+        draft, errors = check.read_draft(w, FACTS)
+        ans = {"testi": {"D1.sud": {"testo": want["testo"], "fatti": want["fatti"]}, "D0.sud": {"testo": "Altro.", "fatti": []}}}
+        new, after, rejected = check.apply_retry(FACTS, draft, errors, ans)
+        assert after == [] and check.get_part(new, 1, "sud")["testo"] == want["testo"]
+        assert check.get_part(new, 0, "sud")["testo"] == check.get_part(GOOD, 0, "sud")["testo"]  # not asked, not taken
+        assert [(r["id"], r["attempt"]) for r in rejected] == [("D1.sud", 1)]
+        ans["testi"]["D1.sud"]["testo"] = "Asciutto."
+        _, after, rejected = check.apply_retry(FACTS, draft, errors, ans)
+        assert after and [(r["id"], r["attempt"]) for r in rejected] == [("D1.sud", 1), ("D1.sud", 2)]
+        for junk in (None, [], {"testi": []}, {"testi": {"D1.sud": "x"}}, {"testi": {"D1.sud": {"testo": None, "fatti": []}}}):
+            assert check.apply_retry(FACTS, draft, errors, junk)[1] == errors
+        (w / "comment.json").write_text("{", encoding="utf-8")  # nothing usable: the whole task again
+        assert retry.national(w) == 1 and (w / "retry.md").read_text(encoding="utf-8") == "task" and not (w / "comment.json").exists()
+        (w / "comment.json").write_text(json.dumps(GOOD), encoding="utf-8")
+        assert retry.national(w) == 0
 
 
 def test_missing_draft_is_rejected():

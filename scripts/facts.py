@@ -145,7 +145,10 @@ def build(edition):
             add("U", variabile_meno_concorde={"tmax": "temperatura massima", "prec": "pioggia", "wind": "vento", "cloud": "nuvolosità"}[worst],
                 classe=acc[worst], formula=lex["agreement"][acc[worst]],
                 scarto_massimo=r0(block[worst]["spread_max"]["value"]), scarto_massimo_dove=names[block[worst]["spread_max"]["point"]],
-                per_modello={MODEL_NAMES[m]: r0(v) for m, v in block[worst]["models"].items()})
+                # the models at that very place: until 23 Dec 2026 these were area means, which next to the spread of one
+                # capital did not add up ("scarto di 95 punti a Foggia, con ECMWF a 9, GFS a 59 e ICON-EU a 22")
+                per_modello_in_quel_luogo={MODEL_NAMES[m]: r0(v[k]) for m, v in points["points"][block[worst]["spread_max"]["point"]][worst]["m"].items()
+                                           if v[k] is not None})
             day["areas"].append(area)
         day["intense_areas"] = [a["name"] for a in day["areas"] if a["intense"]]
         day["intense_places"] = sorted({p["name"] for p in punti for a in day["areas"] if a["intense"] and p["area"] == a["area"]})

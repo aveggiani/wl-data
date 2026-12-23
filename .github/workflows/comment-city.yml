@@ -2,7 +2,8 @@
 # by decision of the owner, to measure the token use at regime). Same contract as the comment stage (comment.yml):
 # facts computed in code (scripts/facts_city.py), the model writes only from them, a program checks every text
 # (scripts/check_city.py). Differences: one run of the model per macro-area, so a failed run loses one area only;
-# a text that fails the check is dropped alone; the token use of each run is stored with the texts (scripts/usage.py).
+# a text that fails the check is written again once (scripts/retry.py, one run for all the areas) and, if refused
+# again, dropped alone; the token use of each run is stored with the texts (scripts/usage.py).
 #
 # Chained to ingest-merge when it merged an ingest/process-* branch (a new edition), like comment: the two run side by
 # side and each pushes its own ingest branch; after each merge publish runs again and the site gets what is ready.
@@ -146,6 +147,26 @@ jobs:
       - name: Token use of isole
         if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
         run: python scripts/usage.py --exec "${{ steps.c_isole.outputs.execution_file }}" --out _work/city/usage-isole.json --label isole
+
+      - name: Texts to write again
+        id: retry
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'
+        run: python scripts/retry.py city --work _work/city | tee -a "$GITHUB_OUTPUT"
+
+      - name: Claude writes again the refused texts
+        id: claude_retry
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes' && steps.retry.outputs.retry == 'yes'
+        continue-on-error: true   # a failed run leaves no file: the refused texts stay out, as before
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/city/retry.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of the second run
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes' && steps.retry.outputs.retry == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.claude_retry.outputs.execution_file }}" --out _work/city/usage-retry.json --label retry
 
       - name: Check every text and assemble
         if: steps.facts.outputs.edition != '' && steps.facts.outputs.go == 'yes'

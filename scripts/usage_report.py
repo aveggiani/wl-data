@@ -37,7 +37,7 @@ def rows(since=None):
         if since and ed < since:
             continue
         nat, city = load(ROOT / "data/comments" / f"{ed}.json"), load(ROOT / "data/city_comments" / f"{ed}.json")
-        n, c = total([nat.get("usage")] if nat else []), total(city.get("usage", []) if city else [])
+        n, c = total([nat.get("usage"), nat.get("usage_retry")] if nat else []), total(city.get("usage", []) if city else [])
         if not n and not c:
             continue
         out.append({"edition": ed, "days": len(load(ROOT / "data/editions" / f"{ed}.json")["days"]),

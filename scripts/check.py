@@ -158,7 +158,7 @@ def check_roles(low, facts, where, errors):
                 ok[role].update(x for x in values(v) if isinstance(x, (int, float)) and not isinstance(x, bool))
         least = f.get("meno_concorde") or {}
         if "temperatura massima" in (f.get("variabile_meno_concorde"), least.get("variabile")):
-            ok["tmax"].update(x for x in [f.get("scarto_massimo"), least.get("scarto"), *(f.get("per_modello") or {}).values()] if x is not None)
+            ok["tmax"].update(x for x in [f.get("scarto_massimo"), least.get("scarto"), *(f.get("per_modello_in_quel_luogo") or {}).values()] if x is not None)
     for s in SENTENCE.split(low):
         for m in re.finditer(r"(?<![\w,.])(-?\d+)(?=\s*°c|\s+(?:e|a)\s+-?\d+\s*°c)", s):
             before = list(re.finditer(r"(?<!\w)(massim|minim)[aei]", s[:m.start()]))
@@ -184,7 +184,7 @@ def check_text(text, cited, ctx, where, errors, extra_banned_names=()):
         if round(float(tok.replace(",", ".")), 1) not in nums:
             errors.append(f"{where}: il numero {tok} non è nei fatti citati")
     strings = {v for f in facts for v in values(f) if isinstance(v, str)}
-    strings |= {k for f in facts for k in f.get("tmin_per_modello", {})} | {k for f in facts for k in f.get("per_modello", {})}
+    strings |= {k for f in facts for k in f.get("tmin_per_modello", {})} | {k for f in facts for name in ("per_modello", "per_modello_in_quel_luogo") for k in f.get(name, {})}
     for n in names_in(text, known):
         if not any(n == s or re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", s) for s in strings):
             errors.append(f"{where}: '{n}' non compare nei fatti citati")
@@ -193,6 +193,9 @@ def check_text(text, cited, ctx, where, errors, extra_banned_names=()):
     check_agreement(low, facts, lex, where, errors)
     check_rain(text, facts, where, errors)
     check_roles(low, facts, where, errors)
+    for f in facts:  # the values of the models in a U fact are those of one capital: its name must be there
+        if "per_modello_in_quel_luogo" in f and where.endswith("incertezza") and names_in(text, MODEL_NAMES) and f["scarto_massimo_dove"] not in text:
+            errors.append(f"{where}: i valori dei modelli sono di {f['scarto_massimo_dove']}, che va nominato")
     if re.search(r"(?<![\w,.])1 modelli(?!\w)", text):
         errors.append(f"{where}: '1 modelli' (si scrive '1 modello')")
 
@@ -287,6 +290,86 @@ def assemble(facts, draft, errors, model, usage=None):
             "links": soglie["links"], "errors": errors, "days": days, **({"usage": usage} if usage else {})}
 
 
+def normalize(facts, draft):
+    """An area with the fixed text carries none of its own, whatever the model wrote: assemble() would replace it anyway."""
+    for fd, dd in zip(facts["days"], draft.get("days") or []):
+        intense = {a["area"] for a in fd["areas"] if a["intense"]}
+        for a in dd.get("aree") or []:
+            if a.get("area") in intense:
+                a.update(testo=None, fatti=[])
+    return draft
+
+
+def read_draft(w, facts):
+    """(draft, errors) of the first run of the model."""
+    try:
+        draft = normalize(facts, json.loads((w / "comment.json").read_text(encoding="utf-8")))
+        return draft, check(facts, draft)
+    except FileNotFoundError:
+        return {}, ["il modello non ha scritto comment.json"]
+    except json.JSONDecodeError as e:
+        return {}, [f"comment.json non è JSON valido: {e}"]
+    except (AttributeError, TypeError, KeyError) as e:  # JSON of another shape
+        return {}, [f"comment.json ha una forma non valida: {type(e).__name__}"]
+
+
+PARTS = ("sintesi", "incertezza", *AREAS)
+
+
+def part_errors(facts, errors):
+    """{(day index, part): its errors}, or None when an error is not about one text (the comment has to be written again)."""
+    index = {d["day"]: k for k, d in enumerate(facts["days"])}
+    out = {}
+    for e in errors:
+        m = re.match(r"(\d{4}-\d\d-\d\d) (\S+): (.*)", e, re.S)
+        if not m or m.group(1) not in index or m.group(2) not in PARTS:
+            return None
+        out.setdefault((index[m.group(1)], m.group(2)), []).append(m.group(3))
+    return out
+
+
+def get_part(draft, k, part):
+    d = draft["days"][k]
+    return (d.get(part) if part in ("sintesi", "incertezza") else d["aree"][AREAS.index(part)]) or {}
+
+
+def apply_retry(facts, draft, errors, retry):
+    """The draft with the texts of the second run in place of the rejected ones only: (draft, errors, rejected texts).
+    rejected: every text a check refused, with its reasons and the run (1 or 2) that wrote it."""
+    parts = part_errors(facts, errors) if draft else None
+    if not errors or parts is None:
+        return draft, errors, []
+
+    def refused(d, found, attempt):
+        return [{"id": f"D{k}.{p}", "attempt": attempt, "testo": get_part(d, k, p).get("testo"), "errors": e} for (k, p), e in found.items()]
+
+    rejected = refused(draft, parts, 1)
+    texts = retry.get("testi") if isinstance(retry, dict) else None
+    if not isinstance(texts, dict):
+        return draft, errors, rejected
+    new = json.loads(json.dumps(draft))
+    replaced = set()
+    for k, p in parts:
+        t = texts.get(f"D{k}.{p}")
+        if isinstance(t, dict) and isinstance(t.get("testo"), str) and isinstance(t.get("fatti"), list) and all(isinstance(i, str) for i in t["fatti"]):
+            x = {"testo": t["testo"].strip(), "fatti": t["fatti"]}
+            if p in AREAS:
+                new["days"][k]["aree"][AREAS.index(p)].update(x)
+            else:
+                new["days"][k][p] = x
+            replaced.add((k, p))
+    after = check(facts, new)
+    left = part_errors(facts, after) or {}
+    return new, after, rejected + refused(new, {key: e for key, e in left.items() if key in replaced}, 2)
+
+
+def read_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="_work")
@@ -295,18 +378,15 @@ def main():
     a = ap.parse_args()
     w = Path(a.work)
     facts = json.loads((w / "facts.json").read_text(encoding="utf-8"))
-    try:
-        draft = json.loads((w / "comment.json").read_text(encoding="utf-8"))
-        errors = check(facts, draft)
-    except FileNotFoundError:
-        draft, errors = {}, ["il modello non ha scritto comment.json"]
-    except json.JSONDecodeError as e:
-        draft, errors = {}, [f"comment.json non è JSON valido: {e}"]
-    try:  # token use of the run (scripts/usage.py), when the workflow measured it
-        usage = json.loads((w / "usage.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        usage = None
-    out = assemble(facts, draft, errors, a.model, usage)
+    draft, errors = read_draft(w, facts)
+    draft, errors, rejected = apply_retry(facts, draft, errors, read_json(w / "retry.json"))
+    # token use of the runs (scripts/usage.py), when the workflow measured it
+    out = assemble(facts, draft, errors, a.model, read_json(w / "usage.json"))
+    second = read_json(w / "usage-retry.json")
+    if second:
+        out["usage_retry"] = second
+    if rejected:
+        out["rejected_texts"] = rejected
     if a.write:
         p = ROOT / "data/comments" / f"{facts['edition']}.json"
         p.parent.mkdir(parents=True, exist_ok=True)

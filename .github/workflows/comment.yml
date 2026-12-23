@@ -6,6 +6,7 @@
 # Steps: facts.py computes every fact in code (the model sees nothing else) -> Claude writes _work/comment.json ->
 # check.py checks every number, place, formula and word against the facts and assembles data/comments/<edition>.json
 # with status "ok" or "rejected" -> validate -> push on an ingest/comment-* branch.
+# When something is refused, scripts/retry.py asks the model once more, for the refused texts only (since 23 Dec 2026).
 # A rejected comment is stored with its errors and never published; the site then shows the data without a comment.
 # It is not an error to act on, so the job stays green (warning only): no function waits for the owner.
 # Public since 15 Dec 2026 (comment_public true in config/pipeline.json; hidden 13-15 Dec): after ingest-merge has
@@ -90,6 +91,26 @@ jobs:
       - name: Token use of the run
         if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
         run: python scripts/usage.py --exec "${{ steps.claude.outputs.execution_file }}" --out _work/usage.json
+
+      - name: Texts to write again
+        id: retry
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
+        run: python scripts/retry.py national --work _work | tee -a "$GITHUB_OUTPUT"
+
+      - name: Claude writes again the refused texts
+        id: claude_retry
+        if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes' && steps.retry.outputs.retry == 'yes'
+        continue-on-error: true   # a failed run leaves no file: the refused texts stay out, as before
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: "Follow the instructions in _work/retry.md exactly."
+          claude_args: '--model ${{ steps.facts.outputs.model }} --max-turns 8 --allowedTools "Read,Write"'
+
+      - name: Token use of the second run
+        if: always() && steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes' && steps.retry.outputs.retry == 'yes'
+        run: python scripts/usage.py --exec "${{ steps.claude_retry.outputs.execution_file }}" --out _work/usage-retry.json --label retry
 
       - name: Check and assemble
         id: check

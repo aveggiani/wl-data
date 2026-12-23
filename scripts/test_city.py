@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import check_city  # noqa: E402
 import facts_city  # noqa: E402
+import retry  # noqa: E402
 import usage  # noqa: E402
 
 ED = "20261213_00"
@@ -29,7 +30,7 @@ def one(text, pid="bologna", k=0):
     d = drafts()
     aid = next(a for a, x in FACTS["areas"].items() if any(c["id"] == pid for c in x["cities"]))
     d[aid]["cities"][pid][k] = text
-    out = check_city.build(FACTS, d, "test")
+    out, _ = check_city.build(FACTS, d, "test")
     return out, out["cities"][pid][k]
 
 
@@ -44,7 +45,7 @@ def test_facts():
 
 
 def test_good_passes():
-    out = check_city.build(FACTS, drafts(), "test")
+    out, _ = check_city.build(FACTS, drafts(), "test")
     c = out["counts"]
     assert out["status"] == "ok" and c["rejected"] == 0 and c["missing"] == 0 and c["fixed"] >= 1, c
     assert c["ok"] + c["fixed"] == c["texts"] == 112 * 5
@@ -99,10 +100,36 @@ def test_agreement_belongs_to_its_variable():
 def test_missing_area():
     d = drafts()
     d["sud"] = "il modello non ha scritto il file"
-    out = check_city.build(FACTS, d, "test")
+    out, _ = check_city.build(FACTS, d, "test")
     assert out["status"] == "ok" and out["counts_by_area"]["sud"]["ok"] == 0 and out["counts_by_area"]["centro"]["ok"] > 0
-    out = check_city.build(FACTS, {a: "x" for a in FACTS["areas"]}, "test")
+    out, _ = check_city.build(FACTS, {a: "x" for a in FACTS["areas"]}, "test")
     assert out["status"] == "rejected" and out["counts"]["ok"] == 0 and len(out["cities"]) == 112
+
+
+def test_second_run():
+    d = drafts()
+    row = d["centro"]["cities"]["firenze"]
+    want = list(row)
+    row[0], row[1], row[2] = "Asciutto secondo tutti e 3 i modelli.", "  ", "Nebbia."
+    d["isole"] = None
+    with tempfile.TemporaryDirectory() as tmp:
+        w = Path(tmp)
+        (w / "facts.json").write_text(json.dumps(FACTS), encoding="utf-8")
+        for aid, x in d.items():
+            if x:
+                (w / f"comment-{aid}.json").write_text(json.dumps(x), encoding="utf-8")
+        isole = [f for c in FACTS["areas"]["isole"]["cities"] for f in c["days"] if not f.get("intense")]
+        assert retry.city(w) == 3 + len(isole)
+        items = json.loads((w / "retry-facts.json").read_text(encoding="utf-8"))["testi"]
+        assert {"D0.firenze", "D1.firenze", "D2.firenze"} <= {i["id"] for i in items} and all(i["fatto"]["id"] == i["id"] for i in items)
+        assert "## Regole del testo" in (w / "retry.md").read_text(encoding="utf-8")
+        ans = {"testi": {"D0.firenze": want[0], "D1.firenze": want[1], "D2.firenze": "Grandine.", "D3.firenze": "Mai chiesto."} | {f["id"]: sentence(f) for f in isole}}
+        out, left = check_city.build(FACTS, check_city.read_drafts(w, FACTS), "test", retry=ans)
+    c = out["counts"]
+    assert left == ["D2.firenze"] and c["rejected"] == 1 and c["missing"] == 0 and c["retried_ok"] == 2 + len(isole), c
+    assert [x["testo"] for x in out["cities"]["firenze"]] == [want[0], want[1], None, want[3], want[4]]
+    assert [(r["id"], r["attempt"]) for r in out["rejected_texts"]] == [("D0.firenze", 1), ("D2.firenze", 1), ("D2.firenze", 2)]
+    assert len(out["errors"]) == 1  # only what stays out
 
 
 def test_usage():

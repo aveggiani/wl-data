@@ -62,7 +62,7 @@ Le regole sopra dicono cosa non sbagliare; queste dicono cosa serve a chi legge.
 - **Non ripetere il nome dell'area** all'inizio del testo dell'area: il sito lo mostra già. Inizia direttamente dal tempo.
 - **Varia la costruzione delle frasi** tra un'area e l'altra e tra un giorno e l'altro, senza uno schema fisso ripetuto.
 - **Le minime per modello** si citano solo se i valori distano almeno 3 °C: è un'informazione utile, non un riempitivo.
-- **La frase sull'incertezza** dice su cosa e dove i modelli non concordano, con un dato concreto (lo scarto più ampio e il suo luogo, oppure i valori per modello).
+- **La frase sull'incertezza** dice su cosa e dove i modelli non concordano, con un dato concreto (lo scarto più ampio con il suo luogo; puoi aggiungere i valori di `per_modello_in_quel_luogo`, che sono quelli di quel capoluogo e non dell'area).
 
 ### Esempio
 
