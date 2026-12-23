@@ -139,6 +139,29 @@
         "type": "string",
         "pattern": "^https://"
        },
+       "mirror": {
+        "type": "object",
+        "description": "Copia ufficiale su un cloud, chiesta per prima; url e index_url restano il portale dell'ente, usato se la copia non risponde",
+        "required": [
+         "name",
+         "url",
+         "index_url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "url": {
+          "type": "string",
+          "pattern": "^https://"
+         },
+         "index_url": {
+          "type": "string",
+          "pattern": "^https://"
+         }
+        }
+       },
        "static_url": {
         "type": "string",
         "pattern": "^https://"

@@ -4,7 +4,7 @@ Una fonte entra in `config/sources.json` come attiva solo dopo essere stata regi
 
 | Fonte | Licenza | Attribuzione richiesta | Termini | Verificata il | Come |
 |---|---|---|---|---|---|
-| ECMWF IFS (dati aperti) | CC BY 4.0 e condizioni d'uso ECMWF | © ECMWF; indicare le rielaborazioni | https://www.ecmwf.int/en/forecasts/datasets/open-data | 2026-12-03 | Documentazione ECMWF sui dati aperti |
+| ECMWF IFS (dati aperti) | CC BY 4.0 e condizioni d'uso ECMWF | © ECMWF; indicare le rielaborazioni | https://www.ecmwf.int/en/forecasts/datasets/open-data | 2026-12-03 | Documentazione ECMWF sui dati aperti. Dal 24 dicembre 2026 i file si leggono prima dalla copia su Google Cloud (`ecmwf-open-data`), indicata da ECMWF: stessi file, stessa licenza e attribuzione |
 | NOAA GFS | Pubblico dominio; CC0 1.0 per i dati diffusi via NODD | Richiesta, non obbligatoria. Vietato suggerire approvazione o affiliazione NOAA; i dati rielaborati non vanno presentati come originali | https://registry.opendata.aws/noaa-gfs-bdp-pds | 2026-12-03 | Scheda NOAA nel registro dati aperti AWS. Nota: la pipeline legge da NOMADS, altro canale della stessa NOAA |
 | DWD ICON-EU | CC BY 4.0 | "Deutscher Wetterdienst"; indicare le rielaborazioni | https://www.dwd.de/EN/service/copyright/copyright_node.html | 2026-12-02 | Catalogo dati tedesco (scheda previsione numerica) e README del server |
 | ICON-2I (MeteoHub) | CC BY 4.0 | "Agenzia ItaliaMeteo in cooperation with Arpae Emilia-Romagna Idro-Meteo-Clima Service" | https://meteohub.agenziaitaliameteo.it/app/license | 2026-12-02 | Pagina licenze di MeteoHub |

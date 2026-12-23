@@ -24,7 +24,12 @@
     "method": "index_byte_range",
     "account": false,
     "url": "https://data.ecmwf.int/forecasts/{date}/{hh}z/ifs/0p25/oper/{date}{hh}0000-{step}h-oper-fc.grib2",
-    "index_url": "https://data.ecmwf.int/forecasts/{date}/{hh}z/ifs/0p25/oper/{date}{hh}0000-{step}h-oper-fc.index"
+    "index_url": "https://data.ecmwf.int/forecasts/{date}/{hh}z/ifs/0p25/oper/{date}{hh}0000-{step}h-oper-fc.index",
+    "mirror": {
+     "name": "Google Cloud",
+     "url": "https://storage.googleapis.com/ecmwf-open-data/{date}/{hh}z/ifs/0p25/oper/{date}{hh}0000-{step}h-oper-fc.grib2",
+     "index_url": "https://storage.googleapis.com/ecmwf-open-data/{date}/{hh}z/ifs/0p25/oper/{date}{hh}0000-{step}h-oper-fc.index"
+    }
    },
    "fields": {
     "tmax": {

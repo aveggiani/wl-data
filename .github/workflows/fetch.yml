@@ -1,6 +1,6 @@
 # Archive stage.
 #
-# Started by cron-job.org (workflow_dispatch) at minute 23 of 05, 08, 11, 17, 20 and 23 UTC: GitHub's own cron
+# Started by cron-job.org (workflow_dispatch) at minute 23 of 05, 08, 09, 11, 17, 20, 21 and 23 UTC: GitHub's own cron
 # proved hours late on this account (see mtl-data decisions, 2026-12-02), and here a late start can lose a run,
 # because the weather servers keep their files for about a day. The times follow when the 00 and 12 UTC runs are
 # normally published (GFS and ICON-EU about 4-5 h after the run, ECMWF about 7-8 h), each with a later retry.
@@ -9,6 +9,8 @@
 #
 # Order: R2 check -> upload grids still only on disk -> fetch -> verify what was just archived -> push wl-raw.
 # A run that fails the verification is set aside (not archived) and the job ends red; the other runs are archived.
+# The downloads have 18 minutes in all (fetch.py --max-minutes), ECMWF last and from its Google Cloud copy first: a slow
+# server cannot take the job to its 25-minute limit, which would lose the runs of the other sources too.
 # Grids go to the R2 bucket before a run appears in the archive, so wl-raw never holds a run without its grid.
 # The job ends red when a source has no run younger than 36 h, on a storage error, or when a run fails the
 # verification: GitHub then emails the owner.
@@ -74,6 +76,7 @@ jobs:
         run: |
           python scripts/validate.py
           python scripts/test_aggregate.py
+          python scripts/test_fetch.py
 
       - name: Check the R2 bucket
         run: python scripts/store.py check

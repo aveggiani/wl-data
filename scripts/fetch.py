@@ -3,7 +3,10 @@ forecasts/<source>/<YYYYMMDD_HH>/{run.json, points.json} in git, grids.i16.gz in
 
 - A run already in the archive is never touched (the archive is immutable): reruns are safe.
 - A run is written only when every needed field was downloaded; otherwise it is left for the next attempt.
-- One source failing does not stop the others.
+- One source failing does not stop the others. Sources with the most requests (ECMWF, one per field) come last, and
+  the whole fetch has a time limit (--max-minutes): the runs already archived are pushed whatever happens to the rest.
+- A source may have a mirror (access.mirror in config/sources.json): each step is asked there first, then to the
+  portal of the centre when the mirror fails or does not have the file yet. run.json says which servers were used.
 - Exit code 1 on a storage error, and on the run in which a source becomes stale (no run younger than 36 h).
 - With grids_store = r2 (config/pipeline.json) the grid file is uploaded before the run appears in the archive:
   without R2 credentials nothing is archived.
@@ -15,9 +18,11 @@ import json
 import shutil
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import numpy as np
 from jsonschema import Draft202012Validator, FormatChecker
@@ -26,7 +31,7 @@ from aggregate import VARIABLES, cell_info, daily_fields, needed_steps, pick_cel
 import native
 import store
 from common import (ROOT, active_sources, crop, fetch_ecmwf_fields, grib_messages, http_get, load_config, maybe_bunzip,
-                    read_i16, storage_box, url_fields, write_i16)
+                    read_i16, storage_box, url_fields, write_i16, DeadlineError)
 
 SCALE = 10  # stored grid values are tenths: 0.1 °C, 0.1 mm, 0.1 km/h
 LAYOUT = ("little-endian int16, gzip, value = stored / scale, -32768 = missing; "
@@ -47,28 +52,44 @@ def candidate_runs(source, max_age_h):
         t -= timedelta(hours=1)
 
 
-def download_step(source, run, step, roles):
-    """Returns (GRIB bytes with the fields of `roles` at `step`, bytes downloaded, requests)."""
+def servers(access):
+    """[(index url, file url, attempts, timeout s)] in the order they are asked: the mirror, when there is one, then the portal."""
+    portal = (access["index_url"], access["url"], 3, 120)
+    m = access.get("mirror")
+    return [(m["index_url"], m["url"], 2, 30), portal] if m else [portal]
+
+
+def download_step(source, run, step, roles, deadline=None):
+    """Returns (GRIB bytes with the fields of `roles` at `step`, bytes downloaded, requests, server)."""
     acc, fmt = source["access"], url_fields(run, step)
     names = {source["fields"][r]["short_name"] for r in roles}
     if acc["method"] == "index_byte_range":
-        data, found = fetch_ecmwf_fields(acc["index_url"].format(**fmt), acc["url"].format(**fmt), names)
-        if found != names:
-            raise ValueError(f"step {step}: fields {sorted(names - found)} not in the file")
-        return data, len(data), len(names) + 1
+        options = servers(acc)
+        for i, (index_url, url, tries, timeout) in enumerate(options):
+            try:
+                data, found = fetch_ecmwf_fields(index_url.format(**fmt), url.format(**fmt), names, tries=tries, timeout=timeout, deadline=deadline)
+                if found != names:
+                    raise ValueError(f"step {step}: fields {sorted(names - found)} not in the file")
+                return data, len(data), len(names) + 1, urlsplit(url).netloc
+            except DeadlineError:
+                raise
+            except Exception as e:  # noqa: BLE001 - whatever went wrong here, the next server may work
+                if i == len(options) - 1:
+                    raise
+                print(f"{source['id']} {run} step {step}: {urlsplit(url).netloc} failed ({str(e)[:80]}), trying {urlsplit(options[i + 1][1]).netloc}")
     if acc["method"] == "server_subset":  # the URL asks for every field; unwanted ones are ignored when decoding
-        data = http_get(acc["url"].format(**fmt))
+        data = http_get(acc["url"].format(**fmt), deadline=deadline)
         if not data.startswith(b"GRIB"):
             raise ValueError(f"step {step}: the server did not return GRIB data")
-        return data, len(data), 1
+        return data, len(data), 1, urlsplit(acc["url"]).netloc
     if acc["method"] == "file_per_field":
         data, size = b"", 0
         for r in roles:
             var = source["fields"][r]["file_var"]
-            raw = http_get(acc["url"].format(var=var, VAR=var.upper(), **fmt))
+            raw = http_get(acc["url"].format(var=var, VAR=var.upper(), **fmt), deadline=deadline)
             size += len(raw)
             data += maybe_bunzip(raw, source)
-        return data, size, len(roles)
+        return data, size, len(roles), urlsplit(acc["url"]).netloc
     raise ValueError(f"unknown access method {acc['method']}")
 
 
@@ -80,7 +101,7 @@ def load_static(raw, source):
     return g, read_i16(d / "height.i16.gz", shape, 1), read_i16(d / "land.i16.gz", shape, 1000)
 
 
-def fetch_run(source, run, raw, pipeline, points):
+def fetch_run(source, run, raw, pipeline, points, deadline=None):
     """Download, aggregate and write one run. Raises if the run is not completely available."""
     t0 = time.time()
     need, days = needed_steps(source, run)
@@ -92,10 +113,10 @@ def fetch_run(source, run, raw, pipeline, points):
             by_step.setdefault(s, []).append(role)
     steps = sorted(by_step)
     # cheapest availability test: the last step is published last
-    last = download_step(source, run, steps[-1], by_step[steps[-1]])
+    last = download_step(source, run, steps[-1], by_step[steps[-1]], deadline)
     workers = 1 if source["access"]["method"] == "server_subset" else 4
     with ThreadPoolExecutor(workers) as ex:
-        res = list(ex.map(lambda s: download_step(source, run, s, by_step[s]), steps[:-1])) + [last]
+        res = list(ex.map(lambda s: download_step(source, run, s, by_step[s], deadline), steps[:-1])) + [last]
     by_name = {f["short_name"]: role for role, f in source["fields"].items()}
     wanted = lambda m, step: by_name.get(m["short_name"]) if by_name.get(m["short_name"]) in by_step[step] else None
     pm = pipeline["point_method"]
@@ -106,7 +127,7 @@ def fetch_run(source, run, raw, pipeline, points):
         nat = native.load(raw / "static" / source["id"] / "native.npz")
         cells, clat, clon, nh, nl = nat["cells"], nat["lat"], nat["lon"], nat["height"], nat["land"]
         uuid, total = str(nat["grid_uuid"]), int(nat["total_cells"])
-        for (data, _, _), step in zip(res, steps):
+        for (data, *_), step in zip(res, steps):
             for m in grib_messages(data):
                 role = wanted(m, step)
                 if role is None:
@@ -129,7 +150,7 @@ def fetch_run(source, run, raw, pipeline, points):
         extra = dict(resampled_from=dict(grid="unstructured", grid_uuid=uuid, cells=int(len(cells)), method="nearest cell"))
     else:
         box, grid = storage_box(), None
-        for (data, _, _), step in zip(res, steps):
+        for (data, *_), step in zip(res, steps):
             for m in grib_messages(data):
                 role = wanted(m, step)
                 if role is None:
@@ -169,7 +190,7 @@ def fetch_run(source, run, raw, pipeline, points):
     run_doc = dict(source=source["id"], run=run, fetched_at=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                    days=day_names, variables=list(VARIABLES), grid=grid, layout=LAYOUT, scale=SCALE,
                    grids_store=pipeline["grids_store"], point_method_version=pm["version"], points=len(pts), requests=sum(r[2] for r in res),
-                   bytes_downloaded=sum(r[1] for r in res), seconds=round(time.time() - t0, 1), files=files, complete=True,
+                   bytes_downloaded=sum(r[1] for r in res), servers=dict(sorted(Counter(r[3] for r in res).items())), seconds=round(time.time() - t0, 1), files=files, complete=True,
                    **extra)
     schema("run").validate(run_doc)
     (tmp / "run.json").write_text(json.dumps(run_doc, indent=1) + "\n", encoding="utf-8")
@@ -218,7 +239,9 @@ def main():
     ap.add_argument("--run")
     ap.add_argument("--max-age-h", type=int, default=36)
     ap.add_argument("--state-only", action="store_true", help="only rewrite state/sources.json from the archive (after a run was set aside)")
+    ap.add_argument("--max-minutes", type=float, default=18, help="time limit of all the downloads together (the job has 25)")
     a = ap.parse_args()
+    deadline = time.time() + a.max_minutes * 60
     if not a.raw.is_dir():
         sys.exit(f"raw store not found: {a.raw}")
     if a.state_only:
@@ -231,7 +254,8 @@ def main():
         except store.StoreError as e:
             sys.exit(f"ERROR: {e}")
     failed = 0
-    for s in active_sources():
+    # ECMWF last: it was the slow one, and the others must not wait for it
+    for s in sorted(active_sources(), key=lambda s: s["access"]["method"] == "index_byte_range"):
         if a.only and s["id"] != a.only:
             continue
         last_error = "no candidate run"
@@ -240,15 +264,19 @@ def main():
                 print(f"{s['id']} {run}: already archived")
                 break
             try:
-                d = fetch_run(s, run, a.raw, pipeline, points)
+                d = fetch_run(s, run, a.raw, pipeline, points, deadline)
                 print(f"{s['id']} {run}: archived, {len(d['days'])} days, {d['requests']} requests, "
-                      f"{d['bytes_downloaded'] / 1e6:.1f} MB downloaded, {d['seconds']} s, "
+                      f"{d['bytes_downloaded'] / 1e6:.1f} MB downloaded, {d['seconds']} s, from {', '.join(d['servers'])}, "
                       f"{sum(f['bytes'] for f in d['files'].values()) / 1e3:.0f} kB stored")
                 break
             except store.StoreError as e:  # a storage problem is not solved by trying an older run
                 last_error = f"{run}: {e}"
                 failed += 1
                 print(f"{s['id']}: FAILED, storage error ({last_error})")
+                break
+            except DeadlineError as e:  # not a reason to look for an older run
+                last_error = f"{run}: {e}"
+                print(f"::warning::{s['id']} {run}: stopped, {e}")
                 break
             except Exception as e:  # noqa: BLE001 - not published yet, removed, or incomplete: try the previous run
                 last_error = f"{run}: {str(e)[:200]}"

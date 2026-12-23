@@ -135,6 +135,14 @@
     "git"
    ]
   },
+  "servers": {
+   "type": "object",
+   "description": "Passi scaricati da ogni server (dal 24 dicembre 2026)",
+   "additionalProperties": {
+    "type": "integer",
+    "minimum": 1
+   }
+  },
   "resampled_from": {
    "type": "object",
    "required": [

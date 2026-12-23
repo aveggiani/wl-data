@@ -31,27 +31,48 @@ def storage_box():
                 lon_min=b["lon_min"] - MARGIN_DEG, lon_max=b["lon_max"] + MARGIN_DEG)
 
 
-def http_get(url, headers=None, tries=3, timeout=120):
+class DeadlineError(Exception):
+    """The time given to the whole fetch is over: stop here, so that what was archived can still be pushed."""
+
+
+def http_get(url, headers=None, tries=3, timeout=120, deadline=None):
     """GET with retries. Raises the last error: callers decide whether a missing file is fatal.
-    A 404 is not retried: the file is simply not published yet, and waiting a few seconds does not change that."""
+    A 404 is not retried: the file is simply not published yet, and waiting a few seconds does not change that.
+    deadline: time.time() after which DeadlineError is raised, also in the middle of a slow answer."""
     for attempt in range(tries):
         try:
+            if deadline and time.time() > deadline:
+                raise DeadlineError("time limit of the fetch reached")
             req = urllib.request.Request(url, headers={**USER_AGENT, **(headers or {})})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+                if not deadline:
+                    return r.read()
+                parts, size = [], 0
+                while part := r.read1(1 << 18):
+                    parts.append(part)
+                    size += len(part)
+                    if time.time() > deadline:
+                        raise DeadlineError("time limit of the fetch reached")
+                want = r.headers.get("Content-Length")  # read1 does not notice a connection closed half way
+                if want and size != int(want):
+                    raise ConnectionError(f"incomplete answer: {size} bytes of {want}")
+                return b"".join(parts)
         except Exception as e:  # noqa: BLE001
-            if attempt == tries - 1 or (isinstance(e, urllib.error.HTTPError) and e.code == 404):
+            if attempt == tries - 1 or isinstance(e, DeadlineError) or (isinstance(e, urllib.error.HTTPError) and e.code == 404):
                 raise
             time.sleep(3 * (attempt + 1))
 
 
-def fetch_ecmwf_fields(index_url, grib_url, short_names):
+def fetch_ecmwf_fields(index_url, grib_url, short_names, **http):
     """Download only the wanted surface fields of one ECMWF open data file (index + byte ranges)."""
     buf, found = b"", set()
-    for line in http_get(index_url).decode().splitlines():
+    for line in http_get(index_url, **http).decode().splitlines():
         d = json.loads(line)
         if d.get("levtype") == "sfc" and d["param"] in short_names:
-            buf += http_get(grib_url, {"Range": f"bytes={d['_offset']}-{d['_offset'] + d['_length'] - 1}"})
+            part = http_get(grib_url, {"Range": f"bytes={d['_offset']}-{d['_offset'] + d['_length'] - 1}"}, **http)
+            if len(part) != d["_length"] or part[:4] != b"GRIB" or part[-4:] != b"7777":
+                raise ValueError(f"{d['param']}: the server did not return the field asked for")
+            buf += part
             found.add(d["param"])
     return buf, found
 
