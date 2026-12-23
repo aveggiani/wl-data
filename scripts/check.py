@@ -6,7 +6,12 @@ Rules (prompts/comment.md is the model's side of the same contract):
   numbers      every number in a text appears in one of its cited facts
   names        every capital, area or model named in a text appears in one of its cited facts; the summary names no
                capital of an intense area
-  lexicon      no forbidden word (config/lessico.json); agreement formulas only with a cited fact of that class
+  lexicon      no forbidden word (config/lessico.json)
+  agreement    a formula only with the variable it is about, named in the same sentence, and with the class that
+               variable has in the cited facts; "all the variables" only when every class is high; never on minima
+  rain         no count of models; the class ("asciutto", "quasi asciutto", "piogge deboli"...) is the one of the cited
+               fact; "solo/più estese secondo" is kept, with exactly the models of the fact
+  roles        a temperature written after "massima" is a maximum of the facts, after "minima" a minimum
   length       summary 350, area 280, uncertainty 220 characters
   form         no "1 modelli"; an area text does not start with the area's name (the site already shows it)
 Any failure rejects the whole comment: the site then shows the data without a comment (never a partial one).
@@ -58,14 +63,109 @@ def allowed_numbers(facts):
     return out
 
 
-def classes_of(facts):
-    out = set()
+VARIABLES = {"tmax": r"massim[ae]", "tmin": r"minim[ae]", "prec": r"piogg\w*", "wind": r"vent[oi]", "cloud": r"nuvolosità"}
+FACT_VAR = {"tmax": "tmax", "prec": "prec", "wind": "wind", "cloud": "cloud",  # names used in the facts
+            "temperatura massima": "tmax", "pioggia": "prec", "vento": "wind", "nuvolosità": "cloud"}
+ON = r"\bsu(?:l|llo|lla|i|gli|lle|ll')?\s+(?:(?:temperatur[ae]|valori?)\s+)?"
+SENTENCE = re.compile(r"(?<=[.;!?])\s+")
+
+
+def classes_by_variable(facts):
+    """{variable: classes the cited facts give it}, and whether the cited facts say that every variable is high."""
+    out, complete = {}, False
     for f in facts:
-        if "classe" in f:
-            out.add(f["classe"])
-        for a in f.get("accordo", {}).values():
-            out.add(a["classe"])
-    return out
+        acc = {FACT_VAR[v]: (a["classe"] if isinstance(a, dict) else a) for v, a in f.get("accordo", {}).items()}
+        for v, c in acc.items():
+            out.setdefault(v, set()).add(c)
+        least = f.get("variabile_meno_concorde") or (f.get("meno_concorde") or {}).get("variabile")
+        cls = f.get("classe") or (f.get("meno_concorde") or {}).get("classe")
+        if least:
+            out.setdefault(FACT_VAR[least], set()).add(cls)
+        # the least agreed variable is high, or the whole table is: then all of them are
+        complete = complete or bool(least and cls == "high") or bool(acc and set(acc.values()) == {"high"})
+    return out, complete
+
+
+def check_agreement(low, facts, lex, where, errors):
+    """Every formula must be about a variable, named in its sentence, that has that class in the cited facts."""
+    classes, all_high = classes_by_variable(facts)
+    formulas = sorted(((t.lower(), c) for c, t in lex["agreement"].items()), key=lambda x: -len(x[0]))  # longer first
+    pattern = re.compile("|".join(re.escape(t) for t, _ in formulas))
+    of = dict(formulas)
+    for s in SENTENCE.split(low):
+        found = list(pattern.finditer(s))
+        if re.search(r"(?<!\w)(concord|diverg)", pattern.sub(" ", s)):
+            errors.append(f"{where}: parole sull'accordo fuori dalle formule fisse")
+        for i, m in enumerate(found):
+            c, formula = of[m.group(0)], m.group(0)
+            # the piece of the sentence of this formula: from the previous formula to the next one
+            piece = s[found[i - 1].end() if i else 0: found[i + 1].start() if i + 1 < len(found) else len(s)]
+            if re.search(r"variabili", piece):
+                if c != "high" or not all_high:
+                    errors.append(f"{where}: '{formula}' su tutte le variabili, ma non sono tutte di classe {c}")
+                continue
+            named = [v for v, p in VARIABLES.items() if re.search(ON + p + r"(?!\w)", piece)]
+            if named:  # "su X e Y": the second one has no preposition of its own
+                named += [v for v, p in VARIABLES.items() if v not in named
+                          and re.search(ON + r"(?:\w+\s+)?\w+(?:,\s*\w+)*\s+e\s+(?:sul(?:la)?\s+)?" + p + r"(?!\w)", piece)]
+            else:
+                named = [v for v, p in VARIABLES.items() if re.search(r"(?<!\w)" + p + r"(?!\w)", piece)]
+                if len(named) > 1:
+                    errors.append(f"{where}: '{formula}': non è chiaro su quale variabile")
+                    continue
+            if not named:
+                errors.append(f"{where}: '{formula}' senza dire su quale variabile")
+            for v in named:
+                if v == "tmin":
+                    errors.append(f"{where}: formula di accordo sulle minime")
+                elif c not in classes.get(v, set()):
+                    errors.append(f"{where}: '{formula}' ma nei fatti citati la classe di {v} è {', '.join(sorted(classes.get(v, {'assente'})))}")
+
+
+def check_rain(text, facts, where, errors):
+    low = text.lower()
+    if re.search(r"\d+ modell[oi]\b|\b(un|due|tre|nessun|entrambi i|tutti(?: e (?:\d|tre|due))? i) modell[oi]\b", low):
+        errors.append(f"{where}: conteggio dei modelli (si nominano i modelli, come nel campo 'pioggia')")
+    rain = [f["pioggia"] for f in facts if "pioggia" in f]
+    for m in re.finditer(r"(in prevalenza |quasi )?(?<!\w)asciutt[oaie]", low):  # the qualifier of the fact must stay
+        how = (m.group(1) or "") + "asciutto"
+        if not any(r.startswith(how) for r in rain):
+            errors.append(f"{where}: '{how}' non è nel fatto della pioggia ({'; '.join(rain) or 'non citato'})")
+    if re.search(r"\b(senza|nessuna|assenza di|niente) (piogg|precipit)|\bnon piov", low) and "asciutto" not in rain:
+        errors.append(f"{where}: 'senza piogge' ma il fatto della pioggia è: {'; '.join(rain) or 'non citato'}")
+    kinds = set(re.findall(r"piogge (deboli|moderate|abbondanti|locali)", low))
+    for k in sorted(kinds):
+        if not any(f"piogge {k}" in r or (k == "locali" and r.startswith("in prevalenza asciutto")) for r in rain):
+            errors.append(f"{where}: 'piogge {k}' non è nel fatto della pioggia ({'; '.join(rain) or 'non citato'})")
+    if kinds and any(" secondo " in r for r in rain) and " secondo " not in low:
+        errors.append(f"{where}: mancano i modelli che prevedono la pioggia ('secondo ...')")
+    for kind, tail in re.findall(r"\b(solo|più estes[ae])\s+secondo\s+([^.;:]*)", text):
+        # the models named right after "secondo", up to the first word that is not one of them
+        lead = re.match(r"(?:(?:ECMWF|GFS|ICON-EU)(?:\s*,\s*|\s+e\s+)?)+", tail)
+        models = sorted(names_in(lead.group(0), MODEL_NAMES)) if lead else []
+        want = [sorted(names_in(r, MODEL_NAMES)) for r in rain if ("solo secondo" if kind == "solo" else "più estese secondo") in r]
+        if not models or models not in want:
+            errors.append(f"{where}: '{kind} secondo {', '.join(models) or '?'}' non è nel fatto della pioggia")
+
+
+def check_roles(low, facts, where, errors):
+    """A number in °C belongs to the nearest "massima" or "minima" before it in the sentence."""
+    ok = {"tmax": set(), "tmin": set()}
+    for f in facts:
+        for k, v in f.items():
+            role = "tmax" if k.startswith("tmax") else "tmin" if k.startswith("tmin") else None
+            if role:
+                ok[role].update(x for x in values(v) if isinstance(x, (int, float)) and not isinstance(x, bool))
+        least = f.get("meno_concorde") or {}
+        if "temperatura massima" in (f.get("variabile_meno_concorde"), least.get("variabile")):
+            ok["tmax"].update(x for x in [f.get("scarto_massimo"), least.get("scarto"), *(f.get("per_modello") or {}).values()] if x is not None)
+    for s in SENTENCE.split(low):
+        for m in re.finditer(r"(?<![\w,.])(-?\d+)(?=\s*°c|\s+(?:e|a)\s+-?\d+\s*°c)", s):
+            before = list(re.finditer(r"(?<!\w)(massim|minim)[aei]", s[:m.start()]))
+            if before:
+                role = "tmax" if before[-1].group(1) == "massim" else "tmin"
+                if int(m.group(1)) not in ok[role]:
+                    errors.append(f"{where}: {m.group(1)} °C non è una {'massima' if role == 'tmax' else 'minima'} dei fatti citati")
 
 
 def names_in(text, known):
@@ -90,15 +190,9 @@ def check_text(text, cited, ctx, where, errors, extra_banned_names=()):
             errors.append(f"{where}: '{n}' non compare nei fatti citati")
     for n in names_in(text, extra_banned_names):
         errors.append(f"{where}: '{n}' è in un'area con testo fisso")
-    rest, cls = low, classes_of(facts)
-    for c in ("medium", "low", "high"):  # "concordano solo in parte" contains "concordano": the longer formula first
-        formula = lex["agreement"][c].lower()
-        if formula in rest:
-            if c not in cls:
-                errors.append(f"{where}: formula '{lex['agreement'][c]}' senza un fatto citato di classe {c}")
-            rest = rest.replace(formula, " ")
-    if re.search(r"(?<!\w)(concord|diverg)", rest):
-        errors.append(f"{where}: parole sull'accordo fuori dalle formule fisse")
+    check_agreement(low, facts, lex, where, errors)
+    check_rain(text, facts, where, errors)
+    check_roles(low, facts, where, errors)
     if re.search(r"(?<![\w,.])1 modelli(?!\w)", text):
         errors.append(f"{where}: '1 modelli' (si scrive '1 modello')")
 

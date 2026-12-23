@@ -5,7 +5,7 @@ macro-area it receives <out>/facts-<area>.json and writes <out>/comment-<area>.j
 that fails loses one area and the token use of each run can be read (scripts/usage.py).
 
 One fact per capital and day, id "D<k>.<point id>": mean of the models for minima, maxima, rain, wind; the value of
-each model; the rain and sky classes of the lexicon; how many models give rain (>= 1 mm) at that capital; the
+each model; the words for the rain (facts.rain_text: which models give at least 1 mm, when not all) and the sky class; the
 agreement class of maxima, rain, wind and cloud cover (the fixed formulas are in the prompt); the least agreed one.
 Minima carry no agreement formula (see facts.py).
 A capital and day where any model passes a threshold of config/soglie.json is marked "intense": the model writes
@@ -19,7 +19,7 @@ import argparse
 import json
 from pathlib import Path
 
-from facts import MODEL_NAMES, WIND_NOTABLE, day_label, label, load, r0
+from facts import MODEL_NAMES, WIND_NOTABLE, day_label, label, load, r0, rain_text
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPARED = ("tmax", "prec", "wind", "cloud")
@@ -48,15 +48,14 @@ def fact(pid, e, k, lex, soglie):
         f[v] = r0(e[v]["mean"][k])
         f[f"{v}_per_modello"] = pm
         f[f"{v}_modelli_distanti"] = max(pm.values()) - min(pm.values()) >= FAR_MIN
-    rain = e["prec"]["m"]
-    wet = sum(1 for vals in rain.values() if vals[k] is not None and vals[k] >= 1)
-    tot = sum(1 for vals in rain.values() if vals[k] is not None)
-    f["pioggia"] = label(lex["rain"], e["prec"]["mean"][k])
+    rain = {MODEL_NAMES.get(m, m): v[k] for m, v in e["prec"]["m"].items() if v[k] is not None}
+    f["pioggia"] = rain_text(lex, e["prec"]["mean"][k], rain, {m: float(v >= 1) for m, v in rain.items()})
+    if " secondo " in f["pioggia"] and e["prec"]["acc"][k] == "H":
+        # the models differ by a millimetre at most, around the 1 mm limit: naming them would contradict the agreement
+        f["pioggia"] = "quasi asciutto" if e["prec"]["mean"][k] < 1 else label(lex["rain"], e["prec"]["mean"][k])
     f["pioggia_mm"] = r0(e["prec"]["mean"][k])
-    if wet:
+    if any(v >= 1 for v in rain.values()):
         f["pioggia_per_modello_mm"] = per_model(e, "prec", k)
-    f["modelli_con_pioggia_testo"] = ("nessun modello" if wet == 0 else f"tutti e {tot} i modelli" if wet == tot else
-                                      f"1 modello su {tot}" if wet == 1 else f"{wet} modelli su {tot}")
     f["vento_kmh"] = r0(e["wind"]["mean"][k])
     f["vento_da_citare"] = e["wind"]["mean"][k] >= WIND_NOTABLE
     if "cloud" in e:

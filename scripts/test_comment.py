@@ -65,12 +65,37 @@ def test_rules():
         "incertezza senza fatto U": lambda d: d["days"][3]["incertezza"].update(fatti=["D3.nord-ovest.C"]),
         "troppo lungo": set_area(3, "centro", "Asciutto. " * 40),
         "nome dell'area in testa": set_area(3, "sud", "Sud: asciutto con cielo sereno o poco nuvoloso. Massime fino a 15 °C a Reggio Calabria."),
+        # rules of 23 Dec 2026: the class belongs to the variable, no count of models, right role of each temperature
+        "accordo su tutte le variabili falso": set_area(1, "sud", "Piogge deboli, più estese secondo ECMWF e GFS; su tutte le variabili i modelli concordano."),
+        "formula giusta per un'altra variabile": set_area(1, "sud", "Piogge deboli, più estese secondo ECMWF e GFS; sulla pioggia i modelli concordano."),
+        "formula senza variabile": set_area(3, "sud", "Asciutto, i modelli concordano."),
+        "formula sulle minime": set_area(3, "sud", "Asciutto, sulle minime i modelli concordano."),
+        "modelli contati": set_area(1, "sud", "Piogge deboli secondo 2 modelli, fino a 4 mm a Caserta."),
+        "asciutto con pioggia": set_area(1, "sud", "Asciutto, massime fino a 15 °C a Reggio Calabria."),
+        "senza piogge detto altrimenti": set_area(0, "centro", "Senza piogge, massime fino a 14 °C a Latina."),
+        "in prevalenza tolto": set_area(0, "centro", "Asciutto e cielo nuvoloso, massime fino a 14 °C a Latina."),
+        "modelli della pioggia taciuti": set_area(1, "sud", "Piogge deboli, fino a 4 mm a Caserta."),
+        "modello sbagliato": set_area(1, "sud", "Piogge deboli, più estese secondo ECMWF, fino a 4 mm a Caserta."),
+        "solo al posto di più estese": set_area(1, "sud", "Piogge deboli solo secondo ECMWF e GFS, fino a 4 mm a Caserta."),
+        "massima scritta come minima": set_area(3, "centro", "In prevalenza asciutto, massime fino a 1 °C a Siena."),
         "1 modelli": set_area(1, "sud", "Piogge deboli, previste da 1 modelli su 3, con un massimo di 4 mm a Caserta."),
         "giorni sbagliati": lambda d: d["days"].pop(),
         "edizione sbagliata": lambda d: d.update(edition="20261212_12"),
     }
     for name, change in cases.items():
         assert errors_after(change), f"non scartato: {name}"
+
+
+def test_rain_text():
+    lex = check.load("config/lessico.json")
+    t = lambda mean, means, share, **k: facts.rain_text(lex, mean, dict(zip("ABC", means)), dict(zip("ABC", share)), **k)  # noqa: E731
+    assert t(0.1, (0, 0, .3), (0, 0, 0)) == "asciutto"
+    assert t(0.4, (.5, .4, .3), (.1, .05, 0)) == "in prevalenza asciutto"
+    assert t(1.6, (2, 1.5, 1.3), (.23, .19, .15)) == "piogge deboli, più estese secondo A"  # the case of 23 Dec 2026
+    assert t(1.6, (2, 1.5, 1.3), (.23, .19, .15), with_models=False) == "piogge deboli"
+    assert t(4, (12, 0, 0), (.6, 0, 0)) == "piogge moderate solo secondo A"
+    assert t(.8, (1, .9, .5), (.4, .3, .2)) == "piogge deboli"
+    assert t(.5, (1, .4, .1), (.4, .1, 0)) == "piogge locali, più estese secondo A"
 
 
 def test_missing_draft_is_rejected():

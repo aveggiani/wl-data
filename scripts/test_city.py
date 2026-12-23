@@ -16,7 +16,7 @@ FACTS = facts_city.build(ED)
 
 
 def sentence(f):
-    return None if f.get("intense") else f"{f['pioggia'].capitalize()}, massima di {f['tmax']} °C e minima di {f['tmin']} °C."
+    return None if f.get("intense") else f"{f['pioggia'][0].upper()}{f['pioggia'][1:]}, massima di {f['tmax']} °C e minima di {f['tmin']} °C."
 
 
 def drafts():
@@ -62,6 +62,8 @@ def test_rules():
         "incertezza a parole libere": "Asciutto, previsione incerta.",
         "accordo a parole libere": "Asciutto, modelli in sostanziale concordanza.",
         "troppo lungo": "Asciutto. " * 30,
+        "modelli contati": "Asciutto secondo tutti e 3 i modelli.",
+        "minima scritta come massima": f"Asciutto, massima di {f['tmin']} °C.",
         "testo vuoto": "  ",
         "non una stringa": 12,
     }
@@ -76,6 +78,22 @@ def test_rules():
         assert got["testo"] is None, "formula di una classe che il fatto non ha"
     _, got = one("Minima di 3 °C.", pid="genova", k=4)
     assert got == {"testo": None, "fixed": True}  # a text written for an intense day is ignored
+
+
+def test_agreement_belongs_to_its_variable():
+    """Until 23 Dec 2026 a formula passed when any variable had its class: 34 false texts went public."""
+    facts = [(c["id"], k, f) for a in FACTS["areas"].values() for c in a["cities"] for k, f in enumerate(c["days"]) if not f.get("intense")]
+    true, false = 0, 0
+    for pid, k, f in facts[::12]:
+        rain = f["pioggia"][0].upper() + f["pioggia"][1:]
+        every = set(f["accordo"].values()) == {"high"}
+        _, got = one(f"{rain}. Sulle variabili confrontate i modelli concordano.", pid, k)
+        assert (got["testo"] is not None) == every, (f["id"], f["accordo"])
+        true, false = true + every, false + (not every)
+        for v, cls in f["accordo"].items():
+            _, got = one(f"{rain}. {'Sul' if v == 'vento' else 'Sulla'} {v} i modelli concordano.", pid, k)
+            assert (got["testo"] is not None) == (cls == "high"), (f["id"], v, cls)
+    assert true and false
 
 
 def test_missing_area():

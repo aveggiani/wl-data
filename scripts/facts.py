@@ -6,7 +6,8 @@ it receives _work/facts.json and writes only from it.
 
 Each fact has an id and the values the text may quote. For every day and area (Italy and the five macro-areas):
   T  temperatures: mean, lowest and highest capital of minima and maxima, model means of the minima
-  P  rain: class of the area mean (lexicon), wettest capital, models giving rain (>= 1 mm) on at least 20% of capitals
+  P  rain: the sentence part to copy (rain_text: class of the lexicon and, when the models differ, which ones give more
+     rain; never for Italy, and never a count of models), wettest capital
   W  wind: mean and windiest capital
   C  sky: class of the mean cloud cover (lexicon)
   A  agreement of maxima, rain, wind and cloud cover, with the fixed formula of each class
@@ -31,6 +32,7 @@ MONTHS_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "lugl
 MODEL_NAMES = {"ecmwf-ifs": "ECMWF", "noaa-gfs": "GFS", "dwd-icon-eu": "ICON-EU"}
 COMPARED_FOR_U = ("tmax", "prec", "wind", "cloud")
 WET_SHARE = 0.2
+LOCAL_ONLY = "in prevalenza asciutto"  # some model gives rain at some capital, none at WET_SHARE of them
 WIND_NOTABLE = 30  # km/h: below this the wind is not worth a sentence (prompt rule)
 
 
@@ -49,6 +51,33 @@ def day_label(d):
 
 def r0(x):
     return int(round(x)) if x is not None else None
+
+
+def join_names(names):
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1]
+
+
+def rain_text(lex, mean, means, wet_share, with_models=True):
+    """The words for the rain of an area (or of one capital: shares 0 or 1), always true for every model.
+    mean: mean of the models, mm; means: {model name: mm}; wet_share: {model name: share of capitals with >= 1 mm}.
+    "asciutto" only when no model gives rain at any capital. "solo secondo X" only when every other model gives none;
+    otherwise the models that reach WET_SHARE give "più estese" rain. (Until 23 Dec 2026 the fact was a count of the
+    models over WET_SHARE: it read "1 modello su 3" on days when all three gave rain somewhere.)"""
+    dry = lex["rain"][0]["label"]
+    some = sorted(m for m, s in wet_share.items() if s)
+    wide = sorted(m for m, s in wet_share.items() if s and s >= WET_SHARE)
+    if not some:
+        return dry
+    if not wide:
+        return LOCAL_ONLY
+    only = len(some) == len(wide) < len(wet_share)
+    # rain given by some models only is described with what those models say, not with a mean diluted by the dry ones
+    cls = label(lex["rain"], sum(means[m] for m in wide) / len(wide) if only and with_models else mean)
+    if cls == dry:
+        cls = "piogge deboli" if len(wide) == len(wet_share) else "piogge locali"
+    if not with_models or len(wide) == len(wet_share):
+        return cls
+    return f"{cls} solo secondo {join_names(wide)}" if only else f"{cls}, più estese secondo {join_names(wide)}"
 
 
 def intense_flags(points, areas_cfg, punti, soglie):
@@ -100,15 +129,10 @@ def build(edition):
                 tmax_media=r0(tmax["mean"]), tmax_piu_bassa=r0(tmax["min"]["value"]), tmax_piu_bassa_dove=names[tmax["min"]["point"]],
                 tmax_piu_alta=r0(tmax["max"]["value"]), tmax_piu_alta_dove=names[tmax["max"]["point"]], unita="°C")
             prec = block["prec"]
-            wet = sorted(MODEL_NAMES[m] for m, s in prec.get("wet_share", {}).items() if s >= WET_SHARE)
-            n, tot = len(wet), len(prec["models"])
-            # models giving rain (>= 1 mm) on at least WET_SHARE of the area's capitals: rain over the area, not at one place
-            wet_text = ("nessun modello" if n == 0 else f"tutti e {tot} i modelli" if n == tot else
-                        f"1 modello su {tot}" if n == 1 else f"{n} modelli su {tot}")
-            add("P", pioggia=label(lex["rain"], prec["mean"]), pioggia_media_mm=round(prec["mean"], 1),
-                pioggia_massima_mm=r0(prec["max"]["value"]), pioggia_massima_dove=names[prec["max"]["point"]],
-                modelli_con_pioggia=wet, numero_modelli_con_pioggia=n, modelli_totali=tot, modelli_con_pioggia_testo=wet_text,
-                modelli_con_pioggia_significato="modelli che prevedono pioggia su almeno un quinto dei capoluoghi dell'area")
+            add("P", pioggia=rain_text(lex, prec["mean"], {MODEL_NAMES[m]: v for m, v in prec["models"].items()},
+                                       {MODEL_NAMES[m]: s for m, s in prec.get("wet_share", {}).items()}, with_models=aid != "italia"),
+                pioggia_media_mm=round(prec["mean"], 1),
+                pioggia_massima_mm=r0(prec["max"]["value"]), pioggia_massima_dove=names[prec["max"]["point"]])
             wind = block["wind"]
             add("W", vento_medio_kmh=r0(wind["mean"]), vento_massimo_kmh=r0(wind["max"]["value"]), vento_massimo_dove=names[wind["max"]["point"]],
                 vento_da_citare=wind["max"]["value"] >= WIND_NOTABLE)
