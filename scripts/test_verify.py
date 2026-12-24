@@ -51,7 +51,22 @@ def test_rain():
     assert (w["n"], w["sum"]) == (1, 5.0) and "hit" not in w
 
 
+def test_map():
+    """Rain map: the two series of every capital are scored apart, with the wet/dry outcomes."""
+    var = lambda vals: {"m": {"a": vals}, "mean": vals, "acc": "M" * len(vals)}  # noqa: E731
+    tab = {"days": ["2026-01-03"], "points": {"x": {"prec": var([5.0])}, "y": {"prec": var([0.0])}}}
+    obs = {"x|area": {"prec": 2.0}, "x|cella": {"prec": 0.5}, "y|area": {"prec": 1.5}}
+    out = verify.score_day("2026-01-03", obs, [("20260102_00", tab)], ("prec",), verify.SERIES_MAP)
+    row = lambda s: next(r for r in out["scores"] if r["series"] == s and r["source"] == "mean")  # noqa: E731
+    r = row("area")       # x: 5 against 2 (hit), y: 0 against 1.5 (miss)
+    assert (r["n"], r["sum"], r["abs"], r["hit"], r["miss"], r["fa"], r["cn"], r["lead"]) == (2, 1.5, 4.5, 1, 1, 0, 0, 1), r
+    r = row("cella")      # x only: 5 against 0.5, a false alarm
+    assert (r["n"], r["sum"], r["fa"]) == (1, 4.5, 1), r
+    assert {a["series"] for a in out["agreement"]} == {"area", "cella"} and not any(r["series"] in verify.SERIES for r in out["scores"])
+
+
 if __name__ == "__main__":
     test_scores()
     test_rain()
+    test_map()
     print("ok test_verify")

@@ -21,6 +21,9 @@ private: only the grid of the edition being published is copied into the site.
                             otherwise {"edition", "available": false, "reason"}: the site then shows the data alone
 
   src/data/verification.json  forecasts against observations, aggregated from data/verification (scripts/verify.py)
+  src/data/observed.json    the rain observed in the last days (data/observed_rain, from the daily rain map of the
+                            Civil Protection Department, CC BY-SA 4.0): values of the capitals and of the common grid,
+                            next to what the edition of the day before forecast for the same capitals
   src/data/city_comments.json  the automatic texts of the capitals (data/city_comments/<edition>.json): per capital
                             and day {"testo", "fixed"}; same conditions and same fallback as comment.json, with
                             city_comment_public
@@ -41,7 +44,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION_VERSION = 5  # 2: archive, evolution (2026-12-10); 3: comment, 4: city_comments, 5: fields in sources (2026-12-15)
+PROJECTION_VERSION = 6  # 2: archive, evolution (2026-12-10); 3: comment, 4: city_comments, 5: fields in sources (2026-12-15); 6: observed rain (2026-12-17)
+OBSERVED_DAYS = 14      # days of observed rain kept in observed.json
 EVOLUTION_DAYS_BACK = 6  # editions of the last N days before the published one go into evolution.json
 CLASS = {"high": "H", "medium": "M", "low": "L"}
 PLACE_FIELDS = ("id", "name", "province", "region", "area", "lat", "lon", "elevation_m", "population")
@@ -120,6 +124,7 @@ def projection(edition, grid_blob):
     files["src/data/archive.json"] = dump(archive(edition))
     files["src/data/evolution.json"] = dump(evolution(edition))
     files["src/data/verification.json"] = dump(verification(m["models"]))
+    files["src/data/observed.json"] = dump(observed(edition))
     files["src/data/comment.json"] = dump(comment(m, pipe))
     files["src/data/city_comments.json"] = dump(city_comments(m, pipe, load("config/soglie.json")))
     check(m, files)
@@ -219,7 +224,7 @@ def verification(models):
             out.update(hit=x[3], miss=x[4], fa=x[5], cn=x[6])
         return out
 
-    def aggregate(days, variables):
+    def aggregate(days, variables, series=("fuori", "citta")):
         def table(rows, keep):
             acc = {}
             for r in rows:
@@ -228,7 +233,7 @@ def verification(models):
                     x[0] += r["n"]; x[1] += r["sum"]; x[2] += r["abs"]
                     for i, k in enumerate(("hit", "miss", "fa", "cn")):
                         x[3 + i] += r.get(k, 0)
-            return {s: {v: {src: cell(acc.get((s, v, src))) for src in sources} for v in variables} for s in ("fuori", "citta")}
+            return {s: {v: {src: cell(acc.get((s, v, src))) for src in sources} for v in variables} for s in series}
 
         every = [r for d in days for r in d["scores"]]
         pooled = lambda r: r["lead"] in VERIFY_LEADS  # noqa: E731
@@ -244,7 +249,7 @@ def verification(models):
             "by_lead": [{"lead": k, **table(every, lambda r, k=k: r["lead"] == k)} for k in sorted({r["lead"] for r in every})],
             "by_day": [{"day": d["day"], **table(d["scores"], pooled)} for d in days],
             "agreement": {s: {v: {c: ({"n": agree[(s, v, c)][0], "mae": round(agree[(s, v, c)][1] / agree[(s, v, c)][0], 2)} if (s, v, c) in agree else None)
-                                  for c in ("H", "M", "L")} for v in variables} for s in ("fuori", "citta")},
+                                  for c in ("H", "M", "L")} for v in variables} for s in series},
         }
 
     temp, pw = read("verification"), read("verification_pw")
@@ -256,7 +261,49 @@ def verification(models):
            "networks": networks(), **aggregate(temp, ("tmin", "tmax"))}
     out["pw"] = ({"available": True, "stations": {s: {v: mean([d["stations"][s][v] for d in pw]) for v in ("prec", "wind")} for s in ("fuori", "citta")},
                   **aggregate(pw, ("prec", "wind"))} if pw else {"available": False})
+    # rain against the daily rain map of the Civil Protection Department (since 17 Dec 2026): every capital, two
+    # series ("area" = mean of the map around the capital, "cella" = its cell). Derived from Radar-DPC data, CC BY-SA 4.0.
+    rmap = read("verification_map")
+    out["map"] = ({"available": True, "license": rmap[-1]["license"], "attribution": rmap[-1]["attribution"],
+                   "points": {s: mean([d["points"][s] for d in rmap]) for s in ("area", "cella")},
+                   **aggregate(rmap, ("prec",), ("area", "cella"))} if rmap else {"available": False})
     return out
+
+
+def observed(edition):
+    """The last OBSERVED_DAYS days of data/observed_rain (written by scripts/verify.py from the rain map), newest
+    first. For each day: the values of the capitals as [cell, area mean], the common grid, and "forecast": what the
+    capitals had in the edition of 00 UTC of the day before (one day ahead; when that edition is missing, the latest
+    earlier one that covers the day), as {capital: [mean of the models, each model in the order of "models"]}.
+    Only editions up to the published one are read. {"available": false} while there is no day."""
+    d = ROOT / "data" / "observed_rain"
+    files = sorted(d.glob("*.json"))[-OBSERVED_DAYS:] if d.is_dir() else []
+    if not files:
+        return {"available": False}
+    eds = editions_up_to(edition)
+    days, grid, head = [], None, None
+    for f in reversed(files):
+        o = json.loads(f.read_text(encoding="utf-8"))
+        day = o["day"]
+        g = {k: v for k, v in o["common"].items() if k != "values"}
+        if grid is None:
+            grid, head = g, {k: o[k] for k in ("source", "license", "attribution")}
+        elif g != grid:
+            continue  # a day on another grid cannot be drawn with the others: left out
+        before = [e for e in eds if e[:8] < day.replace("-", "")]
+        wanted = [e for e in before if e.endswith("_00")][-1:] + before[::-1]   # the 00 UTC run of the day before first
+        fc = None
+        for e in wanted:
+            tab = json.loads((ROOT / "data" / "points" / f"{e}.json").read_text(encoding="utf-8"))
+            if day in tab["days"]:
+                k = tab["days"].index(day)
+                fc = {"edition": e, "models": tab["models"],
+                      "points": {pid: [x["prec"]["mean"][k], *[x["prec"]["m"].get(mod, [None] * (k + 1))[k] for mod in tab["models"]]]
+                                 for pid, x in sorted(tab["points"].items()) if "prec" in x}}
+                break
+        days.append({"day": day, "product_time": o["product_time"], "max_mm": o["max_mm"], "points": o["points"],
+                     "grid": o["common"]["values"], "forecast": fc})
+    return {"available": True, **head, "grid": grid, "days": days}
 
 
 def editions_up_to(edition):

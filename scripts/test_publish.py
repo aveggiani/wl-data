@@ -41,7 +41,7 @@ def main():
     want = {"src/data/edition.json", "src/data/stats.json", "src/data/points.json", "src/data/places.json",
             "src/data/accordo.json", "src/data/sources.json", "src/data/areas.json", "src/data/pipeline.json",
             "public/data/grid.i16.gz", "src/data/archive.json", "src/data/evolution.json", "src/data/comment.json",
-            "src/data/city_comments.json", "src/data/verification.json"}
+            "src/data/city_comments.json", "src/data/verification.json", "src/data/observed.json"}
     assert set(files) == want, set(files) ^ want
     head = json.loads(files["src/data/edition.json"])
     assert head["edition"] == ed and head["projection_version"] == publish.PROJECTION_VERSION
@@ -134,6 +134,21 @@ def main():
         assert o["n"] == sum(x["fuori"]["tmin"]["mean"]["n"] for x in ver["by_lead"] if x["lead"] in ver["pooled_leads"])
         assert o["n"] == sum(c["n"] for c in ver["agreement"]["fuori"]["tmin"].values() if c)
         assert ver["sources"][-1] == "mean" and o["mae"] >= abs(o["bias"])
+
+    # observed rain (projection 6): newest day first, grids of the declared size, forecasts from an earlier edition
+    obs = json.loads(files["src/data/observed.json"])
+    if obs["available"]:
+        assert obs["license"] == "CC BY-SA 4.0" and obs["attribution"] == "Radar-DPC"
+        assert [d["day"] for d in obs["days"]] == sorted((d["day"] for d in obs["days"]), reverse=True)
+        for d in obs["days"]:
+            assert len(d["grid"]) == obs["grid"]["nlat"] * obs["grid"]["nlon"] and all(len(v) == 2 for v in d["points"].values())
+            if d["forecast"]:
+                assert d["forecast"]["edition"][:8] < d["day"].replace("-", "") and d["forecast"]["edition"] <= ed
+                assert all(len(v) == 1 + len(d["forecast"]["models"]) for v in d["forecast"]["points"].values())
+        if ver["available"] and ver["map"]["available"]:
+            o = ver["map"]["overall"]["area"]["prec"]["mean"]
+            assert o["n"] == sum(d["area"]["prec"]["mean"]["n"] for d in ver["map"]["by_day"] if d["area"]["prec"]["mean"])
+            assert o["hit"] + o["miss"] + o["fa"] + o["cn"] == o["n"]
 
     # same input, same bytes: a second publish changes nothing
     assert publish.projection(ed, FAKE_GRID) == files

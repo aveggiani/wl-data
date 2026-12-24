@@ -106,31 +106,32 @@ jobs:
           done
           echo "::error::could not push the raw store"; exit 1
 
-      # Verification of the days just archived (formerly workflow verify, same steps).
+      # Verification of the days just archived (formerly workflow verify, same steps): stations and rain map. The map of
+      # a day arrives one day before its stations, so either of the two is enough to start it.
       - name: Verification, install what the checks need
-        if: steps.push.outputs.days != ''
+        if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'
         run: pip install -q jsonschema
 
       - name: Verification, tests
-        if: steps.push.outputs.days != ''
+        if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'
         run: python scripts/test_verify.py
 
       - name: Verification, score the observed days still missing
-        if: steps.push.outputs.days != ''
+        if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'
         run: python scripts/verify.py --raw _raw --write | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Verification, validate
-        if: steps.push.outputs.days != ''
+        if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'
         run: python scripts/validate.py
 
       - name: Verification, push on an ingest branch
-        if: steps.push.outputs.days != ''
+        if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'
         env:
           PUSH_TOKEN: ${{ secrets.WL_PIPELINE_TOKEN }}
         run: |
-          git add -A data/verification data/verification_pw
+          git add -A data/verification data/verification_pw data/verification_map data/observed_rain
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          days=$(git diff --cached --name-only | sed 's#data/verification##; s#^_pw/#pw:#; s#^/##; s#\.json##' | tr '\n' ' ')
+          days=$(git diff --cached --name-only | sed 's#data/observed_rain/#rain:#; s#data/verification##; s#^_pw/#pw:#; s#^_map/#map:#; s#^/##; s#\.json##' | tr '\n' ' ')
           b="ingest/verify-$(date -u +%Y%m%d-%H%M%S)"
           git checkout -q -b "$b"
           git -c user.name="wl-pipeline" -c user.email="wl-pipeline@users.noreply.github.com" commit -q -m "verification: ${days}"

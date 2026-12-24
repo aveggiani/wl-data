@@ -1,0 +1,184 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Verifica della pioggia contro la mappa osservata di un giorno (data/verification_map/<giorno>.json)",
+ "description": "Somme degli errori previsione meno osservazione della pioggia del giorno per tutti i capoluoghi, contro la mappa CUM24 della piattaforma Radar-DPC (interpolazione dei pluviometri delle reti regionali). Due serie mai mescolate: area = media della mappa entro mezzo passo della griglia comune intorno al capoluogo; cella = cella a 0,01° del capoluogo. Stessa forma di data/verification_pw: per distanza in giorni dalla run e fonte, con gli esiti piovoso/asciutto alla soglia wet_mm; e per classe di accordo. Dati derivati da Radar-DPC: CC BY-SA 4.0. Scritto una volta da scripts/verify.py, mai riscritto.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "day",
+  "source",
+  "license",
+  "attribution",
+  "product_time",
+  "method_version",
+  "wet_mm",
+  "points",
+  "editions",
+  "scores",
+  "agreement"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": 1
+  },
+  "day": {
+   "type": "string",
+   "format": "date"
+  },
+  "source": {
+   "type": "string"
+  },
+  "license": {
+   "const": "CC BY-SA 4.0"
+  },
+  "attribution": {
+   "const": "Radar-DPC"
+  },
+  "product_time": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "method_version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "wet_mm": {
+   "type": "number"
+  },
+  "points": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "area",
+    "cella"
+   ],
+   "properties": {
+    "area": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "cella": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "editions": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "pattern": "^\\d{8}_(00|12)$"
+   }
+  },
+  "scores": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "series",
+     "var",
+     "lead",
+     "source",
+     "n",
+     "sum",
+     "abs"
+    ],
+    "properties": {
+     "series": {
+      "enum": [
+       "area",
+       "cella"
+      ]
+     },
+     "var": {
+      "const": "prec"
+     },
+     "lead": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "source": {
+      "type": "string"
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "sum": {
+      "type": "number"
+     },
+     "abs": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hit": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "miss": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "fa": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "cn": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
+   }
+  },
+  "agreement": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "series",
+     "var",
+     "lead",
+     "class",
+     "n",
+     "abs"
+    ],
+    "properties": {
+     "series": {
+      "enum": [
+       "area",
+       "cella"
+      ]
+     },
+     "var": {
+      "const": "prec"
+     },
+     "lead": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+     },
+     "class": {
+      "enum": [
+       "H",
+       "M",
+       "L"
+      ]
+     },
+     "n": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "abs": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   }
+  }
+ }
+}
