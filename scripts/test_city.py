@@ -13,6 +13,7 @@ import retry  # noqa: E402
 import usage  # noqa: E402
 
 ED = "20261213_00"
+POINTS = check_city.check.load(f"data/points/{ED}.json")["points"]
 FACTS = facts_city.build(ED)
 
 
@@ -87,7 +88,8 @@ def test_agreement_belongs_to_its_variable():
     true, false = 0, 0
     for pid, k, f in facts[::12]:
         rain = f["pioggia"][0].upper() + f["pioggia"][1:]
-        every = set(f["accordo"].values()) == {"high"}
+        every = f["tutte_concordi"]
+        assert every == (set(f["accordo"].values()) == {"high"} and POINTS[pid]["tmin"]["acc"][k] == "H")
         _, got = one(f"{rain}. Sulle variabili confrontate i modelli concordano.", pid, k)
         assert (got["testo"] is not None) == every, (f["id"], f["accordo"])
         true, false = true + every, false + (not every)

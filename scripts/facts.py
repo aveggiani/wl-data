@@ -129,21 +129,28 @@ def build(edition):
                 tmax_media=r0(tmax["mean"]), tmax_piu_bassa=r0(tmax["min"]["value"]), tmax_piu_bassa_dove=names[tmax["min"]["point"]],
                 tmax_piu_alta=r0(tmax["max"]["value"]), tmax_piu_alta_dove=names[tmax["max"]["point"]], unita="°C")
             prec = block["prec"]
-            add("P", pioggia=rain_text(lex, prec["mean"], {MODEL_NAMES[m]: v for m, v in prec["models"].items()},
-                                       {MODEL_NAMES[m]: s for m, s in prec.get("wet_share", {}).items()}, with_models=aid != "italia"),
-                pioggia_media_mm=round(prec["mean"], 1),
-                pioggia_massima_mm=r0(prec["max"]["value"]), pioggia_massima_dove=names[prec["max"]["point"]])
+            rain = rain_text(lex, prec["mean"], {MODEL_NAMES[m]: v for m, v in prec["models"].items()},
+                             {MODEL_NAMES[m]: s for m, s in prec.get("wet_share", {}).items()}, with_models=aid != "italia")
+            wettest, where = prec["max"]["value"], prec["max"]["point"]
+            if " solo secondo " in rain:
+                # "solo secondo GFS, fino a 3 mm" must be what GFS gives (10 mm), not a mean diluted by the dry models
+                rainy = [m for m, s in prec["wet_share"].items() if s]
+                wettest, where = max((points["points"][p["id"]]["prec"]["m"][m][k] or 0, p["id"]) for m in rainy for p in punti
+                                     if p["area"] == aid and p["id"] in points["points"])
+            add("P", pioggia=rain, pioggia_media_mm=round(prec["mean"], 1),
+                pioggia_massima_mm=r0(wettest), pioggia_massima_dove=names[where])
             wind = block["wind"]
             add("W", vento_medio_kmh=r0(wind["mean"]), vento_massimo_kmh=r0(wind["max"]["value"]), vento_massimo_dove=names[wind["max"]["point"]],
                 vento_da_citare=wind["max"]["value"] >= WIND_NOTABLE)
             if "cloud" in block:
                 add("C", cielo=label(lex["sky"], block["cloud"]["mean"]), nuvolosita_media=r0(block["cloud"]["mean"]))
             acc = {v: block[v]["agreement"]["class"] for v in COMPARED_FOR_U if v in block}
-            add("A", accordo={v: {"classe": c, "formula": lex["agreement"][c]} for v, c in acc.items()})
+            all_high = set(acc.values()) == {"high"} and block["tmin"]["agreement"]["class"] == "high"
+            add("A", accordo={v: {"classe": c, "formula": lex["agreement"][c]} for v, c in acc.items()}, tutte_concordi=all_high)
             idx = {v: block[v]["agreement"]["index"] for v in COMPARED_FOR_U if v in block}
             worst = min(idx, key=lambda v: (idx[v], COMPARED_FOR_U.index(v)))
             add("U", variabile_meno_concorde={"tmax": "temperatura massima", "prec": "pioggia", "wind": "vento", "cloud": "nuvolosità"}[worst],
-                classe=acc[worst], formula=lex["agreement"][acc[worst]],
+                classe=acc[worst], formula=lex["agreement"][acc[worst]], tutte_concordi=all_high,
                 scarto_massimo=r0(block[worst]["spread_max"]["value"]), scarto_massimo_dove=names[block[worst]["spread_max"]["point"]],
                 # the models at that very place: until 23 Dec 2026 these were area means, which next to the spread of one
                 # capital did not add up ("scarto di 95 punti a Foggia, con ECMWF a 9, GFS a 59 e ICON-EU a 22")

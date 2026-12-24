@@ -41,6 +41,20 @@ def test_facts():
     assert "formula" not in json.dumps({k: v for k, v in t.items()})  # minima carry no agreement formula
 
 
+def test_facts_never_say_more_than_the_models():
+    """Two misleading readings found on 24 Dec 2026 by reading a sample: see docs/commento-errato.md."""
+    f = facts.build("20261224_00")
+    by_id = {x["id"]: x for x in f["facts"]}
+    ne = by_id["D3.nord-est.P"]  # rain by GFS only: the highest value is the one GFS gives, not the mean with the dry models
+    assert ne["pioggia"] == "piogge locali solo secondo GFS" and ne["pioggia_massima_mm"] == 10 and ne["pioggia_massima_dove"] == "Piacenza", ne
+    stats = facts.load("data/stats/20261224_00.json")["areas"]
+    for x in f["facts"]:
+        if "tutte_concordi" in x:
+            k, aid, _ = x["id"][1:].split(".")
+            classes = {b["agreement"]["class"] for b in stats[aid]["days"][int(k)].values() if isinstance(b, dict) and "agreement" in b}
+            assert x["tutte_concordi"] == (classes == {"high"}), x["id"]
+
+
 def test_good_passes():
     assert check.check(FACTS, GOOD) == []
     out = check.assemble(FACTS, GOOD, [], "test")

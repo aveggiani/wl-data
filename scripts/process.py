@@ -10,7 +10,9 @@ the next edition. For each edition:
   editions/<edition>/grids.i16.gz in the R2 bucket: mean and spread on the common 0.25° grid
 
 Usage: python scripts/process.py --raw <path to wl-raw> [--out data] [--now ISO] [--grids-out <dir> | --no-grids]
-Exit code 1 when an edition that should exist could not be built.
+A run whose files no longer match their fingerprints counts as missing: the edition comes out partial, under the same
+rules, instead of never (decision 2026-12-24).
+Exit code 1 when an edition that should exist could not be built, or when a damaged run was found.
 """
 import argparse
 import hashlib
@@ -35,6 +37,14 @@ SCALE = 10
 LAYERS = ("mean", "spread", "acc")  # acc: agreement class of the cell as a score (high 1, medium 0.5, low 0)
 LAYOUT = ("little-endian int16, gzip, value = stored / scale, -32768 = missing; "
           "shape [day][variable][layer][lat south to north][lon west to east]")
+
+
+class DamagedRun(ValueError):
+    """The files of one archived run do not match run.json."""
+
+    def __init__(self, source, message):
+        super().__init__(message)
+        self.source = source
 
 
 def schema(name):
@@ -77,7 +87,7 @@ def plan(runs, source_ids, existing, rule, now):
 def load_points(folder, meta):
     blob = (folder / "points.json").read_bytes()
     if sha(blob) != meta["files"]["points.json"]["sha256"]:
-        raise ValueError(f"{folder.parent.name} {folder.name}: points.json differs from the fingerprint in run.json")
+        raise DamagedRun(folder.parent.name, f"{folder.parent.name} {folder.name}: points.json differs from the fingerprint in run.json")
     return json.loads(blob)
 
 
@@ -90,9 +100,12 @@ def edition_grids(run, members, days, variables, pipeline, accordo, tmp, grids_o
         local = folder / store.GRIDS
         if not local.exists():
             local = tmp / f"{sid}.i16.gz"
-            store.download(local, sid, run, meta["files"][store.GRIDS]["sha256"])
+            try:
+                store.download(local, sid, run, meta["files"][store.GRIDS]["sha256"])
+            except store.DamagedError as e:  # any other storage error is temporary: the next run tries again
+                raise DamagedRun(sid, str(e)) from e
         elif sha(local.read_bytes()) != meta["files"][store.GRIDS]["sha256"]:
-            raise ValueError(f"{sid} {run}: grid file differs from the fingerprint in run.json")
+            raise DamagedRun(sid, f"{sid} {run}: grid file differs from the fingerprint in run.json")
         a = read_i16(local, (len(meta["days"]), len(meta["variables"]), g["nlat"], g["nlon"]), meta["scale"])
         a = a[[meta["days"].index(d) for d in days]][:, [meta["variables"].index(v) for v in variables]]
         c = to_common(g, a, target)
@@ -211,11 +224,21 @@ def main():
         except store.StoreError as e:
             sys.exit(f"ERROR: {e}")
     failed = 0
-    for run, status in todo[:a.max_editions]:
+    queue = todo[:a.max_editions]
+    while queue:
+        run, status = queue.pop(0)
         try:
             m = build(run, status, runs, source_ids, cfg, a.out, now, a.grids_out, a.no_grids)
             print(f"edition {run}: {status}, {len(m['models'])} models, {len(m['days'])} days, {m['points']} points"
                   + (f", missing {', '.join(m['missing_models'])}" if m["missing_models"] else ""))
+        except DamagedRun as e:
+            failed += 1
+            print(f"edition {run}: {e}: this run counts as missing")
+            del runs[run][e.source]
+            again, waiting = plan({run: runs[run]}, source_ids, existing, cfg["pipeline"]["edition"], now)
+            queue = again + queue
+            for w in waiting:
+                print(f"waiting {w}")
         except Exception as e:  # noqa: BLE001 - one edition failing does not stop the others
             failed += 1
             for kind in ("points", "stats", "editions"):  # an edition exists whole or not at all

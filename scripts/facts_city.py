@@ -7,7 +7,7 @@ that fails loses one area and the token use of each run can be read (scripts/usa
 One fact per capital and day, id "D<k>.<point id>": mean of the models for minima, maxima, rain, wind; the value of
 each model; the words for the rain (facts.rain_text: which models give at least 1 mm, when not all) and the sky class; the
 agreement class of maxima, rain, wind and cloud cover (the fixed formulas are in the prompt); the least agreed one.
-Minima carry no agreement formula (see facts.py).
+Minima carry no agreement formula (see facts.py), but "tutte_concordi" (every variable is high) counts them too.
 A capital and day where any model passes a threshold of config/soglie.json is marked "intense": the model writes
 nothing and check_city.py marks it as a fixed text (the site never rewords an alert). Thresholds as for the areas,
 applied to the capital itself (decided on 15 Dec 2026).
@@ -47,7 +47,8 @@ def fact(pid, e, k, lex, soglie):
         pm = per_model(e, v, k)
         f[v] = r0(e[v]["mean"][k])
         f[f"{v}_per_modello"] = pm
-        f[f"{v}_modelli_distanti"] = max(pm.values()) - min(pm.values()) >= FAR_MIN
+        raw = [x[k] for x in e[v]["m"].values() if x[k] is not None]
+        f[f"{v}_modelli_distanti"] = max(raw) - min(raw) >= FAR_MIN  # before rounding: 6, 7 and 9 may be 6.4 and 8.6
     rain = {MODEL_NAMES.get(m, m): v[k] for m, v in e["prec"]["m"].items() if v[k] is not None}
     f["pioggia"] = rain_text(lex, e["prec"]["mean"][k], rain, {m: float(v >= 1) for m, v in rain.items()})
     if " secondo " in f["pioggia"] and e["prec"]["acc"][k] == "H":
@@ -62,6 +63,7 @@ def fact(pid, e, k, lex, soglie):
         f["cielo"] = label(lex["sky"], e["cloud"]["mean"][k])
     acc = {v: e[v]["acc"][k] for v in COMPARED if v in e and e[v]["acc"][k] in CLASS}
     f["accordo"] = {VAR_IT[v]: CLASS[c] for v, c in acc.items()}
+    f["tutte_concordi"] = bool(acc) and set(acc.values()) == {"H"} and e["tmin"]["acc"][k] == "H"
     if acc:
         worst = min(acc, key=lambda v: (RANK[acc[v]], COMPARED.index(v)))
         f["meno_concorde"] = {"variabile": VAR_IT[worst], "classe": CLASS[acc[worst]],

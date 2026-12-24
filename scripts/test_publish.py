@@ -94,6 +94,13 @@ def main():
     com = json.loads(files["src/data/comment.json"])
     assert com["edition"] == ed and isinstance(com["available"], bool)
 
+    # intense days are known without the model: from 40 mm or 40 km/h, by a single model
+    soglie0, punti0, aree0 = real_load("config/soglie.json"), real_load("config/punti.json")["points"], real_load("config/aree.json")["areas"]
+    zero = {v: {"m": {"a": [0.0, 0.0], "b": [0.0, None]}} for v in ("prec", "wind")}
+    fake = {"days": ["2026-12-24", "2026-12-25"], "points": {"bari": {**zero, "prec": {"m": {"a": [39.9, 40.0], "b": [0.0, None]}}}, "torino": zero}}
+    assert publish.intense(fake, punti0, aree0, soglie0) == ([{"day": "2026-12-25", "label": "venerdì 25 dicembre", "areas": ["Sud"]}], {"bari": [1]})
+    assert not (com["available"] and "intense" in com)
+
     # the texts of the capitals: same conditions
     row = [{"testo": "Asciutto.", "fixed": False}] * len(m["days"])
     cgood = {"edition": ed, "status": "ok", "generated_at": "2026-01-01T00:00:00Z", "model": "x", "days": m["days"],

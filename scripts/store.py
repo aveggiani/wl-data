@@ -22,6 +22,10 @@ class StoreError(RuntimeError):
     pass
 
 
+class DamagedError(StoreError):
+    """The stored object is not the one that was archived."""
+
+
 def client():
     missing = [k for k in NEEDED if not os.environ.get(k)]
     if missing:
@@ -76,7 +80,7 @@ def download(path, source, run, expected_sha, key=None):
     key = key or key_for(source, run)
     blob = c.get_object(Bucket=bucket, Key=key)["Body"].read()
     if hashlib.sha256(blob).hexdigest() != expected_sha:
-        raise StoreError(f"{key}: content differs from the fingerprint in the manifest")
+        raise DamagedError(f"{key}: content differs from the fingerprint in the manifest")
     Path(path).write_bytes(blob)
 
 

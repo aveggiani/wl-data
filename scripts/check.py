@@ -8,7 +8,8 @@ Rules (prompts/comment.md is the model's side of the same contract):
                capital of an intense area
   lexicon      no forbidden word (config/lessico.json)
   agreement    a formula only with the variable it is about, named in the same sentence, and with the class that
-               variable has in the cited facts; "all the variables" only when every class is high; never on minima
+               variable has in the cited facts; "all the variables" only when every class is high, that of the minima
+               included (field tutte_concordi); never on minima
   rain         no count of models; the class ("asciutto", "quasi asciutto", "piogge deboli"...) is the one of the cited
                fact; "solo/più estese secondo" is kept, with exactly the models of the fact
   roles        a temperature written after "massima" is a maximum of the facts, after "minima" a minimum
@@ -71,7 +72,9 @@ SENTENCE = re.compile(r"(?<=[.;!?])\s+")
 
 
 def classes_by_variable(facts):
-    """{variable: classes the cited facts give it}, and whether the cited facts say that every variable is high."""
+    """{variable: classes the cited facts give it}, and whether the cited facts say that every variable is high.
+    The minima count too: their class is on the page, next to the text (until 24 Dec 2026 they did not, and 280 texts of
+    capitals said "all the variables" beside minima of medium or low agreement)."""
     out, complete = {}, False
     for f in facts:
         acc = {FACT_VAR[v]: (a["classe"] if isinstance(a, dict) else a) for v, a in f.get("accordo", {}).items()}
@@ -81,8 +84,7 @@ def classes_by_variable(facts):
         cls = f.get("classe") or (f.get("meno_concorde") or {}).get("classe")
         if least:
             out.setdefault(FACT_VAR[least], set()).add(cls)
-        # the least agreed variable is high, or the whole table is: then all of them are
-        complete = complete or bool(least and cls == "high") or bool(acc and set(acc.values()) == {"high"})
+        complete = complete or f.get("tutte_concordi") is True
     return out, complete
 
 

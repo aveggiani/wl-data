@@ -27,6 +27,35 @@ RESAMPLED_TOLERANCE = {"cloud": 20.0}
 RESAMPLED_TOLERANCE_REL = {"prec": 0.5, "wind": 0.15}  # plus this share of the largest grid value around the point
 
 
+# Values no forecast over this box can have, in the units of the archive (decision 2026-12-24). They catch a source that
+# changes unit or meaning: until then such a run was coherent with itself and passed. Wide on purpose: a real extreme must
+# never be refused. Not caught: an error that stays inside them (rain in metres, wind in m/s).
+LIMITS = {"tmin": (-50.0, 50.0), "tmax": (-50.0, 55.0), "prec": (-0.1, 900.0), "wind": (0.0, 250.0), "cloud": (-0.1, 100.1), "wdir": (0.0, 360.0)}
+CLOUD_MAX_AT_LEAST = 5.0  # %: five days without a cloud on any capital do not happen, a fraction 0-1 read as % does
+
+
+def impossible(values, where):
+    """Errors for {variable: array of values, days along the last axis}."""
+    out = []
+    for var, (lo, hi) in LIMITS.items():
+        if var not in values:
+            continue
+        a = values[var]
+        if np.isfinite(a).any() and (np.nanmin(a) < lo or np.nanmax(a) > hi):
+            out.append(f"{where}: {var} from {np.nanmin(a):.1f} to {np.nanmax(a):.1f}, outside {lo:g}..{hi:g}")
+    if "tmin" in values and "tmax" in values and (n := int((values["tmin"] > values["tmax"] + 0.05).sum())):
+        out.append(f"{where}: minimum above maximum in {n} values")
+    if "cloud" in values and np.isfinite(values["cloud"]).any() and np.nanmax(values["cloud"]) < CLOUD_MAX_AT_LEAST:
+        out.append(f"{where}: cloud never above {np.nanmax(values['cloud']):.1f}%")
+    return out
+
+
+def points_table(pts, kind):
+    """{variable: [point][day]} of points.json."""
+    rows = [p[kind] for p in pts["points"].values()]
+    return {v: np.array([[np.nan if x is None else x for x in r[v]] for r in rows], dtype=float) for v in (rows[0] if rows else {})}
+
+
 def resampled_tolerance(var, window_max):
     return RESAMPLED_TOLERANCE.get(var, 2.0) + RESAMPLED_TOLERANCE_REL.get(var, 0.0) * max(float(window_max), 0.0)
 
@@ -44,6 +73,9 @@ def verify(run_dir):
     errors += [f"points.json: {e.message[:120]}" for e in schema("points-file").iter_errors(pts)]
     if (meta["source"], meta["run"]) != (run_dir.parent.name, run_dir.name):
         errors.append("run.json does not match its folder")
+    if not errors:  # the schema guarantees the shape read here
+        for kind in ("raw", "corrected"):
+            errors += impossible(points_table(pts, kind), f"points ({kind})")
     if not (run_dir / "grids.i16.gz").exists():  # kept in the R2 bucket: fetch it with `store.py pull` for the full check
         if meta.get("grids_store") != "r2":
             return ["grids.i16.gz is missing and the run is not marked as stored in R2"], 0
@@ -62,6 +94,7 @@ def verify(run_dir):
         grids = read_i16(run_dir / "grids.i16.gz", (nd, nv, g["nlat"], g["nlon"]), meta["scale"])
     except ValueError as e:
         return [f"grids: {e}"], 0
+    errors += impossible({v: np.moveaxis(grids[:, k], 0, -1) for k, v in enumerate(meta["variables"])}, "grid")
     if meta["complete"] and np.isnan(grids).any():
         errors.append("run marked complete but the grids contain missing values")
     if pts["days"] != meta["days"] or len(pts["points"]) != meta["points"]:

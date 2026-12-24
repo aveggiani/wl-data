@@ -42,7 +42,7 @@
     },
     {
      "area": "sud",
-     "testo": "In prevalenza asciutto con cielo parzialmente nuvoloso. Massime fino a 15 °C a Reggio Calabria; i modelli concordano su tutte le variabili.",
+     "testo": "In prevalenza asciutto con cielo parzialmente nuvoloso. Massime fino a 15 °C a Reggio Calabria; sulla pioggia i modelli concordano.",
      "fatti": [
       "D0.sud.T",
       "D0.sud.P",
@@ -155,7 +155,7 @@
     },
     {
      "area": "centro",
-     "testo": "Asciutto con cielo parzialmente nuvoloso; i modelli concordano su tutte le variabili. Massime fino a 15 °C a Latina.",
+     "testo": "Asciutto con cielo parzialmente nuvoloso; sulla pioggia i modelli concordano. Massime fino a 15 °C a Latina.",
      "fatti": [
       "D2.centro.T",
       "D2.centro.P",

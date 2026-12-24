@@ -18,7 +18,9 @@ private: only the grid of the edition being published is copied into the site.
                             (how the forecast for a day changed from one edition to the next)
   src/data/comment.json     the automatic comment of the edition, only when config/pipeline.json has comment_public
                             true and data/comments/<edition>.json exists with status "ok" for exactly these days;
-                            otherwise {"edition", "available": false, "reason"}: the site then shows the data alone
+                            otherwise {"edition", "available": false, "reason"}: the site then shows the data alone.
+                            Without a comment, "intense" lists the days and areas over a threshold of
+                            config/soglie.json, with the fixed text and the links: they never depend on the model
 
   src/data/verification.json  forecasts against observations, aggregated from data/verification (scripts/verify.py)
   src/data/observed.json    the rain observed in the last days (data/observed_rain, from the daily rain map of the
@@ -43,8 +45,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from facts import day_label, intense_flags
+
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTION_VERSION = 6  # 2: archive, evolution (2026-12-10); 3: comment, 4: city_comments, 5: fields in sources (2026-12-15); 6: observed rain (2026-12-17)
+PROJECTION_VERSION = 7  # 2: archive, evolution (2026-12-10); 3: comment, 4: city_comments, 5: fields in sources (2026-12-15); 6: observed rain (2026-12-17); 7: intense days without a comment (2026-12-24)
 OBSERVED_DAYS = 14      # days of observed rain kept in observed.json
 EVOLUTION_DAYS_BACK = 6  # editions of the last N days before the published one go into evolution.json
 CLASS = {"high": "H", "medium": "M", "low": "L"}
@@ -125,10 +129,29 @@ def projection(edition, grid_blob):
     files["src/data/evolution.json"] = dump(evolution(edition))
     files["src/data/verification.json"] = dump(verification(m["models"]))
     files["src/data/observed.json"] = dump(observed(edition))
-    files["src/data/comment.json"] = dump(comment(m, pipe))
-    files["src/data/city_comments.json"] = dump(city_comments(m, pipe, load("config/soglie.json")))
+    soglie = load("config/soglie.json")
+    com, city = comment(m, pipe), city_comments(m, pipe, soglie)
+    by_area, by_city = intense(json.loads(files["src/data/points.json"]), punti, load("config/aree.json")["areas"], soglie)
+    fixed = {"fixed_text": soglie["fixed_text"], "links": [{"label": x["label"], "url": x["url"]} for x in soglie["links"]]}
+    if not com["available"] and by_area:
+        com["intense"] = {**fixed, "days": by_area}
+    if not city["available"] and by_city:
+        city["intense"] = {**fixed, "cities": by_city}
+    files["src/data/comment.json"] = dump(com)
+    files["src/data/city_comments.json"] = dump(city)
     check(m, files)
     return files
+
+
+def intense(points, punti, areas, soglie):
+    """The days over a threshold, from the points alone: ([{"day", "label", "areas"}], {capital: [day indexes]})."""
+    days = points["days"]
+    flags = intense_flags(points, areas, punti, soglie)
+    by_area = [{"day": d, "label": day_label(d), "areas": [a["name"] for a in areas if (a["id"], k) in flags]} for k, d in enumerate(days)]
+    over = lambda e, k: any(vals[k] is not None and vals[k] >= t["value"] for v, t in soglie["thresholds"].items()  # noqa: E731
+                            for vals in e.get(v, {"m": {}})["m"].values())
+    by_city = {pid: ks for pid, e in sorted(points["points"].items()) if (ks := [k for k in range(len(days)) if over(e, k)])}
+    return [x for x in by_area if x["areas"]], by_city
 
 
 def comment(m, pipe):

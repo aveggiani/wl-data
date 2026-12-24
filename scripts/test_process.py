@@ -1,7 +1,9 @@
 """Tests for the edition rule in process.py. Run: python scripts/test_process.py"""
+import tempfile
 from datetime import datetime, timezone
+from pathlib import Path
 
-from process import plan
+from process import DamagedRun, load_points, plan
 
 RULE = {"min_models": 2, "partial_after_h": 11}
 SRC = ["a", "b", "c"]
@@ -40,6 +42,19 @@ def test_order():
     r = runs(r20261209_12="abc", r20261208_12="ab", r20261209_00="abc")
     todo, _ = plan(r, SRC, set(), RULE, at("2026-12-10 00:00"))
     assert [t[0] for t in todo] == ["20261208_12", "20261209_00", "20261209_12"] and todo[0][1] == "partial"
+
+
+def test_damaged_points_are_named():
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t) / "noaa-gfs" / "20261209_00"
+        d.mkdir(parents=True)
+        (d / "points.json").write_text("{}")
+        try:
+            load_points(d, {"files": {"points.json": {"sha256": "0" * 64}}})
+        except DamagedRun as e:
+            assert e.source == "noaa-gfs"
+        else:
+            raise AssertionError("a file with another fingerprint was accepted")
 
 
 if __name__ == "__main__":
