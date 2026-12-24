@@ -154,3 +154,23 @@ jobs:
         run: |
           echo "::error::fetch reported a failed or stale source: see the 'Fetch new runs' step"
           exit 1
+
+  # Looks at the results (editions, site, comment, verification, trigger), whatever this fetch did. It is here, and not in
+  # a workflow of its own, because GitHub emails the user who started the run: here it is always the owner.
+  watch:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Is the pipeline still delivering?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/test_watch.py
+          python3 scripts/watch.py
