@@ -31,6 +31,10 @@ on:
         description: 'One source id (empty = all active sources)'
         required: false
         default: ''
+      test_alarm:
+        description: 'yes = also end red on purpose, to check that the email arrives'
+        required: false
+        default: ''
 
 concurrency:
   group: fetch
@@ -174,3 +178,13 @@ jobs:
         run: |
           python3 scripts/test_watch.py
           python3 scripts/watch.py
+
+  # A false alarm on request. A job of its own, so that watch.py does not take it for a real alert and keep quiet.
+  test_alarm:
+    if: inputs.test_alarm == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error title=PROVA::Finto allarme chiesto a mano: la pipeline funziona. Serve a controllare che l'email arrivi."
+          exit 1
