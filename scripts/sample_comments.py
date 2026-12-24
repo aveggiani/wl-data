@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+RULES_SINCE = "20261224_12"  # first edition written with the rules of docs/commento-errato.md: earlier texts are not sampled by default
 SHORT = {"ecmwf-ifs": "ECMWF", "noaa-gfs": "GFS", "dwd-icon-eu": "ICON-EU"}
 VARS = (("tmin", "minima °C"), ("tmax", "massima °C"), ("prec", "pioggia mm"), ("wind", "vento km/h"), ("cloud", "nuvole %"))
 CLASS = {"H": "alto", "M": "medio", "L": "basso", "-": "-", "high": "alto", "medium": "medio", "low": "basso"}
@@ -97,7 +98,9 @@ def main():
     a = ap.parse_args()
     eds = sorted(p.stem for p in (ROOT / "data/editions").glob("*.json"))
     since = a.since or (datetime.strptime(eds[-1], "%Y%m%d_%H") - timedelta(days=a.days)).strftime("%Y%m%d_%H")
-    eds = [e for e in eds if (e >= since if a.since else e > since)]
+    eds = [e for e in eds if (e >= since if a.since else e > since and e >= RULES_SINCE)]
+    if not eds:
+        raise SystemExit(f"no edition from {RULES_SINCE} on yet")
     rows, nn, nc = sample(eds, a.n, a.national, a.seed or eds[-1])
     if a.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
