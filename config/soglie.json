@@ -18,12 +18,12 @@
  "links": [
   {
    "label": "Protezione Civile - Bollettino di criticità nazionale",
-   "url": "https://mappe.protezionecivile.gov.it/en/risks-maps/criticality-bulletin/"
+   "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
   },
   {
-   "label": "Protezione Civile - Rischio meteo-idro, allerte",
-   "url": "https://rischi.protezionecivile.gov.it/en/meteo-hydro/alert"
+   "label": "Allerte sui siti delle regioni",
+   "url": "https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamento/allertamento-meteo-idro-sui-siti-delle-strutture-regionali/"
   }
  ],
- "links_note": "Indirizzi verificati il 13 dicembre 2026 (versione inglese delle pagine ufficiali; da sostituire con la versione italiana se disponibile). L'ARPA o il Centro Funzionale della regione si raggiunge da queste pagine."
+ "links_note": "Pagine italiane, verificate il 24 dicembre 2026: il bollettino del giorno e l'elenco dei siti regionali."
 }

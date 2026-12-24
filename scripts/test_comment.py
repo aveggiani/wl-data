@@ -55,6 +55,20 @@ def test_facts_never_say_more_than_the_models():
             assert x["tutte_concordi"] == (classes == {"high"}), x["id"]
 
 
+def test_sky_is_the_one_of_the_icon():
+    lex = facts.load("config/lessico.json")
+    want = {(29.9, 0): "cielo sereno", (30, 0): "cielo poco nuvoloso", (60.1, 2): "cielo poco nuvoloso", (28.5, 1): "cielo poco nuvoloso",
+            (70, 0): "cielo nuvoloso", (89.5, 0): "cielo nuvoloso", (90, 5): "cielo coperto"}
+    assert {k: facts.sky_label(lex, *k) for k in want} == want
+    assert [facts.r0(x) for x in (10.5, 11.5, -0.5, 2.4, None)] == [11, 12, -1, 2, None]
+    ctx = [{"id": "x", "cielo": "cielo poco nuvoloso"}]
+    for text, ok in (("cielo poco nuvoloso.", True), ("giornata poco nuvolosa.", True), ("cielo nuvoloso.", False), ("cielo sereno.", False),
+                     ("sulla nuvolosità i modelli divergono.", True), ("cielo parzialmente nuvoloso.", False)):
+        errors = []
+        check.check_sky(text, ctx, "x", errors)
+        assert (not errors) == ok, text
+
+
 def test_good_passes():
     assert check.check(FACTS, GOOD) == []
     out = check.assemble(FACTS, GOOD, [], "test")
@@ -70,8 +84,8 @@ def test_rules():
         "numero inventato": set_area(3, "centro", "Asciutto, minime tra 1 °C a Siena e 9 °C a Massa."),
         "segno perso": set_area(0, "nord-est", "Asciutto e cielo nuvoloso. Minime fino a 2 °C a Vicenza."),
         "luogo non citato": set_area(3, "centro", "Asciutto, minime tra 1 °C a Firenze e 7 °C a Massa."),
-        "formula di classe sbagliata": set_area(3, "sud", "Asciutto con cielo sereno o poco nuvoloso; i modelli divergono. Massime fino a 15 °C a Reggio Calabria."),
-        "accordo a parole libere": set_area(3, "sud", "Asciutto con cielo sereno o poco nuvoloso, modelli in sostanziale concordanza."),
+        "formula di classe sbagliata": set_area(3, "sud", "Asciutto con cielo sereno; i modelli divergono. Massime fino a 15 °C a Reggio Calabria."),
+        "accordo a parole libere": set_area(3, "sud", "Asciutto con cielo sereno, modelli in sostanziale concordanza."),
         "incertezza a parole libere": set_area(3, "sud", "Asciutto, previsione incerta. Massime fino a 15 °C a Reggio Calabria."),
         "area intensa scritta": set_area(4, "nord-ovest", "Piogge deboli."),
         "area mancante": lambda d: d["days"][1]["aree"].pop(),
@@ -80,7 +94,7 @@ def test_rules():
         "fatto inesistente": lambda d: d["days"][3]["aree"][2]["fatti"].append("D3.centro.X"),
         "incertezza senza fatto U": lambda d: d["days"][3]["incertezza"].update(fatti=["D3.nord-ovest.C"]),
         "troppo lungo": set_area(3, "centro", "Asciutto. " * 40),
-        "nome dell'area in testa": set_area(3, "sud", "Sud: asciutto con cielo sereno o poco nuvoloso. Massime fino a 15 °C a Reggio Calabria."),
+        "nome dell'area in testa": set_area(3, "sud", "Sud: asciutto con cielo sereno. Massime fino a 15 °C a Reggio Calabria."),
         # rules of 23 Dec 2026: the class belongs to the variable, no count of models, right role of each temperature
         "accordo su tutte le variabili falso": set_area(1, "sud", "Piogge deboli, più estese secondo ECMWF e GFS; su tutte le variabili i modelli concordano."),
         "formula giusta per un'altra variabile": set_area(1, "sud", "Piogge deboli, più estese secondo ECMWF e GFS; sulla pioggia i modelli concordano."),

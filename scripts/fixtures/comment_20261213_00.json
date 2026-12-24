@@ -4,7 +4,7 @@
   {
    "day": "2026-12-13",
    "sintesi": {
-    "testo": "Giornata in prevalenza asciutta, con cielo nuvoloso. Massime tra 5 °C a Belluno e 16 °C; per le massime i modelli concordano.",
+    "testo": "Giornata in prevalenza asciutta, con cielo poco nuvoloso. Massime tra 5 °C a Belluno e 16 °C; per le massime i modelli concordano.",
     "fatti": [
      "D0.italia.T",
      "D0.italia.P",
@@ -15,7 +15,7 @@
    "aree": [
     {
      "area": "nord-ovest",
-     "testo": "In prevalenza asciutto e cielo nuvoloso. Minime intorno a 1 °C, massime fino a 14 °C a Imperia.",
+     "testo": "In prevalenza asciutto e cielo poco nuvoloso. Minime intorno a 1 °C, massime fino a 14 °C a Imperia.",
      "fatti": [
       "D0.nord-ovest.T",
       "D0.nord-ovest.P",
@@ -33,7 +33,7 @@
     },
     {
      "area": "centro",
-     "testo": "In prevalenza asciutto e cielo nuvoloso, massime tra 8 °C a Perugia e 14 °C a Latina.",
+     "testo": "In prevalenza asciutto e cielo poco nuvoloso, massime tra 8 °C a Perugia e 14 °C a Latina.",
      "fatti": [
       "D0.centro.T",
       "D0.centro.P",
@@ -42,7 +42,7 @@
     },
     {
      "area": "sud",
-     "testo": "In prevalenza asciutto con cielo parzialmente nuvoloso. Massime fino a 15 °C a Reggio Calabria; sulla pioggia i modelli concordano.",
+     "testo": "In prevalenza asciutto con cielo poco nuvoloso. Massime fino a 15 °C a Reggio Calabria; sulla pioggia i modelli concordano.",
      "fatti": [
       "D0.sud.T",
       "D0.sud.P",
@@ -66,7 +66,7 @@
   {
    "day": "2026-12-14",
    "sintesi": {
-    "testo": "Piogge locali e cielo parzialmente nuvoloso. Massime tra 6 °C a Verona e 18 °C; minime in media 3 °C per ECMWF e ICON-EU, 6 °C per GFS.",
+    "testo": "Piogge locali e cielo poco nuvoloso. Massime tra 6 °C a Verona e 18 °C; minime in media 3 °C per ECMWF e ICON-EU, 6 °C per GFS.",
     "fatti": [
      "D1.italia.T",
      "D1.italia.P",
@@ -76,7 +76,7 @@
    "aree": [
     {
      "area": "nord-ovest",
-     "testo": "Asciutto, cielo parzialmente nuvoloso. Massime tra 7 °C a Brescia e 15 °C a Imperia: su questo valore i modelli concordano solo in parte.",
+     "testo": "Asciutto, cielo poco nuvoloso. Massime tra 7 °C a Brescia e 15 °C a Imperia: su questo valore i modelli concordano solo in parte.",
      "fatti": [
       "D1.nord-ovest.T",
       "D1.nord-ovest.P",
@@ -86,7 +86,7 @@
     },
     {
      "area": "nord-est",
-     "testo": "Asciutto e cielo parzialmente nuvoloso. Minime tra -1 °C a Vicenza e 4 °C a Trieste.",
+     "testo": "Asciutto e cielo poco nuvoloso. Minime tra -1 °C a Vicenza e 4 °C a Trieste.",
      "fatti": [
       "D1.nord-est.T",
       "D1.nord-est.P",
@@ -95,7 +95,7 @@
     },
     {
      "area": "centro",
-     "testo": "In prevalenza asciutto con cielo parzialmente nuvoloso, massime fino a 15 °C a Roma.",
+     "testo": "In prevalenza asciutto con cielo poco nuvoloso, massime fino a 15 °C a Roma.",
      "fatti": [
       "D1.centro.T",
       "D1.centro.P",
@@ -126,7 +126,7 @@
   {
    "day": "2026-12-15",
    "sintesi": {
-    "testo": "Giornata in prevalenza asciutta e cielo parzialmente nuvoloso. Massime tra 7 °C ad Alessandria e 17 °C a Catania.",
+    "testo": "Giornata in prevalenza asciutta e cielo poco nuvoloso. Massime tra 7 °C ad Alessandria e 17 °C a Catania.",
     "fatti": [
      "D2.italia.T",
      "D2.italia.P",
@@ -136,7 +136,7 @@
    "aree": [
     {
      "area": "nord-ovest",
-     "testo": "Asciutto, cielo parzialmente nuvoloso. Massime fino a 16 °C ad Aosta; i modelli concordano solo in parte sulle massime.",
+     "testo": "Asciutto, cielo poco nuvoloso. Massime fino a 16 °C ad Aosta; i modelli concordano solo in parte sulle massime.",
      "fatti": [
       "D2.nord-ovest.T",
       "D2.nord-ovest.P",
@@ -146,7 +146,7 @@
     },
     {
      "area": "nord-est",
-     "testo": "Asciutto e cielo parzialmente nuvoloso, vento debole. Minime tra 0 °C a Modena e 4 °C a Trieste.",
+     "testo": "Asciutto e cielo poco nuvoloso, vento debole. Minime tra 0 °C a Modena e 4 °C a Trieste.",
      "fatti": [
       "D2.nord-est.T",
       "D2.nord-est.P",
@@ -155,7 +155,7 @@
     },
     {
      "area": "centro",
-     "testo": "Asciutto con cielo parzialmente nuvoloso; sulla pioggia i modelli concordano. Massime fino a 15 °C a Latina.",
+     "testo": "Asciutto con cielo poco nuvoloso; sulla pioggia i modelli concordano. Massime fino a 15 °C a Latina.",
      "fatti": [
       "D2.centro.T",
       "D2.centro.P",
@@ -170,7 +170,7 @@
     },
     {
      "area": "isole",
-     "testo": "In prevalenza asciutto con cielo parzialmente nuvoloso, massime fino a 17 °C a Catania.",
+     "testo": "In prevalenza asciutto con cielo sereno, massime fino a 17 °C a Catania.",
      "fatti": [
       "D2.isole.T",
       "D2.isole.P",
@@ -188,7 +188,7 @@
   {
    "day": "2026-12-16",
    "sintesi": {
-    "testo": "Giornata in prevalenza asciutta, con cielo parzialmente nuvoloso. Massime tra 7 °C a Mantova e 17 °C a Palermo.",
+    "testo": "Giornata in prevalenza asciutta, con cielo poco nuvoloso. Massime tra 7 °C a Mantova e 17 °C a Palermo.",
     "fatti": [
      "D3.italia.T",
      "D3.italia.P",
@@ -207,7 +207,7 @@
     },
     {
      "area": "nord-est",
-     "testo": "Asciutto e cielo nuvoloso. Massime tra 7 °C a Verona e 11 °C a Bolzano: sulla massima i modelli concordano solo in parte.",
+     "testo": "Asciutto e cielo poco nuvoloso. Massime tra 7 °C a Verona e 11 °C a Bolzano: sulla massima i modelli concordano solo in parte.",
      "fatti": [
       "D3.nord-est.T",
       "D3.nord-est.P",
@@ -217,7 +217,7 @@
     },
     {
      "area": "centro",
-     "testo": "In prevalenza asciutto con cielo parzialmente nuvoloso, minime tra 1 °C a Siena e 7 °C a Massa.",
+     "testo": "In prevalenza asciutto con cielo poco nuvoloso, minime tra 1 °C a Siena e 7 °C a Massa.",
      "fatti": [
       "D3.centro.T",
       "D3.centro.P",
@@ -226,7 +226,7 @@
     },
     {
      "area": "sud",
-     "testo": "Asciutto con cielo sereno o poco nuvoloso. Massime fino a 15 °C a Reggio Calabria.",
+     "testo": "Asciutto con cielo sereno. Massime fino a 15 °C a Reggio Calabria.",
      "fatti": [
       "D3.sud.T",
       "D3.sud.P",
@@ -235,7 +235,7 @@
     },
     {
      "area": "isole",
-     "testo": "Asciutto con cielo parzialmente nuvoloso, massime fino a 17 °C a Palermo.",
+     "testo": "Asciutto con cielo poco nuvoloso, massime fino a 17 °C a Palermo.",
      "fatti": [
       "D3.isole.T",
       "D3.isole.P",
@@ -286,7 +286,7 @@
     },
     {
      "area": "sud",
-     "testo": "Asciutto con cielo coperto, massime fino a 16 °C a Reggio Calabria.",
+     "testo": "Asciutto con cielo nuvoloso, massime fino a 16 °C a Reggio Calabria.",
      "fatti": [
       "D4.sud.T",
       "D4.sud.P",
@@ -295,7 +295,7 @@
     },
     {
      "area": "isole",
-     "testo": "In prevalenza asciutto con cielo coperto, massime fino a 18 °C a Palermo.",
+     "testo": "In prevalenza asciutto con cielo nuvoloso, massime fino a 18 °C a Palermo.",
      "fatti": [
       "D4.isole.T",
       "D4.isole.P",

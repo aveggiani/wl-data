@@ -12,6 +12,7 @@ Rules (prompts/comment.md is the model's side of the same contract):
                included (field tutte_concordi); never on minima
   rain         no count of models; the class ("asciutto", "quasi asciutto", "piogge deboli"...) is the one of the cited
                fact; "solo/più estese secondo" is kept, with exactly the models of the fact
+  sky          the words for the sky are those of the cited fact, the same as the icon next to the text
   roles        a temperature written after "massima" is a maximum of the facts, after "minima" a minimum
   length       summary 350, area 280, uncertainty 220 characters
   form         no "1 modelli"; an area text does not start with the area's name (the site already shows it)
@@ -124,6 +125,17 @@ def check_agreement(low, facts, lex, where, errors):
                     errors.append(f"{where}: '{formula}' ma nei fatti citati la classe di {v} è {', '.join(sorted(classes.get(v, {'assente'})))}")
 
 
+SKY = re.compile(r"(?<!\w)(?:((?:molto |poco |parzialmente |abbastanza )?)nuvolos|(seren|copert))[oaie](?!\w)")
+
+
+def check_sky(low, facts, where, errors):
+    of = {SKY.search(f["cielo"]).group(0) for f in facts if "cielo" in f}
+    for m in SKY.finditer(low):
+        w = re.sub(r"[oaie]$", "o", m.group(0))  # "giornata serena", "cieli coperti"
+        if w not in of:
+            errors.append(f"{where}: cielo '{w}', ma nel fatto è: {', '.join(sorted(of)) or 'non citato'}")
+
+
 def check_rain(text, facts, where, errors):
     low = text.lower()
     if re.search(r"\d+ modell[oi]\b|\b(un|due|tre|nessun|entrambi i|tutti(?: e (?:\d|tre|due))? i) modell[oi]\b", low):
@@ -194,6 +206,7 @@ def check_text(text, cited, ctx, where, errors, extra_banned_names=()):
         errors.append(f"{where}: '{n}' è in un'area con testo fisso")
     check_agreement(low, facts, lex, where, errors)
     check_rain(text, facts, where, errors)
+    check_sky(low, facts, where, errors)
     check_roles(low, facts, where, errors)
     for f in facts:  # the values of the models in a U fact are those of one capital: its name must be there
         if "per_modello_in_quel_luogo" in f and where.endswith("incertezza") and names_in(text, MODEL_NAMES) and f["scarto_massimo_dove"] not in text:

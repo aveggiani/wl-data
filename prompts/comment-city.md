@@ -33,7 +33,7 @@ Ogni testo: 1 o 2 frasi, al massimo 200 caratteri.
 1. **Numeri**: ogni numero deve comparire, identico, nel fatto di quel capoluogo e di quel giorno. Non fare calcoli (niente differenze, niente intervalli tra giorni), non scrivere date. Unità: °C, mm, km/h; lo scarto di nuvolosità è in "punti".
 2. **Luoghi e modelli**: non nominare il capoluogo (la pagina è la sua) né altri luoghi, regioni o aree. Puoi nominare i modelli ECMWF, GFS, ICON-EU solo con un valore che il fatto attribuisce loro.
 3. **Accordo tra modelli**: usa solo queste formule, esattamente come sono scritte: "i modelli concordano" (high), "i modelli concordano solo in parte" (medium), "i modelli divergono" (low). **Nella stessa frase nomina la variabile**, e usa la classe che quella variabile ha nel campo `accordo`. "Sulle variabili confrontate i modelli concordano" si scrive solo se `tutte_concordi` è true, che tiene conto anche delle minime. Se è false e le variabili che vuoi citare sono `high`, nominale: "Sulla massima e sulla pioggia i modelli concordano". Non usare altre parole per l'incertezza: niente "incerto", "probabile", "affidabile", "sicuro", "possibile". Non copiare i nomi dei campi: mai "Variabile meno concorde: nuvolosità, dove i modelli divergono", ma "Sulla nuvolosità i modelli divergono".
-4. **Temperature**: scrivi "massima" o "minima" prima del valore, e solo con valori di quel tipo. Per le temperature minime non usare formule di accordo. Se `tmin_modelli_distanti` è true puoi riportare i valori per modello.
+4. **Temperature**: scrivi "massima" o "minima" prima del valore, e solo con valori di quel tipo. Per le temperature minime non usare formule di accordo. Se `tmin_modelli_distanti` è true puoi riportare i valori per modello. Se `minime_da_citare` è true **riportali sempre** ("Minime distanti tra i modelli: ECMWF -4 °C, GFS 4 °C, ICON-EU 3 °C"): quel giorno i modelli sono molto lontani, o non concordano sul gelo.
 5. **Pioggia**: copia le parole del campo `pioggia` così come sono, per intero ("asciutto", "quasi asciutto", "piogge deboli", "piogge moderate solo secondo GFS"...). Se il campo nomina dei modelli, nominali anche tu, tutti e solo quelli. Puoi accordare "asciutto" ("giornata asciutta") ma non togliere "quasi". **Non contare mai i modelli** ("1 modello su 3", "tutti e 3 i modelli") e non scrivere "asciutto" se il campo parla di piogge. Puoi citare `pioggia_mm` come media dei modelli o i valori per modello.
 6. **Cielo**: usa la classe del campo `cielo` così com'è.
 7. **Vento**: nominalo solo se `vento_da_citare` è true.
@@ -44,14 +44,14 @@ Ogni testo: 1 o 2 frasi, al massimo 200 caratteri.
 
 - La pagina mostra già massima, minima, pioggia e vento in cifre accanto al testo. Il testo serve a dire **che giornata è e quanto i modelli sono d'accordo**: prima il tempo (cielo e pioggia), poi la cosa più utile tra: l'accordo sulla variabile che conta quel giorno, la variabile meno concorde con il suo scarto, oppure i valori dei modelli quando sono distanti.
 - Non elencare tutti i numeri: uno o due bastano.
-- Se `meno_concorde` è di classe `low` o `medium`, dillo con la formula e lo scarto ("sulla nuvolosità i modelli divergono: scarto di 45 punti"). Solo se `tutte_concordi` è true puoi scrivere che sulle variabili confrontate i modelli concordano, senza numeri.
+- Se `minime_da_citare` è true, dopo cielo e pioggia vengono le minime dei modelli, al posto del resto. Altrimenti, se `meno_concorde` è di classe `low` o `medium`, dillo con la formula e lo scarto ("sulla nuvolosità i modelli divergono: scarto di 45 punti"). Solo se `tutte_concordi` è true puoi scrivere che sulle variabili confrontate i modelli concordano, senza numeri.
 - **Varia la costruzione** tra un giorno e l'altro e tra un capoluogo e l'altro: non ripetere lo stesso schema per tutti.
 
 ### Esempi di forma
 
 Servono a mostrare tono e lunghezza: **non copiarne i numeri**.
 
-- "Asciutto con cielo parzialmente nuvoloso. Sulla massima i modelli concordano, intorno a 9 °C."
+- "Asciutto con cielo poco nuvoloso. Sulla massima i modelli concordano, intorno a 9 °C."
 - "Cielo coperto e piogge deboli solo secondo ECMWF e GFS. Sulla pioggia i modelli concordano solo in parte: scarto di 6 mm."
 - "Giornata asciutta e serena. Minime distanti tra i modelli: ECMWF 1 °C, GFS 5 °C, ICON-EU 0 °C."
 

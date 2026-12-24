@@ -19,7 +19,7 @@ import argparse
 import json
 from pathlib import Path
 
-from facts import MODEL_NAMES, WIND_NOTABLE, day_label, label, load, r0, rain_text
+from facts import MODEL_NAMES, WIND_NOTABLE, day_label, label, load, r0, rain_text, sky_label
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPARED = ("tmax", "prec", "wind", "cloud")
@@ -27,6 +27,8 @@ VAR_IT = {"tmax": "temperatura massima", "prec": "pioggia", "wind": "vento", "cl
 UNIT = {"tmax": "°C", "prec": "mm", "wind": "km/h", "cloud": "punti"}
 CLASS = {"H": "high", "M": "medium", "L": "low"}
 RANK = {"L": 0, "M": 1, "H": 2}
+FROST_GAP = 3  # °C between models, on both sides of zero: frost or not is the most useful thing to say that day
+VERY_FAR_MIN = 5  # °C between models on the minima: always worth quoting
 FAR_MIN = 3  # °C between models on minima or maxima: from here the values of the models are worth quoting
 
 
@@ -49,6 +51,8 @@ def fact(pid, e, k, lex, soglie):
         f[f"{v}_per_modello"] = pm
         raw = [x[k] for x in e[v]["m"].values() if x[k] is not None]
         f[f"{v}_modelli_distanti"] = max(raw) - min(raw) >= FAR_MIN  # before rounding: 6, 7 and 9 may be 6.4 and 8.6
+    lows = [x[k] for x in e["tmin"]["m"].values() if x[k] is not None]
+    f["minime_da_citare"] = max(lows) - min(lows) >= (FROST_GAP if min(lows) < 0 < max(lows) else VERY_FAR_MIN)
     rain = {MODEL_NAMES.get(m, m): v[k] for m, v in e["prec"]["m"].items() if v[k] is not None}
     f["pioggia"] = rain_text(lex, e["prec"]["mean"][k], rain, {m: float(v >= 1) for m, v in rain.items()})
     if " secondo " in f["pioggia"] and e["prec"]["acc"][k] == "H":
@@ -60,7 +64,7 @@ def fact(pid, e, k, lex, soglie):
     f["vento_kmh"] = r0(e["wind"]["mean"][k])
     f["vento_da_citare"] = e["wind"]["mean"][k] >= WIND_NOTABLE
     if "cloud" in e:
-        f["cielo"] = label(lex["sky"], e["cloud"]["mean"][k])
+        f["cielo"] = sky_label(lex, e["cloud"]["mean"][k], e["prec"]["mean"][k])
     acc = {v: e[v]["acc"][k] for v in COMPARED if v in e and e[v]["acc"][k] in CLASS}
     f["accordo"] = {VAR_IT[v]: CLASS[c] for v, c in acc.items()}
     f["tutte_concordi"] = bool(acc) and set(acc.values()) == {"H"} and e["tmin"]["acc"][k] == "H"

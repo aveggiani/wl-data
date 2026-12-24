@@ -50,7 +50,15 @@ def day_label(d):
 
 
 def r0(x):
-    return int(round(x)) if x is not None else None
+    """To the unit, halves away from zero, as the site does (10.5 is 11: Python alone would say 10)."""
+    return None if x is None else int(abs(x) + 0.5) * (1 if x >= 0 else -1)
+
+
+def sky_label(lex, cloud, rain):
+    """The words for the sky: classes and rule of the icons of the site (sky() in wl-site/src/lib/data.js), so that a text
+    and the card next to it never disagree (until 24 Dec 2026 the limits were others: one day in five did)."""
+    x = label(lex["sky"], cloud)
+    return lex["sky"][1]["label"] if rain is not None and rain >= 1 and x == lex["sky"][0]["label"] else x
 
 
 def join_names(names):
@@ -143,7 +151,7 @@ def build(edition):
             add("W", vento_medio_kmh=r0(wind["mean"]), vento_massimo_kmh=r0(wind["max"]["value"]), vento_massimo_dove=names[wind["max"]["point"]],
                 vento_da_citare=wind["max"]["value"] >= WIND_NOTABLE)
             if "cloud" in block:
-                add("C", cielo=label(lex["sky"], block["cloud"]["mean"]), nuvolosita_media=r0(block["cloud"]["mean"]))
+                add("C", cielo=sky_label(lex, block["cloud"]["mean"], block["prec"]["mean"]), nuvolosita_media=r0(block["cloud"]["mean"]))
             acc = {v: block[v]["agreement"]["class"] for v in COMPARED_FOR_U if v in block}
             all_high = set(acc.values()) == {"high"} and block["tmin"]["agreement"]["class"] == "high"
             add("A", accordo={v: {"classe": c, "formula": lex["agreement"][c]} for v, c in acc.items()}, tutte_concordi=all_high)
