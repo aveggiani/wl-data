@@ -150,7 +150,7 @@ class Bench:
 
     # ---- the two comments: "draft" is what Claude leaves in _work (None = nothing)
     def national_draft(self):
-        return {"edition": self.ed, "days": [{"day": d["day"], "sintesi": d["sintesi"], "incertezza": d["incertezza"],
+        return {"edition": self.ed, "days": [{"day": d["day"], "sintesi": d["sintesi"], "incertezza": d["incertezza"] and {**d["incertezza"], "testo": re.sub(r" Confronto senza [^.]*\.$", "", d["incertezza"]["testo"] or "")},
                 "aree": [{"area": a["area"], "testo": None if a["fixed"] else a["testo"], "fatti": a["fatti"]} for a in d["aree"]]}
                 for d in self.stored["comments"]["days"]]}
 
@@ -162,10 +162,10 @@ class Bench:
         draft = check.normalize(facts, self.national_draft())
         by_id = {f["id"]: f for f in facts["facts"]}
         for k, part in check.part_errors(facts, check.check(facts, draft)) or {}:
-            fid = f"D{k}.{'italia' if part in ('sintesi', 'incertezza') else part}." + ("U" if part == "incertezza" else "P")
+            fid = facts["days"][k]["fatto_incertezza"] if part == "incertezza" else f"D{k}.{'italia' if part == 'sintesi' else part}.P"
             f = by_id[fid]
             v = f.get("variabile_meno_concorde")
-            text = f"{'Sul' if v == 'vento' else 'Sulla'} {v} {f['formula']}." if v else f["pioggia"][0].upper() + f["pioggia"][1:] + "."
+            text = f"{f['area']}: {'sul' if v == 'vento' else 'sulla'} {v} {f['formula']}." if v else f["pioggia"][0].upper() + f["pioggia"][1:] + "."
             check.get_part(draft, k, part).update(testo=text, fatti=[fid])
         return draft
 

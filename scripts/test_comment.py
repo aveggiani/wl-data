@@ -136,11 +136,39 @@ def test_uncertainty_values_belong_to_the_place():
         if f["id"].endswith(".U"):
             v = f["per_modello_in_quel_luogo"].values()
             assert abs(max(v) - min(v) - f["scarto_massimo"]) <= 1, f
-    text = "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: ECMWF a {ECMWF}, GFS a {GFS}."
-    f = next(f for f in FACTS["facts"] if f["id"] == "D3.nord-ovest.U")
+    text = "Sulla nuvolosità delle Isole i modelli concordano solo in parte: ECMWF a {ECMWF}, GFS a {GFS}."
+    f = next(f for f in FACTS["facts"] if f["id"] == "D3.isole.U")
     text = text.format(**{k: v for k, v in f["per_modello_in_quel_luogo"].items()})
     assert errors_after(lambda d: d["days"][3]["incertezza"].update(testo=text))
     assert not errors_after(lambda d: d["days"][3]["incertezza"].update(testo=text[:-1] + f" a {f['scarto_massimo_dove']}."))
+
+
+def test_uncertainty_is_about_the_least_agreed_area():
+    """Found on 25 Dec 2026: "Isole" (0.44) on a day when the Nord-Ovest was at 0.06, in the sentence the site presents as
+    "where the models agree least"."""
+    f = facts.build("20261225_00")
+    assert [d["fatto_incertezza"] for d in f["days"]][4] == "D4.nord-ovest.U"
+    ids = {x["id"]: x for x in f["facts"]}
+    stats = facts.load("data/stats/20261225_00.json")["areas"]
+    low = lambda a, k: min(stats[a]["days"][k][v]["agreement"]["index"] for v in facts.COMPARED_FOR_U)  # noqa: E731
+    for k, d in enumerate(f["days"]):
+        free = [a["area"] for a in d["areas"] if a["area"] != "italia" and not a["intense"]]
+        assert low(d["fatto_incertezza"].split(".")[1], k) == min(low(a, k) for a in free), d["day"]
+    # nothing to point at only when Italy and every free area agree on everything; all the areas with the fixed text: Italy
+    blocks = {a: stats[a]["days"][4] for a in stats}
+    agree = {i: {**x, "tutte_concordi": True} for i, x in ids.items()}
+    assert facts.least_agreed(4, blocks, {}, agree) == "D4.italia.U"
+    assert facts.least_agreed(4, blocks, {}, {**agree, "D4.sud.U": {"tutte_concordi": False}}) == "D4.nord-ovest.U"
+    assert facts.least_agreed(4, blocks, {(a, 4): [] for a in stats}, ids) == "D4.italia.U"
+    # check.py takes that fact only, with the name of its area; the areas left out are named by the program
+    say = lambda t, fact: errors_after(lambda d: d["days"][3]["incertezza"].update(testo=t, fatti=fact))  # noqa: E731
+    assert not say("Sulla nuvolosità delle Isole i modelli concordano solo in parte.", ["D3.isole.U"])
+    assert say("Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte.", ["D3.nord-ovest.U"])
+    assert say("Sulla nuvolosità delle Isole i modelli concordano solo in parte.", ["D3.isole.U", "D3.nord-ovest.U"])
+    assert say("Sulla nuvolosità i modelli concordano solo in parte.", ["D3.isole.U"])
+    out = check.assemble(FACTS, GOOD, [], "test")["days"]
+    assert out[4]["incertezza"]["testo"].endswith("42 punti. Confronto senza Nord-Ovest, dove c'è la nota del sito.")
+    assert "Confronto" not in out[3]["incertezza"]["testo"] and "Confronto" not in GOOD["days"][4]["incertezza"]["testo"]
 
 
 def test_second_run():

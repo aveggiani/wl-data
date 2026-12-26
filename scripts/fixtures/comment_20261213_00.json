@@ -117,9 +117,9 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte, con lo scarto più ampio a Varese.",
+    "testo": "Sulla nuvolosità del Nord-Est i modelli concordano solo in parte, con lo scarto più ampio a Udine.",
     "fatti": [
-     "D1.nord-ovest.U"
+     "D1.nord-est.U"
     ]
    }
   },
@@ -244,9 +244,9 @@
     }
    ],
    "incertezza": {
-    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte, con 53 punti di scarto a Sondrio.",
+    "testo": "Sulla nuvolosità delle Isole i modelli concordano solo in parte, con 40 punti di scarto ad Agrigento.",
     "fatti": [
-     "D3.nord-ovest.U"
+     "D3.isole.U"
     ]
    }
   },

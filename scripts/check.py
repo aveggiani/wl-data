@@ -2,7 +2,8 @@
 
 Rules (prompts/comment.md is the model's side of the same contract):
   structure    one entry per day of the facts, the five macro-areas in order; intense areas left empty (null, no facts)
-  facts        every cited id exists and belongs to that day and area (summary: Italy; uncertainty: a U fact)
+  facts        every cited id exists and belongs to that day and area (summary: Italy; uncertainty: the one U
+               fact chosen by facts.py, the area where the models agree least, named in the text)
   numbers      every number in a text appears in one of its cited facts
   names        every capital, area or model named in a text appears in one of its cited facts; the summary names no
                capital of an intense area
@@ -271,11 +272,26 @@ def check(facts, draft):
         if not u.get("testo") or not u.get("fatti"):
             errors.append(f"{where}: testo o fatti mancanti")
         else:
-            ids_ok(u["fatti"], [f"D{k}.{x}." for x in ["italia"] + [x for x in AREAS if x not in intense]], where, suffix=".U")
+            want = fd["fatto_incertezza"]
+            area = want.split(".")[1]
+            if u["fatti"] != [want]:
+                errors.append(f"{where}: il fatto da citare è {want} e nessun altro (è l'area dove i modelli concordano meno)")
+            elif area != "italia" and area_names[area] not in u["testo"]:
+                errors.append(f"{where}: manca il nome dell'area ({area_names[area]})")
             if len(u["testo"]) > MAXLEN["incertezza"]:
                 errors.append(f"{where}: oltre {MAXLEN['incertezza']} caratteri")
             check_text(u["testo"], u["fatti"], ctx, where, errors)
     return errors
+
+
+def excluded_note(fd):
+    """Fixed words after the uncertainty sentence when some areas have the fixed text: they are not in the comparison, and
+    one day in seven they were the ones where the models agreed least."""
+    names = fd["intense_areas"]
+    if not names or fd["fatto_incertezza"].split(".")[1] == "italia":
+        return ""
+    joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1]
+    return f" Confronto senza {joined}, dove c'è la nota del sito."
 
 
 def assemble(facts, draft, errors, model, usage=None):
@@ -295,8 +311,11 @@ def assemble(facts, draft, errors, model, usage=None):
         note = None
         if fd["intense_areas"]:
             note = f"Testo fisso per {', '.join(fd['intense_areas'])}: almeno un modello prevede valori elevati di pioggia o vento."
+        unc = dd.get("incertezza")
+        if ok and unc and unc.get("testo"):
+            unc = {**unc, "testo": unc["testo"].rstrip() + excluded_note(fd)}
         days.append({"day": fd["day"], "label": fd["label"], "sintesi": dd.get("sintesi"), "nota_fissa": note, "aree": aree,
-                     "incertezza": dd.get("incertezza")})
+                     "incertezza": unc})
     return {"schema_version": 1, "edition": facts["edition"], "status": "ok" if ok else "rejected",
             "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "model": model,
             "lexicon_version": facts["lexicon_version"], "thresholds_version": facts["thresholds_version"],

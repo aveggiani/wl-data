@@ -12,6 +12,7 @@ Each fact has an id and the values the text may quote. For every day and area (I
   C  sky: class of the mean cloud cover (lexicon)
   A  agreement of maxima, rain, wind and cloud cover, with the fixed formula of each class
   U  (per day and area) the least agreed variable among maxima, rain, wind and cloud cover
+The area of the sentence "where the models agree least" is chosen here too (least_agreed, field fatto_incertezza of the day).
 Minima carry no agreement formula: against stations in town the index does not discriminate on minima (verification
 of 13 Dec 2026), so the comment reports the model values instead.
 A macro-area and day over a threshold is marked "intense": the model writes nothing for it and check.py puts the fixed
@@ -106,6 +107,19 @@ def intense_flags(points, areas_cfg, punti, soglie):
     return {k: sorted(v) for k, v in out.items()}
 
 
+def least_agreed(k, blocks, intense, by_id):
+    """Id of the U fact the uncertainty sentence of day k must be about: the area with the lowest agreement index among
+    those without the fixed text. (Until 25 Dec 2026 the model chose among the areas of the lowest class, and one time in
+    four took one that was not the last: "Isole", at 0.44, on a day when the Nord-Ovest was at 0.06.)"""
+    free = [a for a in blocks if a != "italia" and (a, k) not in intense]
+    if not free:
+        return f"D{k}.italia.U"
+    if all(by_id[f"D{k}.{a}.U"]["tutte_concordi"] for a in ["italia", *free]):
+        return f"D{k}.italia.U"  # nothing to point at: the models agree on every variable, everywhere
+    lowest = {a: min(blocks[a][v]["agreement"]["index"] for v in COMPARED_FOR_U if v in blocks[a]) for a in free}
+    return f"D{k}.{min(free, key=lambda a: (lowest[a], free.index(a)))}.U"
+
+
 def build(edition):
     stats = load(f"data/stats/{edition}.json")
     points = load(f"data/points/{edition}.json")
@@ -165,6 +179,7 @@ def build(edition):
                 per_modello_in_quel_luogo={MODEL_NAMES[m]: r0(v[k]) for m, v in points["points"][block[worst]["spread_max"]["point"]][worst]["m"].items()
                                            if v[k] is not None})
             day["areas"].append(area)
+        day["fatto_incertezza"] = least_agreed(k, {a: stats["areas"][a]["days"][k] for a in area_names}, intense, {f["id"]: f for f in facts})
         day["intense_areas"] = [a["name"] for a in day["areas"] if a["intense"]]
         day["intense_places"] = sorted({p["name"] for p in punti for a in day["areas"] if a["intense"] and p["area"] == a["area"]})
         days.append(day)

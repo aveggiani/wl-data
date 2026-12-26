@@ -66,16 +66,15 @@ def national(w):
         return 1
     items = []
     for (k, part), errs in parts.items():
-        intense = {a["area"] for a in facts["days"][k]["areas"] if a["intense"]}
-        prefix = {"sintesi": [f"D{k}.italia."], "incertezza": [f"D{k}.{a}." for a in ["italia", *check.AREAS] if a not in intense]}.get(part, [f"D{k}.{part}."])
-        usable = [f for f in facts["facts"] if any(f["id"].startswith(p) for p in prefix) and (part != "incertezza" or f["id"].endswith(".U"))]
+        prefix = {"sintesi": [f"D{k}.italia."], "incertezza": [facts["days"][k]["fatto_incertezza"]]}.get(part, [f"D{k}.{part}."])
+        usable = [f for f in facts["facts"] if any(f["id"].startswith(p) for p in prefix)]
         item = {"id": f"D{k}.{part}", "parte": part, "max_caratteri": check.MAXLEN.get(part, check.MAXLEN["area"]),
                 "testo": check.get_part(draft, k, part).get("testo"), "errori": errs, "fatti": usable}
         if part == "sintesi" and facts["days"][k]["intense_places"]:
             item["luoghi_da_non_nominare"] = facts["days"][k]["intense_places"]
         items.append(item)
     write(w, items, "`fatti`: i fatti che puoi citare per quel testo; `max_caratteri`: la lunghezza massima; `luoghi_da_non_nominare`, se c'è: capoluoghi vietati in quel testo.\n\n"
-          "`parte` dice che testo è: `sintesi` (1-2 frasi sull'Italia), un'area (1-2 frasi, senza il nome dell'area all'inizio), `incertezza` (1 frase, con un solo fatto `U`: la variabile e la zona dove i modelli concordano meno).",
+          "`parte` dice che testo è: `sintesi` (1-2 frasi sull'Italia), un'area (1-2 frasi, senza il nome dell'area all'inizio), `incertezza` (1 frase sul solo fatto dato: la variabile e l'area dove i modelli concordano meno, con il nome dell'area).",
           '{"testi": {"<id>": {"testo": "...", "fatti": ["<id dei fatti da cui prendi numeri, luoghi e formule>"]}}}',
           rules("comment.md", "### Esempio"))
     return len(items)

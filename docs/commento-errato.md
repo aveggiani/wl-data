@@ -55,3 +55,7 @@ Il primo campione, 30 testi dell'edizione 20261224_00, letto il 24 dicembre, ha 
 
 - **"Sulle variabili confrontate i modelli concordano"** con le minime in accordo medio o basso (caso 4): 280 testi di città su 9.292 dal 15 dicembre. Ora la formula è ammessa solo se anche le minime sono in accordo alto (`tutte_concordi`).
 - **"Piogge locali solo secondo GFS, fino a 3 mm a Piacenza"**, dove 3 mm era la media dei tre modelli e GFS ne dava 10 (caso 6): 5 testi nazionali su 408. Ora il massimo è quello dei modelli nominati.
+
+## Terzo errore ricorrente, 25 dicembre
+
+**"Dove i modelli sono meno d'accordo"** con un'area che non era la meno concorde: 33 giorni su 103 nei commenti nazionali dal 13 dicembre. I numeri erano giusti, la conclusione no. Il campione non l'aveva scoperto, perché la frase da sola è vera: si vede solo confrontando tutte le aree. Ora l'area la sceglie il codice (`fatto_incertezza`).
