@@ -53,7 +53,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install what the checks need
-        run: pip install -q jsonschema
+        run: pip install -q -c scripts/requirements.txt jsonschema
 
       - name: Tests of facts and check
         run: python scripts/test_comment.py
@@ -81,7 +81,7 @@ jobs:
         id: claude
         if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes'
         continue-on-error: true   # a failed run leaves no comment.json: check.py then stores a rejected comment
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23   # v1 on 2026-12-26
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -101,7 +101,7 @@ jobs:
         id: claude_retry
         if: steps.facts.outputs.edition != '' && steps.facts.outputs.token == 'yes' && steps.retry.outputs.retry == 'yes'
         continue-on-error: true   # a failed run leaves no file: the refused texts stay out, as before
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23   # v1 on 2026-12-26
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}

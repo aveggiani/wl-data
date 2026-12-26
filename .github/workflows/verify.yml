@@ -46,7 +46,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install what the checks need
-        run: pip install -q jsonschema
+        run: pip install -q -c scripts/requirements.txt jsonschema
 
       - name: Tests
         run: python scripts/test_verify.py

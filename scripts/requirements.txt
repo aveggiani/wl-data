@@ -1,7 +1,29 @@
+# Exact versions, so that a release of somebody else cannot change the pipeline by itself (gate G1, 26 Dec 2026).
+# These are the versions in use on 26 December 2026. To update: change them here, let the tests workflow run, note it in decisions.md.
+# Workflows that need one or two packages use this file as constraints: pip install -c scripts/requirements.txt <package>
+
 # pipeline
-eccodes>=2.38
-numpy>=1.26
+eccodes==2.51.0
+numpy==2.5.5
 # grid files in the R2 bucket
-boto3>=1.34
+boto3==1.45.8
 # validation
-jsonschema>=4.21
+jsonschema==4.26.0
+
+# needed by the four above
+attrs==26.1.0
+botocore==1.45.8
+cffi==2.1.1
+eccodeslib==2.50.2.38
+eckitlib==2.5.1.38
+findlibs==0.1.5
+jmespath==1.1.0
+jsonschema-specifications==2025.9.1
+pycparser==3.12
+python-dateutil==4.0.0
+referencing==0.37.0
+rpds-py==2026.12.2
+s3transfer==0.19.5
+typing-extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.1

@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from common import read_i16, write_i16
+from common import write_i16
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("ecmwf-ifs", "noaa-gfs", "dwd-icon-eu")

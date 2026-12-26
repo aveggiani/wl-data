@@ -83,7 +83,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
-          pip install -q numpy boto3
+          pip install -q -c scripts/requirements.txt numpy boto3
           python scripts/test_rainmap.py
           python scripts/fetch_rainmap.py --raw _raw | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -110,7 +110,7 @@ jobs:
       # a day arrives one day before its stations, so either of the two is enough to start it.
       - name: Verification, install what the checks need
         if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'
-        run: pip install -q jsonschema
+        run: pip install -q -c scripts/requirements.txt jsonschema
 
       - name: Verification, tests
         if: steps.push.outputs.days != '' || steps.rainmap_fetch.outcome == 'success'

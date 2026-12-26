@@ -57,7 +57,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install what publish needs
-        run: pip install -q boto3
+        run: pip install -q -c scripts/requirements.txt boto3
 
       - name: Test the projection
         run: python scripts/test_publish.py

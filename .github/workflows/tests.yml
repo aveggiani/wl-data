@@ -1,0 +1,51 @@
+# Tests on every push to main that changes code, configuration, prompts, schemas or workflows (since 26 Dec 2026).
+#
+# Those pushes come from Claude or from the owner, straight to main: without this, a mistake showed up only when the next
+# stage of the pipeline ran. It checks after the push, it does not block it: when it ends red GitHub emails the owner.
+# Pipeline branches (ingest/*) change only data/ and are validated by ingest-merge. No secrets here.
+# Not included: scripts/fault_tests.py (about 7 minutes, needs wl-raw and wl-site), to be run by hand before a change.
+name: tests
+
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'config/**', 'prompts/**', 'schemas/**', '.github/workflows/**']
+  workflow_dispatch:
+
+concurrency:
+  group: tests
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -q -r scripts/requirements.txt
+
+      - name: Validate configuration and data
+        run: python scripts/validate.py
+
+      - name: Run every test
+        run: |
+          failed=0
+          for t in scripts/test_*.py; do
+            echo "::group::$t"
+            python "$t" || { failed=1; echo "::error::$t failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed

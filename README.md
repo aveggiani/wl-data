@@ -1,21 +1,40 @@
 # wl-data
 
-Fonte di verità privata di WeatherLedger: configurazione, schemi, script, statistiche e commenti.
-Impostazione ricalcata su `mtl-data` (MartechLedger). Le run scaricate stanno in `wl-raw`, il sito in `wl-site`.
+Pipeline e dati elaborati di WeatherLedger, un sito in italiano che confronta tre modelli meteorologici (ECMWF IFS, NOAA GFS, DWD ICON-EU) sull'Italia e dice quanto sono d'accordo. Progetto personale, non commerciale.
+Impostazione ricalcata su `mtl-data` (MartechLedger). Le run scaricate stanno in `wl-raw`, il sito in `wl-site` (entrambi privati). Questo repository è pubblico dal 17 dicembre 2026.
 
 ```
-config/     sources.json (registro fonti), punti.json (generato), aree.json, pipeline.json
-schemas/    JSON Schema draft 2020-12 per ogni file di configurazione e per i file scritti in wl-raw
-scripts/    validate.py, build_points.py, fetch_static.py, fetch.py, store.py, verify_raw.py, aggregate.py, native.py, common.py, test_aggregate.py
-            (process, check, compile: in arrivo)
-docs/       licenze.md, backlog.md
+config/     fonti, punti, aree, stazioni, soglie, lessico, parametri della pipeline
+schemas/    JSON Schema draft 2020-12 per ogni file di configurazione e di dati
+scripts/    uno script per stadio, più i test (test_*.py) e le prove di guasto (fault_tests.py)
+prompts/    istruzioni per i commenti automatici
+data/       edizioni, statistiche, tabelle dei punti, commenti, verifica, pioggia osservata
+docs/       licenze.md, backlog.md, commento-errato.md
 decisions.md
-.github/    workflows: li carica solo il proprietario (il token di pipeline non ha il permesso Workflows)
 ```
+
+## Stadi
+
+| Workflow | Che cosa fa | Quando parte |
+|---|---|---|
+| `fetch` | Scarica le run nuove, le controlla e le archivia in `wl-raw` e su R2; il job `watch` avvisa se la pipeline non consegna | cron-job.org, al minuto 23 delle 05, 08, 09, 11, 17, 20, 21 e 23 UTC; cron di GitHub due volte al giorno come rete di sicurezza |
+| `process` | Costruisce le edizioni (due al giorno): tabella dei punti, statistiche, indice di accordo | Avviato da `fetch`, solo se c'è qualcosa da fare |
+| `obs` | Archivia le osservazioni e la pioggia della Protezione Civile, poi calcola la verifica | Avviato da `fetch` ai giri delle 05 e delle 17 UTC e a quelli del cron di GitHub |
+| `ingest-merge` | Valida i rami `ingest/*` (solo `data/`), li unisce in `main` e li cancella | A ogni ramo `ingest/*` |
+| `comment`, `comment-city` | Claude scrive i commenti dai fatti calcolati dal codice; un secondo programma controlla ogni testo | Dopo ogni edizione nuova |
+| `publish` | Scrive in `wl-site` la proiezione pubblica dell'edizione | Dopo ogni unione riuscita e a ogni modifica di `config/` o `publish.py` |
+| `tests` | Validazione e tutti i test | A ogni push su `main` che tocca codice, configurazione, prompt, schemi o workflow |
+| `verify` | Ricalcola la verifica | Solo a mano |
+
+Le versioni delle librerie sono esatte (`scripts/requirements.txt`) e l'azione di Claude è bloccata a un commit: si aggiornano per scelta, non da sole.
 
 ## Stato
 
-Settimana 3 della Fase 1: lettori, archivio su R2 e stato delle fonti pronti. Il workflow `fetch` è attivo: lo avvia cron-job.org sei volte al giorno (05, 08, 11, 17, 20, 23 UTC al minuto 23); il cron di GitHub fa da rete di sicurezza due volte al giorno.
+Fase 1. Dal 26 dicembre 2026 sono in corso i 30 giorni del gate G1 (regole in `docs/commento-errato.md`); finiscono il 24 gennaio 2027, se il conteggio non riparte. Prima di ogni modifica alla pipeline si rilanciano le prove di guasto:
+
+```
+python scripts/fault_tests.py --raw <wl-raw> --site <wl-site con node_modules>
+```
 
 ## Validazione (`scripts/validate.py`)
 
@@ -41,7 +60,7 @@ python scripts/validate.py
 python scripts/build_points.py <percorso di IT.txt di GeoNames> --date AAAA-MM-GG
 ```
 
-112 capoluoghi di provincia da GeoNames (CC BY 4.0). Il campo `station` è vuoto finché non si abbina la stazione di osservazione (necessaria in Fase 2).
+112 capoluoghi di provincia da GeoNames (CC BY 4.0). Le stazioni di osservazione abbinate stanno in `config/stazioni.json`, fino a due per capoluogo.
 
 ## Campi statici
 
@@ -100,7 +119,7 @@ python scripts/store.py pull --raw <wl-raw>        # scarica le griglie mancanti
 
 ## Regole
 
-- Il ramo `main` si scrive solo da rami `ingest/*` validati, tranne la configurazione iniziale.
+- In `main` i dati arrivano solo da rami `ingest/*` validati; codice e configurazione con push diretti, controllati da `tests`.
 - Mai cancellare né sovrascrivere una run in `wl-raw`.
 - Codice, nomi di file e messaggi di commit in inglese; documentazione in italiano.
 - Ogni modifica a soglie, lessico, prompt, metodo dei punti e variabili va annotata in `decisions.md`.

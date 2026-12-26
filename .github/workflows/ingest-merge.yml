@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install what validation needs
-        run: pip install -q jsonschema numpy
+        run: pip install -q -c scripts/requirements.txt jsonschema numpy
 
       - name: Only data/ may change on a pipeline branch
         run: |
