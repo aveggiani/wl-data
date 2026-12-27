@@ -1,0 +1,411 @@
+{
+ "schema_version": 1,
+ "edition": "20261227_00",
+ "status": "ok",
+ "generated_at": "2026-12-27T08:27:06Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 2,
+ "thresholds_version": 1,
+ "facts_sha256": "ef48702e4fb959c6ff6c5d7dde1d1177fa6400c9cbf893d332cd814550799770",
+ "prompt_sha256": "d7ce3bfbdd65c15e7de22767f681504cc4a61e2954d3d64d6636a19e34517d62",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+  },
+  {
+   "label": "Allerte sui siti delle regioni",
+   "url": "https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamento/allertamento-meteo-idro-sui-siti-delle-strutture-regionali/"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2026-12-27",
+   "label": "domenica 27 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e in prevalenza asciutto, fino a 6 mm a Belluno. Massime da 5 °C a Lodi e minime di 0 °C a Campobasso.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Cielo nuvoloso e in prevalenza asciutto, fino a 1 mm a Mantova. Massime fino a 14 °C a Imperia, minime di 1 °C a Vercelli.",
+     "fatti": [
+      "D0.nord-ovest.T",
+      "D0.nord-ovest.P",
+      "D0.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Piogge deboli sotto cielo coperto, fino a 6 mm a Belluno. Massime fino a 11 °C a Trieste.",
+     "fatti": [
+      "D0.nord-est.T",
+      "D0.nord-est.P",
+      "D0.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "In prevalenza asciutto con cielo nuvoloso, fino a 2 mm a Livorno. Massime fino a 13 °C a Latina; minime di 0 °C a Rieti.",
+     "fatti": [
+      "D0.centro.T",
+      "D0.centro.P",
+      "D0.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Giornata asciutta con cielo poco nuvoloso. Massime fino a 15 °C a Reggio Calabria, minime di 0 °C a Campobasso.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla temperatura massima del Nord-Ovest i modelli divergono: lo scarto più ampio è a Milano, 8 °C (ECMWF 5 °C, GFS 9 °C, ICON-EU 1 °C). Confronto senza Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D0.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-28",
+   "label": "lunedì 28 dicembre",
+   "sintesi": {
+    "testo": "Cielo poco nuvoloso e in prevalenza asciutto. Massime da 7 °C a Lodi; minime di 0 °C a Potenza.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Giornata asciutta con cielo poco nuvoloso. Massime fino a 15 °C a Imperia. Minime per modello: ECMWF 1 °C, GFS 5 °C, ICON-EU 3 °C.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Asciutto con cielo poco nuvoloso. Massime fino a 11 °C a Trieste, minime di 2 °C a Belluno.",
+     "fatti": [
+      "D1.nord-est.T",
+      "D1.nord-est.P",
+      "D1.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo sereno e giornata asciutta. Massime fino a 14 °C a Latina, minime di 2 °C a Rieti.",
+     "fatti": [
+      "D1.centro.T",
+      "D1.centro.P",
+      "D1.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "In prevalenza asciutto, fino a 1 mm a Reggio Calabria, con cielo poco nuvoloso. Massime fino a 16 °C a Reggio Calabria.",
+     "fatti": [
+      "D1.sud.T",
+      "D1.sud.P",
+      "D1.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Est i modelli divergono: lo scarto più ampio è a Piacenza, 88 punti (ECMWF 48%, GFS 9%, ICON-EU 97%). Confronto senza Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D1.nord-est.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-29",
+   "label": "martedì 29 dicembre",
+   "sintesi": {
+    "testo": "Cielo poco nuvoloso e in prevalenza asciutto, fino a 3 mm a Siracusa. Massime fino a 16 °C a Trapani; minime di 0 °C ad Asti.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "In prevalenza asciutto con cielo poco nuvoloso. Massime fino a 14 °C a Imperia, minime di 0 °C ad Asti.",
+     "fatti": [
+      "D2.nord-ovest.T",
+      "D2.nord-ovest.P",
+      "D2.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Giornata asciutta, cielo poco nuvoloso. Massime fino a 11 °C a Bolzano, minime di 1 °C a Piacenza.",
+     "fatti": [
+      "D2.nord-est.T",
+      "D2.nord-est.P",
+      "D2.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo sereno e asciutto. Massime fino a 14 °C a Latina; minime di 1 °C a Siena.",
+     "fatti": [
+      "D2.centro.T",
+      "D2.centro.P",
+      "D2.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Asciutto e cielo sereno. Massime fino a 15 °C a Taranto; minime di 0 °C a Potenza.",
+     "fatti": [
+      "D2.sud.T",
+      "D2.sud.P",
+      "D2.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "In prevalenza asciutto, fino a 3 mm a Siracusa, con cielo poco nuvoloso. Massime fino a 16 °C a Trapani.",
+     "fatti": [
+      "D2.isole.T",
+      "D2.isole.P",
+      "D2.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Est i modelli divergono: lo scarto più ampio è a Piacenza, 99 punti (ECMWF 86%, GFS 1%, ICON-EU 100%).",
+    "fatti": [
+     "D2.nord-est.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-30",
+   "label": "mercoledì 30 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge deboli, fino a 15 mm a Genova. Massime fino a 17 °C a Palermo; minime di 0 °C a Cuneo.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Cielo coperto con piogge deboli, fino a 15 mm a Genova. Massime fino a 13 °C a Imperia.",
+     "fatti": [
+      "D3.nord-ovest.T",
+      "D3.nord-ovest.P",
+      "D3.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Piogge deboli e cielo coperto, fino a 4 mm a Trieste. Massime fino a 13 °C a Rimini.",
+     "fatti": [
+      "D3.nord-est.T",
+      "D3.nord-est.P",
+      "D3.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo nuvoloso con piogge deboli, fino a 8 mm a Massa. Massime fino a 14 °C a Latina, minime di 2 °C a Macerata.",
+     "fatti": [
+      "D3.centro.T",
+      "D3.centro.P",
+      "D3.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge locali, più estese secondo ECMWF, fino a 3 mm ad Avellino, con cielo poco nuvoloso. Massime fino a 16 °C a Bari.",
+     "fatti": [
+      "D3.sud.T",
+      "D3.sud.P",
+      "D3.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Piogge deboli solo secondo ECMWF, fino a 4 mm a Sassari; cielo poco nuvoloso. Massime fino a 17 °C a Palermo.",
+     "fatti": [
+      "D3.isole.T",
+      "D3.isole.P",
+      "D3.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Sud i modelli concordano solo in parte: lo scarto più ampio è a Napoli, 53 punti (ECMWF 93%, GFS 40%, ICON-EU 52%).",
+    "fatti": [
+     "D3.sud.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-31",
+   "label": "giovedì 31 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso con piogge deboli. Massime da 4 °C a 18 °C.",
+    "fatti": [
+     "D4.italia.T",
+     "D4.italia.P",
+     "D4.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge deboli con cielo nuvoloso, fino a 16 mm a Isernia. Massime fino a 17 °C a Pescara, minime di 4 °C a Potenza.",
+     "fatti": [
+      "D4.sud.T",
+      "D4.sud.P",
+      "D4.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Al Sud, sulla pioggia, i modelli concordano. Confronto senza Nord-Ovest, Nord-Est, Centro e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D4.sud.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 41569,
+  "cache_read_input_tokens": 206197,
+  "output_tokens": 8096,
+  "total_cost_usd": 0.2680133,
+  "duration_ms": 52009,
+  "num_turns": 7
+ },
+ "usage_retry": {
+  "label": "retry",
+  "available": true,
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 8151,
+  "cache_read_input_tokens": 75595,
+  "output_tokens": 569,
+  "total_cost_usd": 0.045999700000000004,
+  "duration_ms": 5527,
+  "num_turns": 4
+ },
+ "rejected_texts": [
+  {
+   "id": "D4.incertezza",
+   "attempt": 1,
+   "testo": "Sulla pioggia del Sud, la variabile meno concorde, i modelli concordano.",
+   "errors": [
+    "parole sull'accordo fuori dalle formule fisse"
+   ]
+  }
+ ]
+}
