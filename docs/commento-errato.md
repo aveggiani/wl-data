@@ -59,3 +59,9 @@ Il primo campione, 30 testi dell'edizione 20261224_00, letto il 24 dicembre, ha 
 ## Terzo errore ricorrente, 25 dicembre
 
 **"Dove i modelli sono meno d'accordo"** con un'area che non era la meno concorde: 33 giorni su 103 nei commenti nazionali dal 13 dicembre. I numeri erano giusti, la conclusione no. Il campione non l'aveva scoperto, perché la frase da sola è vera: si vede solo confrontando tutte le aree. Ora l'area la sceglie il codice (`fatto_incertezza`).
+
+## Quarto errore ricorrente, 27 dicembre: il conteggio riparte
+
+**"Cielo nuvoloso con piogge deboli"** per il 31 dicembre (edizione 20261227_00), con 46 mm alla Spezia e il testo fisso in quattro aree su cinque. "Deboli" era la classe della media nazionale (7 mm), che nasconde una zona con pioggia abbondante; la sintesi non può nominare quel capoluogo, perché la sua area ha il testo fisso. Dal 13 dicembre: 16 sintesi nazionali su 117. Il controllo non poteva scoprirlo, perché la parola veniva dal codice.
+
+Ora, quando in un capoluogo la media dei modelli arriva a 30 mm o un solo modello arriva a 40, il fatto dice "piogge" senza classe e `check.py` scarta ogni parola sull'intensità. Vale anche per le macro-aree senza testo fisso.

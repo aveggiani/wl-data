@@ -152,7 +152,10 @@ def check_rain(text, facts, where, errors):
     for k in sorted(kinds):
         if not any(f"piogge {k}" in r or (k == "locali" and r.startswith("in prevalenza asciutto")) for r in rain):
             errors.append(f"{where}: 'piogge {k}' non è nel fatto della pioggia ({'; '.join(rain) or 'non citato'})")
-    if kinds and any(" secondo " in r for r in rain) and " secondo " not in low:
+    for w in sorted(set(re.findall(r"piogge (legger|liev|scars|modest|fort|intens|copios|diffus|spars|isolat)", low))):
+        errors.append(f"{where}: 'piogge {w}...' non è una classe della pioggia (si copiano le parole del campo 'pioggia')")
+    # "piogge" alone (facts.heavy_somewhere): there is no class for the check above to find, the models are still due
+    if (kinds or ("piogge" in low and any(re.match(r"piogge\b(?! (deboli|moderate|abbondanti|locali))", r) for r in rain))) and any(" secondo " in r for r in rain) and " secondo " not in low:
         errors.append(f"{where}: mancano i modelli che prevedono la pioggia ('secondo ...')")
     for kind, tail in re.findall(r"\b(solo|più estes[ae])\s+secondo\s+([^.;:]*)", text):
         # the models named right after "secondo", up to the first word that is not one of them

@@ -66,24 +66,34 @@ def join_names(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1]
 
 
-def rain_text(lex, mean, means, wet_share, with_models=True):
+def heavy_somewhere(lex, soglie, wettest, any_model):
+    """Is there a capital where the class of the area ("piogge deboli") would hide the rain? Yes when the mean of the models
+    reaches the top class there, or one model alone passes the threshold of the fixed text. (Until 27 Dec 2026 nothing looked:
+    16 national summaries out of 117 said "piogge deboli" with 30 to 63 mm at a capital, where the summary may not name it.)"""
+    return wettest >= lex["rain"][-2]["max"] or any_model >= soglie["thresholds"]["prec"]["value"]
+
+
+def rain_text(lex, mean, means, wet_share, with_models=True, heavy=False):
     """The words for the rain of an area (or of one capital: shares 0 or 1), always true for every model.
     mean: mean of the models, mm; means: {model name: mm}; wet_share: {model name: share of capitals with >= 1 mm}.
     "asciutto" only when no model gives rain at any capital. "solo secondo X" only when every other model gives none;
     otherwise the models that reach WET_SHARE give "più estese" rain. (Until 23 Dec 2026 the fact was a count of the
-    models over WET_SHARE: it read "1 modello su 3" on days when all three gave rain somewhere.)"""
+    models over WET_SHARE: it read "1 modello su 3" on days when all three gave rain somewhere.)
+    heavy (heavy_somewhere): no word for the intensity, only "piogge"; and "piogge locali" instead of "in prevalenza asciutto"."""
     dry = lex["rain"][0]["label"]
     some = sorted(m for m, s in wet_share.items() if s)
     wide = sorted(m for m, s in wet_share.items() if s and s >= WET_SHARE)
     if not some:
         return dry
     if not wide:
-        return LOCAL_ONLY
+        return "piogge locali" if heavy else LOCAL_ONLY
     only = len(some) == len(wide) < len(wet_share)
     # rain given by some models only is described with what those models say, not with a mean diluted by the dry ones
     cls = label(lex["rain"], sum(means[m] for m in wide) / len(wide) if only and with_models else mean)
     if cls == dry:
         cls = "piogge deboli" if len(wide) == len(wet_share) else "piogge locali"
+    elif heavy and cls != lex["rain"][-1]["label"]:
+        cls = "piogge"
     if not with_models or len(wide) == len(wet_share):
         return cls
     return f"{cls} solo secondo {join_names(wide)}" if only else f"{cls}, più estese secondo {join_names(wide)}"
@@ -151,8 +161,11 @@ def build(edition):
                 tmax_media=r0(tmax["mean"]), tmax_piu_bassa=r0(tmax["min"]["value"]), tmax_piu_bassa_dove=names[tmax["min"]["point"]],
                 tmax_piu_alta=r0(tmax["max"]["value"]), tmax_piu_alta_dove=names[tmax["max"]["point"]], unita="°C")
             prec = block["prec"]
+            any_model = max((v[k] or 0 for p in punti if aid in ("italia", p["area"]) and p["id"] in points["points"]
+                             for v in points["points"][p["id"]]["prec"]["m"].values()), default=0)
+            heavy = heavy_somewhere(lex, soglie, prec["max"]["value"], any_model)
             rain = rain_text(lex, prec["mean"], {MODEL_NAMES[m]: v for m, v in prec["models"].items()},
-                             {MODEL_NAMES[m]: s for m, s in prec.get("wet_share", {}).items()}, with_models=aid != "italia")
+                             {MODEL_NAMES[m]: s for m, s in prec.get("wet_share", {}).items()}, with_models=aid != "italia", heavy=heavy)
             wettest, where = prec["max"]["value"], prec["max"]["point"]
             if " solo secondo " in rain:
                 # "solo secondo GFS, fino a 3 mm" must be what GFS gives (10 mm), not a mean diluted by the dry models

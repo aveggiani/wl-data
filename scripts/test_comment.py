@@ -88,8 +88,9 @@ def test_rules():
         "accordo a parole libere": set_area(3, "sud", "Asciutto con cielo sereno, modelli in sostanziale concordanza."),
         "incertezza a parole libere": set_area(3, "sud", "Asciutto, previsione incerta. Massime fino a 15 °C a Reggio Calabria."),
         "area intensa scritta": set_area(4, "nord-ovest", "Piogge deboli."),
+        "intensità dove il fatto non la dice": lambda d: d["days"][4]["sintesi"].update(testo="Cielo coperto e piogge deboli."),
         "area mancante": lambda d: d["days"][1]["aree"].pop(),
-        "sintesi con luogo di area intensa": lambda d: d["days"][4]["sintesi"].update(testo="Cielo coperto e piogge deboli, fino a 27 mm a Genova."),
+        "sintesi con luogo di area intensa": lambda d: d["days"][4]["sintesi"].update(testo="Cielo coperto e piogge, fino a 27 mm a Genova."),
         "fatto di un'altra area": lambda d: d["days"][3]["aree"][2].update(fatti=["D3.sud.T"]),
         "fatto inesistente": lambda d: d["days"][3]["aree"][2]["fatti"].append("D3.centro.X"),
         "incertezza senza fatto U": lambda d: d["days"][3]["incertezza"].update(fatti=["D3.nord-ovest.C"]),
@@ -126,6 +127,26 @@ def test_rain_text():
     assert t(4, (12, 0, 0), (.6, 0, 0)) == "piogge moderate solo secondo A"
     assert t(.8, (1, .9, .5), (.4, .3, .2)) == "piogge deboli"
     assert t(.5, (1, .4, .1), (.4, .1, 0)) == "piogge locali, più estese secondo A"
+    # a capital with much more rain than the mean: no word for the intensity (the case of 27 Dec 2026, 46 mm at La Spezia)
+    assert t(7.1, (5, 7, 9), (.65, .74, .67), with_models=False, heavy=True) == "piogge"
+    assert t(12, (12, 12, 12), (.6, .6, .6), heavy=True) == "piogge"
+    assert t(5, (12, 2, 1), (.6, .1, .1), heavy=True) == "piogge, più estese secondo A"
+    assert t(4, (12, 0, 0), (.6, 0, 0), heavy=True) == "piogge solo secondo A"
+    assert t(.8, (1, .9, .5), (.1, .1, .1), heavy=True) == "piogge locali"
+    assert t(35, (30, 35, 40), (1, 1, 1), heavy=True) == "piogge abbondanti"
+
+
+def test_heavy_rain_is_not_hidden():
+    lex, soglie = facts.load("config/lessico.json"), facts.load("config/soglie.json")
+    assert facts.heavy_somewhere(lex, soglie, 30, 30) and facts.heavy_somewhere(lex, soglie, 15, 40)
+    assert not facts.heavy_somewhere(lex, soglie, 29.9, 39.9)
+    f = {x["id"]: x for x in facts.build("20261227_00")["facts"]}["D4.italia.P"]
+    assert f["pioggia"] == "piogge", f
+    said = lambda text, rain: (lambda e: (check.check_rain(text, [{"pioggia": rain}], "x", e), e)[1])([])  # noqa: E731
+    assert not said("Cielo nuvoloso con piogge.", "piogge")
+    assert said("Cielo nuvoloso con piogge deboli.", "piogge") and said("Cielo nuvoloso con piogge forti.", "piogge")
+    assert said("Piogge, fino a 35 mm a Genova.", "piogge, più estese secondo GFS")
+    assert not said("Piogge, più estese secondo GFS, fino a 35 mm a Genova.", "piogge, più estese secondo GFS")
 
 
 def test_uncertainty_values_belong_to_the_place():

@@ -30,7 +30,7 @@ Le versioni delle librerie sono esatte (`scripts/requirements.txt`) e l'azione d
 
 ## Stato
 
-Fase 1. Dal 26 dicembre 2026 sono in corso i 30 giorni del gate G1 (regole in `docs/commento-errato.md`); finiscono il 24 gennaio 2027, se il conteggio non riparte. Prima di ogni modifica alla pipeline si rilanciano le prove di guasto:
+Fase 1. I 30 giorni del gate G1 (regole in `docs/commento-errato.md`) sono ripartiti il 27 dicembre 2026 dall'edizione 20261227_12; finiscono il 26 gennaio 2027, se il conteggio non riparte. Prima di ogni modifica alla pipeline si rilanciano le prove di guasto:
 
 ```
 python scripts/fault_tests.py --raw <wl-raw> --site <wl-site con node_modules>
