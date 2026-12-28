@@ -1,0 +1,329 @@
+{
+ "schema_version": 1,
+ "edition": "20261228_12",
+ "status": "ok",
+ "generated_at": "2026-12-28T20:27:20Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 2,
+ "thresholds_version": 1,
+ "facts_sha256": "f7b77a9d37d4de6bca4b7fc246ecfc078610bf30174a105ee1c71c9b9f67dbc9",
+ "prompt_sha256": "72faaa61b8763a6d8854d4938fb17f477f18ef2d7fb904d9b0bfc102b90ac74d",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+  },
+  {
+   "label": "Allerte sui siti delle regioni",
+   "url": "https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamento/allertamento-meteo-idro-sui-siti-delle-strutture-regionali/"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2026-12-29",
+   "label": "martedì 29 dicembre",
+   "sintesi": {
+    "testo": "In prevalenza asciutto con cielo poco nuvoloso, fino a 2 mm a Carbonia. Massime fino a 17 °C a Palermo.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Giornata asciutta con cielo poco nuvoloso. Massime fino a 14 °C a Imperia; minime di 1 °C secondo ECMWF e 5 °C secondo GFS.",
+     "fatti": [
+      "D0.nord-ovest.T",
+      "D0.nord-ovest.P",
+      "D0.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso, giornata asciutta. Massime fino a 11 °C a Trieste; minime di 1 °C secondo ECMWF e 4 °C secondo GFS.",
+     "fatti": [
+      "D0.nord-est.T",
+      "D0.nord-est.P",
+      "D0.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Giornata asciutta e cielo sereno. Massime fino a 14 °C a Latina; minime di 2 °C secondo ECMWF e 5 °C secondo GFS.",
+     "fatti": [
+      "D0.centro.T",
+      "D0.centro.P",
+      "D0.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Cielo sereno e giornata asciutta. Massime fino a 16 °C a Reggio Calabria.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Piogge locali, più estese secondo ECMWF, fino a 2 mm a Carbonia; cielo poco nuvoloso. Massime fino a 17 °C a Palermo.",
+     "fatti": [
+      "D0.isole.T",
+      "D0.isole.P",
+      "D0.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: lo scarto più ampio è a Novara, 98 punti (ECMWF 27, GFS 2, ICON-EU 100).",
+    "fatti": [
+     "D0.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-30",
+   "label": "mercoledì 30 dicembre",
+   "sintesi": {
+    "testo": "Piogge deboli e cielo nuvoloso, fino a 10 mm a La Spezia. Massime fino a 17 °C a Catania.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Piogge deboli sotto un cielo coperto, fino a 10 mm a La Spezia. Massime fino a 13 °C a Imperia.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo coperto con piogge deboli, fino a 6 mm a Trieste. Massime fino a 14 °C a Rimini.",
+     "fatti": [
+      "D1.nord-est.T",
+      "D1.nord-est.P",
+      "D1.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Piogge deboli, fino a 6 mm a Massa, con cielo nuvoloso. Massime fino a 15 °C a Latina.",
+     "fatti": [
+      "D1.centro.T",
+      "D1.centro.P",
+      "D1.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "In prevalenza asciutto, fino a 3 mm ad Avellino; cielo poco nuvoloso. Massime fino a 16 °C a Bari.",
+     "fatti": [
+      "D1.sud.T",
+      "D1.sud.P",
+      "D1.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso. Piogge locali, più estese secondo ECMWF, fino a 1 mm a Trapani; massime fino a 17 °C a Catania.",
+     "fatti": [
+      "D1.isole.T",
+      "D1.isole.P",
+      "D1.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità delle Isole i modelli concordano solo in parte: lo scarto più ampio è a Caltanissetta, 56 punti (ECMWF 83, GFS 26, ICON-EU 72).",
+    "fatti": [
+     "D1.isole.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-31",
+   "label": "giovedì 31 dicembre",
+   "sintesi": {
+    "testo": "Piogge e cielo nuvoloso. Massime fino a 19 °C a Pescara, minime fino a -2 °C a Bolzano; vento fino a 36 km/h a Trapani.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C",
+     "D2.italia.W"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Centro: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo nuvoloso con piogge deboli, fino a 29 mm a Gorizia. Massime fino a 16 °C a Rimini; vento fino a 32 km/h a Trieste.",
+     "fatti": [
+      "D2.nord-est.T",
+      "D2.nord-est.P",
+      "D2.nord-est.C",
+      "D2.nord-est.W"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge deboli, fino a 9 mm a Salerno, sotto cielo nuvoloso. Massime fino a 19 °C a Pescara.",
+     "fatti": [
+      "D2.sud.T",
+      "D2.sud.P",
+      "D2.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Piogge locali, più estese secondo ECMWF e GFS, fino a 3 mm a Sassari. Cielo nuvoloso, massime fino a 19 °C a Palermo e vento fino a 36 km/h a Trapani.",
+     "fatti": [
+      "D2.isole.T",
+      "D2.isole.P",
+      "D2.isole.C",
+      "D2.isole.W"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia del Nord-Est i modelli concordano solo in parte: lo scarto più ampio è a Trieste, con ECMWF 37, GFS 10, ICON-EU 16. Confronto senza Nord-Ovest e Centro, dove c'è la nota del sito.",
+    "fatti": [
+     "D2.nord-est.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-01",
+   "label": "venerdì 1 gennaio",
+   "sintesi": {
+    "testo": "Piogge deboli e cielo poco nuvoloso. Massime fino a 19 °C a Siracusa, minime fino a -6 °C a Bolzano.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Centro: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Piogge deboli, più estese secondo ECMWF, fino a 19 mm ad Aosta; cielo poco nuvoloso. Massime fino a 13 °C a Imperia, minime fino a -2 °C a Sondrio.",
+     "fatti": [
+      "D3.nord-ovest.T",
+      "D3.nord-ovest.P",
+      "D3.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso con piogge deboli, più estese secondo ECMWF, fino a 3 mm a Trieste. Minime fino a -6 °C a Bolzano, massime fino a 13 °C a Rimini.",
+     "fatti": [
+      "D3.nord-est.T",
+      "D3.nord-est.P",
+      "D3.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge deboli, fino a 5 mm a Vibo Valentia, con cielo poco nuvoloso. Massime fino a 17 °C a Reggio Calabria.",
+     "fatti": [
+      "D3.sud.T",
+      "D3.sud.P",
+      "D3.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Piogge deboli, più estese secondo ECMWF e ICON-EU, fino a 3 mm a Messina. Cielo poco nuvoloso e massime fino a 19 °C a Siracusa.",
+     "fatti": [
+      "D3.isole.T",
+      "D3.isole.P",
+      "D3.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Est i modelli divergono: lo scarto più ampio è a Pordenone, 70 punti (ECMWF 87, GFS 17, ICON-EU 79). Confronto senza Centro, dove c'è la nota del sito.",
+    "fatti": [
+     "D3.nord-est.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 32223,
+  "cache_read_input_tokens": 184248,
+  "output_tokens": 7081,
+  "total_cost_usd": 0.2182864,
+  "duration_ms": 44866,
+  "num_turns": 7
+ }
+}
