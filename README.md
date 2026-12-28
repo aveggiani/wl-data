@@ -117,6 +117,10 @@ python scripts/store.py push --raw <wl-raw>        # carica le griglie presenti 
 python scripts/store.py pull --raw <wl-raw>        # scarica le griglie mancanti, controllando l'impronta
 ```
 
+## Licenza
+
+Tutti i diritti riservati, tranne i dati derivati da Radar-DPC (`data/observed_rain/`, `data/verification_map/`), rilasciati con licenza CC BY-SA 4.0. I dati di partenza restano soggetti alle licenze delle fonti. Testo completo in [`LICENSE.md`](LICENSE.md).
+
 ## Regole
 
 - In `main` i dati arrivano solo da rami `ingest/*` validati; codice e configurazione con push diretti, controllati da `tests`.
