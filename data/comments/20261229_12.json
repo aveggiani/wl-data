@@ -1,0 +1,312 @@
+{
+ "schema_version": 1,
+ "edition": "20261229_12",
+ "status": "ok",
+ "generated_at": "2026-12-29T20:26:50Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 2,
+ "thresholds_version": 1,
+ "facts_sha256": "d8c4dfd3c449c9719a183e09b0de52285e7e190d457fd44b06cd5c82fe7eb560",
+ "prompt_sha256": "72faaa61b8763a6d8854d4938fb17f477f18ef2d7fb904d9b0bfc102b90ac74d",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+  },
+  {
+   "label": "Allerte sui siti delle regioni",
+   "url": "https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamento/allertamento-meteo-idro-sui-siti-delle-strutture-regionali/"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2026-12-30",
+   "label": "mercoledì 30 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge deboli. Massime fino a 18 °C a Palermo, minime fino a 1 °C a Cuneo.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": null,
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Piogge deboli sotto un cielo coperto, fino a 11 mm a Genova. Massime fino a 13 °C a Imperia. Minime secondo ECMWF 3 °C, GFS 6 °C, ICON-EU 4 °C.",
+     "fatti": [
+      "D0.nord-ovest.T",
+      "D0.nord-ovest.P",
+      "D0.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo coperto con piogge deboli, fino a 5 mm a Gorizia. Massime fino a 14 °C a Rimini; minime fino a 1 °C a Belluno.",
+     "fatti": [
+      "D0.nord-est.T",
+      "D0.nord-est.P",
+      "D0.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "Cielo nuvoloso e piogge deboli, fino a 6 mm a Massa. Massime fino a 15 °C a Pesaro. Minime secondo ECMWF 4 °C, GFS 7 °C, ICON-EU 4 °C.",
+     "fatti": [
+      "D0.centro.T",
+      "D0.centro.P",
+      "D0.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso con piogge locali, più estese secondo ECMWF, fino a 2 mm ad Avellino. Massime fino a 16 °C a Bari.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso e in prevalenza asciutto, fino a 1 mm ad Agrigento. Massime fino a 18 °C a Palermo.",
+     "fatti": [
+      "D0.isole.T",
+      "D0.isole.P",
+      "D0.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla temperatura massima del Nord-Est i modelli concordano solo in parte: scarto di 7 °C a Forlì (ECMWF 9 °C, GFS 14 °C, ICON-EU 6 °C).",
+    "fatti": [
+     "D0.nord-est.U"
+    ]
+   }
+  },
+  {
+   "day": "2026-12-31",
+   "label": "giovedì 31 dicembre",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge. Massime fino a 18 °C, minime fino a -2 °C.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge deboli con cielo nuvoloso, fino a 8 mm ad Avellino. Massime fino a 18 °C a Pescara.",
+     "fatti": [
+      "D1.sud.T",
+      "D1.sud.P",
+      "D1.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità i modelli concordano; nel Sud lo scarto più ampio è di 30 punti a Cosenza. Confronto senza Nord-Ovest, Nord-Est, Centro e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D1.sud.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-01",
+   "label": "venerdì 1 gennaio",
+   "sintesi": {
+    "testo": "Cielo poco nuvoloso e piogge deboli. Massime fino a 18 °C.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso con piogge locali, più estese secondo ECMWF, fino a 5 mm a Cosenza. Massime fino a 18 °C a Crotone.",
+     "fatti": [
+      "D2.sud.T",
+      "D2.sud.P",
+      "D2.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso e in prevalenza asciutto, fino a 1 mm a Trapani. Vento fino a 31 km/h a Nuoro; massime fino a 18 °C a Catania.",
+     "fatti": [
+      "D2.isole.T",
+      "D2.isole.P",
+      "D2.isole.C",
+      "D2.isole.W"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità delle Isole i modelli concordano solo in parte: scarto di 47 punti a Oristano. Confronto senza Nord-Ovest, Nord-Est e Centro, dove c'è la nota del sito.",
+    "fatti": [
+     "D2.isole.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-02",
+   "label": "sabato 2 gennaio",
+   "sintesi": {
+    "testo": "Cielo nuvoloso e piogge. Massime fino a 17 °C.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia in Italia i modelli concordano solo in parte: lo scarto più ampio è a La Spezia (ECMWF 43 mm, GFS 7 mm, ICON-EU 1 mm).",
+    "fatti": [
+     "D3.italia.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 28435,
+  "cache_read_input_tokens": 142524,
+  "output_tokens": 5805,
+  "total_cost_usd": 0.186196,
+  "duration_ms": 39853,
+  "num_turns": 6
+ },
+ "usage_retry": {
+  "label": "retry",
+  "available": true,
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 8283,
+  "cache_read_input_tokens": 75773,
+  "output_tokens": 651,
+  "total_cost_usd": 0.0473655,
+  "duration_ms": 6577,
+  "num_turns": 4
+ },
+ "rejected_texts": [
+  {
+   "id": "D1.incertezza",
+   "attempt": 1,
+   "testo": "Sulla nuvolosità del Sud, la variabile meno concorde, i modelli concordano; scarto massimo di 30 punti a Cosenza.",
+   "errors": [
+    "parole sull'accordo fuori dalle formule fisse"
+   ]
+  }
+ ]
+}
