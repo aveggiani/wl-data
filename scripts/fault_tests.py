@@ -227,10 +227,11 @@ class Bench:
         eds = [rj(p) for p in sorted((self.d / "data/editions").glob("*.json"))[-4:]]
         com = comments or {p.stem: rj(p)["status"] for p in (self.d / "data/comments").glob("*.json")}
         days = sorted(p.stem for p in (self.d / "data/verification").glob("*.json"))
+        maps = sorted(p.stem for p in (self.d / "data/observed_rain").glob("*.json"))
         now = watch.when(self.when(hours))
         runs = [dict(path=".github/workflows/fetch.yml", event="workflow_dispatch", conclusion="success", actor="owner",
                      started=(now - timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"), url="", id=1)]
-        return [c for c, _ in watch.problems(now, eds, com, days[-1], self.online() if online == "same" else online, runs)]
+        return [c for c, _ in watch.problems(now, eds, com, days[-1], maps[-1], self.online() if online == "same" else online, runs)]
 
 
 def text_of(html):

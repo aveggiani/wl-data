@@ -9,6 +9,7 @@ leaves the job green, on purpose, because the next fetch usually recovers it. So
   site_behind       the public site shows an older edition than main, an hour after it was built, or does not answer
   comment_missing   no accepted national comment in the last two editions (for example, the Claude token expired)
   verification_old  the newest verified day is 4 or more days ago (normally 2)
+  rain_map_old      the newest rain map is 4 or more days old, that is 3 days are missing (normally 1 or 2)
   silent_failure    the last run of a workflow started by the bot failed
   trigger_stopped   no fetch started from outside in the last 10 hours (cron-job.org; the longest normal gap is 6)
 
@@ -43,9 +44,14 @@ def expected_edition(now, hours=12):
     return t.replace(hour=t.hour // 12 * 12).strftime("%Y%m%d_%H")
 
 
-def problems(now, editions, comments, verified, online, runs):
+def days_since(now, day):
+    return (now.date() - datetime.strptime(day, "%Y-%m-%d").date()).days
+
+
+def problems(now, editions, comments, verified, rained, online, runs):
     """[(code, message)]. editions: manifests, oldest first; comments: {edition: status}; verified: newest day or None;
-    online: edition shown by the site, or None; runs: workflow runs of GitHub, newest first."""
+    rained: newest day of the observed rain map, or None; online: edition shown by the site, or None;
+    runs: workflow runs of GitHub, newest first."""
     out = []
     names = [e["edition"] for e in editions]
     want = expected_edition(now)
@@ -61,8 +67,10 @@ def problems(now, editions, comments, verified, online, runs):
     last = [e["edition"] for e in settled[-2:]]
     if len(last) == 2 and all(comments.get(e) != "ok" for e in last):
         out.append(("comment_missing", f"nessun commento nazionale accettato per {last[0]} e {last[1]}: controllare il token di Claude e il giro comment"))
-    if verified is None or (now.date() - datetime.strptime(verified, "%Y-%m-%d").date()).days >= 4:
+    if verified is None or days_since(now, verified) >= 4:
         out.append(("verification_old", f"l'ultimo giorno verificato è {verified}: controllare obs"))
+    if rained is None or days_since(now, rained) >= 4:
+        out.append(("rain_map_old", f"l'ultima mappa della pioggia osservata è del {rained}: controllare il servizio Radar-DPC della Protezione Civile e il giro obs"))
     seen = set()
     for r in runs:
         if r["actor"] != BOT or r["conclusion"] is None or r["path"] in seen:
@@ -125,10 +133,11 @@ def main():
     editions = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ROOT / "data/editions").glob("*.json"))[-4:]]
     comments = {p.stem: json.loads(p.read_text(encoding="utf-8"))["status"] for p in sorted((ROOT / "data/comments").glob("*.json"))[-6:]}
     days = sorted(p.stem for p in (ROOT / "data/verification").glob("*.json"))
+    maps = sorted(p.stem for p in (ROOT / "data/observed_rain").glob("*.json"))
     runs = recent_runs(now)
-    found = problems(now, editions, comments, days[-1] if days else None, online_edition(a.site), runs)
+    found = problems(now, editions, comments, days[-1] if days else None, maps[-1] if maps else None, online_edition(a.site), runs)
     if not found:
-        print("ok: edition, site, comment, verification and trigger are up to date")
+        print("ok: edition, site, comment, verification, rain map and trigger are up to date")
         return
     repeated = already_alerted(now, runs)
     for code, text in found:

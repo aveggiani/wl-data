@@ -17,7 +17,7 @@ def run(name, started, actor="aveggiani", event="workflow_dispatch", conclusion=
 
 
 GOOD = dict(now=NOW, editions=[edition("20261223_12", "2026-12-23T20:34:23Z"), edition("20261224_00", "2026-12-24T08:34:41Z")],
-            comments={"20261223_12": "ok", "20261224_00": "ok"}, verified="2026-12-22", online="20261224_00",
+            comments={"20261223_12": "ok", "20261224_00": "ok"}, verified="2026-12-22", rained="2026-12-23", online="20261224_00",
             runs=[run("fetch", "2026-12-24T17:23:14Z", conclusion=None), run("obs", "2026-12-24T05:32:00Z", watch.BOT),
                   run("process", "2026-12-24T08:34:00Z", watch.BOT)])
 
@@ -60,6 +60,11 @@ def test_comment():
 def test_verification():
     assert codes(verified="2026-12-21") == []
     assert codes(verified="2026-12-20") == ["verification_old"] and codes(verified=None) == ["verification_old"]
+
+
+def test_rain_map():
+    assert codes(rained="2026-12-21") == []  # two days missing: the next runs usually recover them
+    assert codes(rained="2026-12-20") == ["rain_map_old"] and codes(rained=None) == ["rain_map_old"]
 
 
 def test_runs():
