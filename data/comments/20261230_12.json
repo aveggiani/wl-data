@@ -1,0 +1,279 @@
+{
+ "schema_version": 1,
+ "edition": "20261230_12",
+ "status": "ok",
+ "generated_at": "2026-12-30T20:26:42Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 2,
+ "thresholds_version": 1,
+ "facts_sha256": "f083ebbb8af04435473a6b27bcc650611a93c8065d2a0d1fd73076e3c18b41e1",
+ "prompt_sha256": "72faaa61b8763a6d8854d4938fb17f477f18ef2d7fb904d9b0bfc102b90ac74d",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+  },
+  {
+   "label": "Allerte sui siti delle regioni",
+   "url": "https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamento/allertamento-meteo-idro-sui-siti-delle-strutture-regionali/"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2026-12-31",
+   "label": "giovedì 31 dicembre",
+   "sintesi": {
+    "testo": "Piogge sotto un cielo nuvoloso. Massime fino a 19 °C a Pescara.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge deboli sotto un cielo nuvoloso, fino a 9 mm a Salerno. Massime fino a 19 °C a Pescara.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Sud i modelli concordano solo in parte: scarto più ampio a Vibo Valentia, 37 punti (ECMWF 61, GFS 98, ICON-EU 69). Confronto senza Nord-Ovest, Nord-Est, Centro e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D0.sud.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-01",
+   "label": "venerdì 1 gennaio",
+   "sintesi": {
+    "testo": "Piogge deboli con cielo poco nuvoloso. Massime fino a 18 °C a Crotone.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Est, Centro: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Piogge, più estese secondo ECMWF e GFS, fino a 29 mm ad Aosta. Cielo poco nuvoloso e vento fino a 32 km/h a La Spezia. Massime fino a 13 °C a Imperia.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.W",
+      "D1.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Piogge locali, più estese secondo ECMWF, fino a 3 mm a Cosenza. Cielo poco nuvoloso e massime fino a 18 °C a Crotone.",
+     "fatti": [
+      "D1.sud.T",
+      "D1.sud.P",
+      "D1.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso, con piogge locali più estese secondo ECMWF, fino a 1 mm a Trapani. Massime fino a 18 °C a Catania.",
+     "fatti": [
+      "D1.isole.T",
+      "D1.isole.P",
+      "D1.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia del Nord-Ovest i modelli concordano solo in parte: scarto più ampio a La Spezia, 13 punti (ECMWF 13, GFS 6, ICON-EU 1). Confronto senza Nord-Est e Centro, dove c'è la nota del sito.",
+    "fatti": [
+     "D1.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-02",
+   "label": "sabato 2 gennaio",
+   "sintesi": {
+    "testo": "Piogge e cielo nuvoloso. Massime tra 5 °C e 17 °C.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla pioggia in Italia i modelli concordano solo in parte: scarto più ampio a Gorizia, 59 punti (ECMWF 69, GFS 11, ICON-EU 27).",
+    "fatti": [
+     "D2.italia.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-03",
+   "label": "domenica 3 gennaio",
+   "sintesi": {
+    "testo": "Piogge sotto un cielo nuvoloso. Massime tra 2 °C e 17 °C.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Piogge locali, più estese secondo ECMWF, fino a 5 mm a Mantova. Cielo poco nuvoloso. Minime: ECMWF -2 °C, GFS 0 °C, ICON-EU 1 °C.",
+     "fatti": [
+      "D3.nord-ovest.T",
+      "D3.nord-ovest.P",
+      "D3.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: scarto più ampio a Genova, 73 punti (ECMWF 82, GFS 9, ICON-EU 13). Confronto senza Nord-Est, Centro, Sud e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D3.nord-ovest.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 26187,
+  "cache_read_input_tokens": 164718,
+  "output_tokens": 5831,
+  "total_cost_usd": 0.1796874,
+  "duration_ms": 38489,
+  "num_turns": 7
+ }
+}
