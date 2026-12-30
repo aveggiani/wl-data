@@ -65,3 +65,7 @@ Il primo campione, 30 testi dell'edizione 20261224_00, letto il 24 dicembre, ha 
 **"Cielo nuvoloso con piogge deboli"** per il 31 dicembre (edizione 20261227_00), con 46 mm alla Spezia e il testo fisso in quattro aree su cinque. "Deboli" era la classe della media nazionale (7 mm), che nasconde una zona con pioggia abbondante; la sintesi non può nominare quel capoluogo, perché la sua area ha il testo fisso. Dal 13 dicembre: 16 sintesi nazionali su 117. Il controllo non poteva scoprirlo, perché la parola veniva dal codice.
 
 Ora, quando in un capoluogo la media dei modelli arriva a 30 mm o un solo modello arriva a 40, il fatto dice "piogge" senza classe e `check.py` scarta ogni parola sull'intensità. Vale anche per le macro-aree senza testo fisso.
+
+## 30 dicembre: "piogge deboli, fino a 28 mm", miglioria di stile
+
+"Piogge deboli" con accanto un massimo da 10 mm in su: 12 testi di macro-area dall'inizio del conteggio. Non è contato come errore, perché il numero che corregge l'impressione è nella stessa frase; con l'accordo del proprietario il conteggio continua. Ora il fatto dice solo "piogge" (`plain_when_wetter` in `facts.py`).

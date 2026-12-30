@@ -136,6 +136,21 @@ def test_rain_text():
     assert t(35, (30, 35, 40), (1, 1, 1), heavy=True) == "piogge abbondanti"
 
 
+def test_no_weak_rain_next_to_a_higher_number():
+    lex = facts.load("config/lessico.json")
+    t = lambda rain, wettest: facts.plain_when_wetter(lex, rain, wettest)  # noqa: E731
+    assert t("piogge deboli", 28.1) == "piogge" and t("piogge deboli", 9.4) == "piogge deboli"
+    assert t("piogge deboli", 9.5) == "piogge"  # the text would say "fino a 10 mm"
+    assert t("piogge deboli, più estese secondo ECMWF", 19) == "piogge, più estese secondo ECMWF"
+    assert t("piogge deboli solo secondo GFS", 12) == "piogge solo secondo GFS"
+    for same in ("piogge moderate", "piogge locali", "in prevalenza asciutto", "asciutto", "piogge"):
+        assert t(same, 28) == same
+    # a real edition: L'Aquila 28 mm on 2 Jan 2027; the summary of Italy is not touched by this rule
+    by_id = {f["id"]: f for f in facts.build("20261230_00")["facts"]}
+    assert by_id["D3.sud.P"]["pioggia"] == "piogge" and by_id["D3.sud.P"]["pioggia_massima_mm"] == 28
+    assert by_id["D0.italia.P"]["pioggia"] == "piogge deboli"
+
+
 def test_heavy_rain_is_not_hidden():
     lex, soglie = facts.load("config/lessico.json"), facts.load("config/soglie.json")
     assert facts.heavy_somewhere(lex, soglie, 30, 30) and facts.heavy_somewhere(lex, soglie, 15, 40)
