@@ -69,3 +69,11 @@ Ora, quando in un capoluogo la media dei modelli arriva a 30 mm o un solo modell
 ## 30 dicembre: "piogge deboli, fino a 28 mm", miglioria di stile
 
 "Piogge deboli" con accanto un massimo da 10 mm in su: 12 testi di macro-area dall'inizio del conteggio. Non è contato come errore, perché il numero che corregge l'impressione è nella stessa frase; con l'accordo del proprietario il conteggio continua. Ora il fatto dice solo "piogge" (`plain_when_wetter` in `facts.py`).
+
+## Quinto errore ricorrente, 1° gennaio: il conteggio riparte
+
+**"Minime fino a 12 °C a Salerno"** nella sintesi del 1° gennaio (edizione 20270101_00), con -4 °C ad Aosta: 12 °C era la minima più alta, e chi legge capisce il contrario. Aosta era in un'area con testo fisso e non si poteva nominare. Altri due casi prima del conteggio: 15 dicembre (Sud) e 22 dicembre (Isole). Il controllo verificava che il numero fosse una minima, non quale.
+
+Ora `check.py` accetta "minime fino a" solo con la minima più bassa dei fatti citati (`check_lowest`).
+
+Insieme, senza contarlo come errore a parte: nella sintesi nazionale "deboli" cade quando il capoluogo più piovoso arriva a 10 mm, come nelle macro-aree dal 30 dicembre. Nella sintesi spesso il numero che corregge l'impressione non c'era.

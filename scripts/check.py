@@ -15,6 +15,8 @@ Rules (prompts/comment.md is the model's side of the same contract):
                fact; "solo/più estese secondo" is kept, with exactly the models of the fact
   sky          the words for the sky are those of the cited fact, the same as the icon next to the text
   roles        a temperature written after "massima" is a maximum of the facts, after "minima" a minimum
+  lowest       "minime fino a N" is the lowest minimum of the cited facts, not the highest: "minime fino a 12 °C a Salerno"
+               with -4 °C at Aosta says the opposite of the data. A range that starts from the lowest one is fine
   length       summary 350, area 280, uncertainty 220 characters
   form         no "1 modelli"; an area text does not start with the area's name (the site already shows it)
 Any failure rejects the whole comment: the site then shows the data without a comment (never a partial one).
@@ -186,6 +188,22 @@ def check_roles(low, facts, where, errors):
                     errors.append(f"{where}: {m.group(1)} °C non è una {'massima' if role == 'tmax' else 'minima'} dei fatti citati")
 
 
+def check_lowest(low, facts, where, errors):
+    """"Minime fino a N" reads as the lowest value reached: N must be tmin_piu_bassa. (Until 1 Jan 2027 any minimum passed:
+    3 texts since 15 Dec 2026 gave the highest.) Facts of one capital have no lowest value: nothing to check there."""
+    lowest = {f["tmin_piu_bassa"] for f in facts if "tmin_piu_bassa" in f}
+    if not lowest:
+        return
+    for s in SENTENCE.split(low):
+        for m in re.finditer(r"(?<!\w)fino a\w*\s+(-?\d+)\s*°c", s):
+            before = list(re.finditer(r"(?<!\w)(massim|minim)[aei]", s[:m.start()]))
+            if before and before[-1].group(1) == "minim" and int(m.group(1)) not in lowest:
+                # "minime da -4 °C ad Aosta fino a 12 °C a Salerno": the lowest one is already there
+                said = {int(x) for x in re.findall(r"(?<![\w,.])-?\d+(?=\s*°c)", s[before[-1].end():m.start()])}
+                if not said & lowest:
+                    errors.append(f"{where}: 'minime fino a {m.group(1)} °C' ma la minima più bassa dei fatti citati è {min(lowest)} °C")
+
+
 def names_in(text, known):
     return {n for n in known if re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", text)}
 
@@ -212,6 +230,7 @@ def check_text(text, cited, ctx, where, errors, extra_banned_names=()):
     check_rain(text, facts, where, errors)
     check_sky(low, facts, where, errors)
     check_roles(low, facts, where, errors)
+    check_lowest(low, facts, where, errors)
     for f in facts:  # the values of the models in a U fact are those of one capital: its name must be there
         if "per_modello_in_quel_luogo" in f and where.endswith("incertezza") and names_in(text, MODEL_NAMES) and f["scarto_massimo_dove"] not in text:
             errors.append(f"{where}: i valori dei modelli sono di {f['scarto_massimo_dove']}, che va nominato")

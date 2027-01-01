@@ -100,9 +100,10 @@ def rain_text(lex, mean, means, wet_share, with_models=True, heavy=False):
 
 
 def plain_when_wetter(lex, rain, wettest):
-    """The rain words of a macro-area without "deboli" when the wettest capital, as the text quotes it (whole mm), is above
-    that class: "piogge", not "piogge deboli, fino a 28 mm a L'Aquila". "deboli" is the class of the mean of the area.
-    (Style rule since 30 Dec 2026. "piogge moderate" stays: heavy_somewhere already drops it from 30 mm.)"""
+    """The rain words of an area, Italy included, without "deboli" when the wettest capital, as the text quotes it (whole mm),
+    is above that class: "piogge", not "piogge deboli, fino a 28 mm a L'Aquila". "deboli" is the class of the mean of the area.
+    (Macro-areas since 30 Dec 2026, Italy since 1 Jan 2027: 11 summaries in 10 editions said "piogge deboli" with 11 to 29 mm
+    at a capital and no number. "piogge moderate" stays: heavy_somewhere already drops it from 30 mm.)"""
     weak = lex["rain"][1]["label"]
     return rain.replace(weak, "piogge", 1) if weak in rain and r0(wettest) >= lex["rain"][1]["max"] else rain
 
@@ -180,8 +181,7 @@ def build(edition):
                 rainy = [m for m, s in prec["wet_share"].items() if s]
                 wettest, where = max((points["points"][p["id"]]["prec"]["m"][m][k] or 0, p["id"]) for m in rainy for p in punti
                                      if p["area"] == aid and p["id"] in points["points"])
-            if aid != "italia":  # the summary quotes no capital most of the time: only heavy_somewhere applies to it
-                rain = plain_when_wetter(lex, rain, wettest)
+            rain = plain_when_wetter(lex, rain, wettest)
             add("P", pioggia=rain, pioggia_media_mm=round(prec["mean"], 1),
                 pioggia_massima_mm=r0(wettest), pioggia_massima_dove=names[where])
             wind = block["wind"]

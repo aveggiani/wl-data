@@ -145,10 +145,27 @@ def test_no_weak_rain_next_to_a_higher_number():
     assert t("piogge deboli solo secondo GFS", 12) == "piogge solo secondo GFS"
     for same in ("piogge moderate", "piogge locali", "in prevalenza asciutto", "asciutto", "piogge"):
         assert t(same, 28) == same
-    # a real edition: L'Aquila 28 mm on 2 Jan 2027; the summary of Italy is not touched by this rule
+    # a real edition: L'Aquila 28 mm on 2 Jan 2027; 11 mm at Genova on 30 Dec, in the summary of Italy
     by_id = {f["id"]: f for f in facts.build("20261230_00")["facts"]}
     assert by_id["D3.sud.P"]["pioggia"] == "piogge" and by_id["D3.sud.P"]["pioggia_massima_mm"] == 28
-    assert by_id["D0.italia.P"]["pioggia"] == "piogge deboli"
+    assert by_id["D0.italia.P"]["pioggia"] == "piogge" and by_id["D0.italia.P"]["pioggia_massima_mm"] == 11
+
+
+def test_lowest_minimum():
+    f = [{"tmin_piu_bassa": -4, "tmin_piu_alta": 12, "tmax_piu_alta": 18}]
+    def t(text, facts_=f):
+        errors = []
+        check.check_lowest(text.lower(), facts_, "x", errors)
+        return errors
+    assert t("Massime fino a 18 °C a Crotone, minime fino a 12 °C a Salerno.")
+    assert not t("Massime fino a 18 °C a Crotone, minime fino a -4 °C ad Aosta.")
+    assert not t("Minime fino a -4 °C ad Aosta, massime fino a 18 °C a Crotone.")
+    assert not t("Minime da -4 °C ad Aosta fino a 12 °C a Salerno.") and not t("Minime tra -4 °C e 12 °C.")
+    assert not t("Minime fino a 12 °C.", [{"tmin": 12}])  # one capital: no lowest value
+    # the summary published on 1 Jan 2027, read against its own facts
+    fx, c = facts.build("20270101_00"), facts.load("data/comments/20270101_00.json")
+    cited = [x for x in fx["facts"] if x["id"] in c["days"][0]["sintesi"]["fatti"]]
+    assert len(t(c["days"][0]["sintesi"]["testo"], cited)) == 1
 
 
 def test_heavy_rain_is_not_hidden():
