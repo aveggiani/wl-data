@@ -1,0 +1,371 @@
+{
+ "schema_version": 1,
+ "edition": "20270101_00",
+ "status": "ok",
+ "generated_at": "2027-01-01T08:26:49Z",
+ "model": "claude-sonnet-5-5",
+ "lexicon_version": 2,
+ "thresholds_version": 1,
+ "facts_sha256": "bfeb494194dc14bfda8ecb344ebe29073b09616cc8a41899dfcf49ee3a9d115a",
+ "prompt_sha256": "72faaa61b8763a6d8854d4938fb17f477f18ef2d7fb904d9b0bfc102b90ac74d",
+ "links": [
+  {
+   "label": "Protezione Civile - Bollettino di criticità nazionale",
+   "url": "https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/"
+  },
+  {
+   "label": "Allerte sui siti delle regioni",
+   "url": "https://rischi.protezionecivile.gov.it/it/meteo-idro/allertamento/allertamento-meteo-idro-sui-siti-delle-strutture-regionali/"
+  }
+ ],
+ "errors": [],
+ "days": [
+  {
+   "day": "2027-01-01",
+   "label": "venerdì 1 gennaio",
+   "sintesi": {
+    "testo": "Piogge deboli e cielo poco nuvoloso. Massime fino a 18 °C a Crotone, minime fino a 12 °C a Salerno.",
+    "fatti": [
+     "D0.italia.T",
+     "D0.italia.P",
+     "D0.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Ovest, Nord-Est, Centro: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": false,
+     "testo": "Cielo poco nuvoloso; piogge deboli solo secondo ECMWF e GFS, fino a 5 mm a Cosenza. Massime fino a 18 °C a Crotone.",
+     "fatti": [
+      "D0.sud.T",
+      "D0.sud.P",
+      "D0.sud.C"
+     ]
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": false,
+     "testo": "In prevalenza asciutto, fino a 1 mm a Trapani, con cielo poco nuvoloso. Massime fino a 18 °C a Siracusa.",
+     "fatti": [
+      "D0.isole.T",
+      "D0.isole.P",
+      "D0.isole.C"
+     ]
+    }
+   ],
+   "incertezza": {
+    "testo": "Nel Sud, sulla pioggia i modelli concordano; lo scarto maggiore è a Cosenza, con ECMWF 5 mm, GFS 2 mm e ICON-EU 1 mm. Confronto senza Nord-Ovest, Nord-Est e Centro, dove c'è la nota del sito.",
+    "fatti": [
+     "D0.sud.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-02",
+   "label": "sabato 2 gennaio",
+   "sintesi": {
+    "testo": "Cielo nuvoloso con piogge. Minime fino a -4 °C ad Aosta; massime da 6 °C a Cuneo.",
+    "fatti": [
+     "D1.italia.T",
+     "D1.italia.P",
+     "D1.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Piogge, più estese secondo ECMWF e ICON-EU, fino a 15 mm a La Spezia; cielo nuvoloso. Massime fino a 14 °C a Imperia, minime fino a -4 °C ad Aosta.",
+     "fatti": [
+      "D1.nord-ovest.T",
+      "D1.nord-ovest.P",
+      "D1.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli concordano solo in parte: lo scarto più ampio è a Pavia, 43 punti. Confronto senza Nord-Est, Centro, Sud e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D1.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-03",
+   "label": "domenica 3 gennaio",
+   "sintesi": {
+    "testo": "Cielo nuvoloso con piogge. Minime fino a -8 °C ad Aosta.",
+    "fatti": [
+     "D2.italia.T",
+     "D2.italia.P",
+     "D2.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Nord-Est, Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "In prevalenza asciutto (fino a 8 mm a Mantova), cielo poco nuvoloso. Massime fino a 12 °C a Imperia; minime -2 °C per ECMWF, 1 °C per GFS e ICON-EU.",
+     "fatti": [
+      "D2.nord-ovest.T",
+      "D2.nord-ovest.P",
+      "D2.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Ovest i modelli divergono: lo scarto più ampio è a Imperia, 54 punti. Confronto senza Nord-Est, Centro, Sud e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D2.nord-ovest.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-04",
+   "label": "lunedì 4 gennaio",
+   "sintesi": {
+    "testo": "Piogge e cielo poco nuvoloso. Minime fino a -10 °C ad Aosta.",
+    "fatti": [
+     "D3.italia.T",
+     "D3.italia.P",
+     "D3.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Centro, Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Giornata asciutta con cielo sereno. Massime fino a 11 °C a Imperia; minime per modello: -4 °C ECMWF, -1 °C GFS, 0 °C ICON-EU.",
+     "fatti": [
+      "D3.nord-ovest.T",
+      "D3.nord-ovest.P",
+      "D3.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Cielo sereno e in prevalenza asciutto, fino a 1 mm a Rimini. Massime fino a 8 °C a Verona; minime fino a -6 °C a Bolzano.",
+     "fatti": [
+      "D3.nord-est.T",
+      "D3.nord-est.P",
+      "D3.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla nuvolosità del Nord-Est i modelli divergono: lo scarto più ampio è a Udine, 87 punti. Confronto senza Centro, Sud e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D3.nord-est.U"
+    ]
+   }
+  },
+  {
+   "day": "2027-01-05",
+   "label": "martedì 5 gennaio",
+   "sintesi": {
+    "testo": "In prevalenza asciutto e cielo poco nuvoloso. Minime fino a -9 °C ad Aosta.",
+    "fatti": [
+     "D4.italia.T",
+     "D4.italia.P",
+     "D4.italia.C"
+    ]
+   },
+   "nota_fissa": "Testo fisso per Sud, Isole: almeno un modello prevede valori elevati di pioggia o vento.",
+   "aree": [
+    {
+     "area": "nord-ovest",
+     "name": "Nord-Ovest",
+     "fixed": false,
+     "testo": "Giornata asciutta e cielo sereno. Massime fino a 12 °C a Imperia, minime fino a -9 °C ad Aosta.",
+     "fatti": [
+      "D4.nord-ovest.T",
+      "D4.nord-ovest.P",
+      "D4.nord-ovest.C"
+     ]
+    },
+    {
+     "area": "nord-est",
+     "name": "Nord-Est",
+     "fixed": false,
+     "testo": "Asciutto, con cielo sereno. Massime fino a 8 °C a Trieste; minime per modello: -4 °C ECMWF, -1 °C GFS e ICON-EU.",
+     "fatti": [
+      "D4.nord-est.T",
+      "D4.nord-est.P",
+      "D4.nord-est.C"
+     ]
+    },
+    {
+     "area": "centro",
+     "name": "Centro",
+     "fixed": false,
+     "testo": "In prevalenza asciutto, fino a 3 mm ad Ascoli Piceno, con cielo sereno. Massime fino a 10 °C a Grosseto, minime fino a -3 °C a Perugia.",
+     "fatti": [
+      "D4.centro.T",
+      "D4.centro.P",
+      "D4.centro.C"
+     ]
+    },
+    {
+     "area": "sud",
+     "name": "Sud",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    },
+    {
+     "area": "isole",
+     "name": "Isole",
+     "fixed": true,
+     "testo": "Per questa zona almeno un modello prevede valori elevati di pioggia o vento. Il sito non emette avvisi: per allerte e informazioni ufficiali consultare la Protezione Civile e l'ARPA della propria regione.",
+     "fatti": []
+    }
+   ],
+   "incertezza": {
+    "testo": "Sulla temperatura massima del Nord-Est i modelli divergono: lo scarto più ampio è a Vicenza, 5 °C. Confronto senza Sud e Isole, dove c'è la nota del sito.",
+    "fatti": [
+     "D4.nord-est.U"
+    ]
+   }
+  }
+ ],
+ "usage": {
+  "available": true,
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 29969,
+  "cache_read_input_tokens": 183064,
+  "output_tokens": 7007,
+  "total_cost_usd": 0.20841000000000004,
+  "duration_ms": 45617,
+  "num_turns": 7
+ },
+ "usage_retry": {
+  "label": "retry",
+  "available": true,
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 8424,
+  "cache_read_input_tokens": 75747,
+  "output_tokens": 962,
+  "total_cost_usd": 0.0510369,
+  "duration_ms": 7390,
+  "num_turns": 4
+ },
+ "rejected_texts": [
+  {
+   "id": "D0.incertezza",
+   "attempt": 1,
+   "testo": "Sulla pioggia del Sud, la variabile meno concorde, i modelli concordano.",
+   "errors": [
+    "parole sull'accordo fuori dalle formule fisse"
+   ]
+  }
+ ]
+}
